@@ -19,7 +19,7 @@ test.describe('Docs site — pages load', () => {
     { path: '/packages/document/validation-rules', name: 'document validation rules' },
     { path: '/packages/document/ci-integration', name: 'document ci integration' },
     { path: '/packages/document/examples', name: 'document examples' },
-    { path: '/packages/document/playground', name: 'document playground' },
+    { path: '/next/packages/document/playground', name: 'document playground' },
     { path: '/packages/expression/installation', name: 'expression installation' },
     { path: '/packages/expression/quickstart', name: 'expression quickstart' },
     { path: '/packages/expression/usage', name: 'expression usage' },
@@ -166,7 +166,7 @@ test.describe('Docs site — playground integration', () => {
   });
 
   test('playground runs valid PHP', async ({ page }) => {
-    await page.goto('/packages/document/playground', { waitUntil: 'domcontentloaded' });
+    await page.goto('/next/packages/document/playground', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(3000);
 
     const initBtn = page.locator('button:has-text("Initialize PHP runtime")');
@@ -183,7 +183,7 @@ test.describe('Docs site — playground integration', () => {
   });
 
   test('playground catches thrown exceptions', async ({ page }) => {
-    await page.goto('/packages/document/playground', { waitUntil: 'domcontentloaded' });
+    await page.goto('/next/packages/document/playground', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(3000);
 
     const initBtn = page.locator('button:has-text("Initialize PHP runtime")');
