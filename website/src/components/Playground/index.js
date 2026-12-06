@@ -1,9 +1,11 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { runPhp } from './php-wasm-loader';
 
 /**
  * Live PHP playground — client-side PHP 8.4 via php.wasm.
  * Editor + run button + output panel. All example code uses try/catch.
+ *
+ * Accepts ?code=<url-encoded-php> to prefill the editor from docs links.
  *
  * shortcut: swap <textarea> for Monaco editor if syntax highlighting
  * becomes a must-have; keep everything else the same.
@@ -32,6 +34,20 @@ export default function Playground() {
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const textareaRef = useRef(null);
+
+  // Prefill editor from ?code= URL param when docs link to an example.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = params.get('code');
+    if (codeParam) {
+      try {
+        setCode(decodeURIComponent(codeParam));
+      } catch {
+        // ignore malformed param, fall back to default
+      }
+    }
+  }, []);
 
   const handleRun = useCallback(async () => {
     setRunning(true);
