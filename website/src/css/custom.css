@@ -277,3 +277,26 @@ pre[class*='language-'] {
   background: transparent;
 }
 
+/* Buttons on dark backgrounds — per BRANDING.md:
+   On dark backgrounds use Paper or Lavender for text (not Violet on Indigo).
+   Amber accent pairs with Loom Indigo text for best contrast. */
+[data-theme='dark'] .button--primary {
+  background-color: var(--ifm-color-secondary); /* Amber */
+  color: var(--ifm-background-color); /* Loom Indigo text */
+  border-color: var(--ifm-color-secondary);
+}
+[data-theme='dark'] .button--primary:hover {
+  background-color: #d48811; /* slightly darker amber on hover */
+}
+[data-theme='dark'] .button--secondary {
+  background-color: var(--ifm-background-surface-color); /* Paper */
+  color: var(--ifm-color-content); /* Loom Indigo text */
+  border-color: var(--ifm-color-content);
+}
+[data-theme='dark'] .button--secondary:hover {
+  background-color: var(--ifm-color-primary); /* Thread Violet */
+  color: var(--ifm-background-color);
+}
+
+/* Light mode buttons use Infima defaults (Violet primary, Amber secondary) */
+
