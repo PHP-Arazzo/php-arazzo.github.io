@@ -30,6 +30,7 @@ const sidebars = {
         'packages/document/validation-rules',
         'packages/document/ci-integration',
         'packages/document/examples',
+        'packages/document/document-playground',
       ],
     },
     {
