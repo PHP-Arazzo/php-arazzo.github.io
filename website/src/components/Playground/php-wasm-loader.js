@@ -1,56 +1,34 @@
 /**
  * php.wasm loader — PHP 8.4 runtime for the live playground.
- * Loads the PHP 8.4 WebAssembly build from a CDN on first use (lazy),
+ * Loads the PhpWeb class from the php-wasm CDN on first use (lazy),
  * then exposes runPhp(code) -> Promise<{stdout, stderr, error}>.
  *
  * Execution is fully client-side: no code is ever sent to a server.
  *
- * shortcut: php.wasm 8.4 CDN URL may need updating when a new PHP 8.4
- * WASM release lands — check cdn.jsdelivr.net/gh/php/wasm before changing.
+ * Defaults to PHP 8.4 (the php-wasm default).
+ *
+ * shortcut: php.wasm CDN version may need bumping — check
+ * cdn.jsdelivr.net/npm/php-wasm before changing.
  */
 
-const PHP_WASM_JS_URL =
-  'https://cdn.jsdelivr.net/gh/php/wasm@php-8.4/dist/php.js';
+const PHP_WASM_ESM_URL =
+  'https://cdn.jsdelivr.net/npm/php-wasm@0.0.8/PhpWeb.mjs';
 
-let phpModule = null;
+let php = null;
 let initPromise = null;
 
-// Output buffers shared between the WASM print/printErr callbacks and runPhp.
-let stdoutBuffer = '';
-let stderrBuffer = '';
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) {
-      resolve(existing);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => resolve(script);
-    script.onerror = () => reject(new Error(`Failed to load php.wasm: ${src}`));
-    document.head.appendChild(script);
-  });
-}
-
+/**
+ * Initialize the PHP 8.4 WASM runtime once.
+ */
 async function initPhp() {
-  if (phpModule) return phpModule;
+  if (php) return php;
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    await loadScript(PHP_WASM_JS_URL);
-    // php.wasm Emscripten glue exposes a global `Module` factory.
     // eslint-disable-next-line no-undef
-    phpModule = await Module({
-      print: (text) => {
-        stdoutBuffer += text;
-      },
-      printErr: (text) => {
-        stderrBuffer += text;
-      },
-    });
-    return phpModule;
+    const { PhpWeb } = await import(PHP_WASM_ESM_URL);
+    php = new PhpWeb();
+    return php;
   })();
 
   return initPromise;
@@ -62,25 +40,40 @@ async function initPhp() {
  * instead of crashing the playground.
  */
 export async function runPhp(code) {
-  const module = await initPhp();
+  const instance = await initPhp();
 
-  // Reset output buffers for this run.
-  stdoutBuffer = '';
-  stderrBuffer = '';
+  const stdout = [];
+  const stderr = [];
+
+  instance.addEventListener('output', (event) => {
+    stdout.push(event.detail);
+  });
+  instance.addEventListener('error', (event) => {
+    stderr.push(event.detail);
+  });
 
   try {
-    // eslint-disable-next-line no-undef
-    const exitCode = module.callMain(['-r', code]);
+    // Wrap user code in try/catch so any thrown \Throwable is caught
+    // inside PHP and reported cleanly via stderr/stdout.
+    const wrapped = `<?php
+try {
+${code}
+} catch (\\Throwable \$e) {
+    fwrite(STDERR, "Error: " . \$e->getMessage() . "\\n");
+}
+`;
+
+    const exitCode = await instance.run(wrapped);
     return {
-      stdout: stdoutBuffer,
-      stderr: stderrBuffer,
+      stdout: stdout.join(''),
+      stderr: stderr.join(''),
       error: null,
       exitCode,
     };
   } catch (thrown) {
     return {
-      stdout: stdoutBuffer,
-      stderr: stderrBuffer,
+      stdout: stdout.join(''),
+      stderr: stderr.join(''),
       error:
         thrown instanceof Error ? thrown.message : String(thrown),
       exitCode: 1,
