@@ -10,24 +10,24 @@ php-arazzo is a set of PHP packages for working with [Arazzo](https://spec.arazz
 ```mermaid
 flowchart LR
     subgraph T1["Tier 1: Products"]
-        document[document<br/>Arazzo parser & linter]
-        expression[expression<br/>Runtime expressions]
-        core[core<br/>Full engine + facade]
-        cli[cli<br/>PHAR tool]
+        document["document: Arazzo parser and linter"]
+        expression["expression: Runtime expressions"]
+        core["core: Full engine + facade"]
+        cli["cli: PHAR tool"]
     end
     subgraph T2["Tier 2: Extensions"]
-        http[protocol-http<br/>HTTP transport]
-        rpc[protocol-rpc<br/>RPC transport]
-        soap[protocol-soap<br/>SOAP transport]
+        http["protocol-http: HTTP transport"]
+        rpc["protocol-rpc: RPC transport"]
+        soap["protocol-soap: SOAP transport"]
     end
     subgraph T3["Tier 3: Plugin authors"]
-        contracts[contracts<br/>Plugin SPIs]
+        contracts["contracts: Plugin SPIs"]
     end
     subgraph T4["Tier 4: Internal"]
-        engine[engine<br/>Step state machine]
-        evaluation[evaluation<br/>Criteria evaluation]
-        sources[sources<br/>Fetch & normalize specs]
-        runner[runner<br/>Execute workflows]
+        engine["engine: Step state machine"]
+        evaluation["evaluation: Criteria evaluation"]
+        sources["sources: Fetch and normalize specs"]
+        runner["runner: Execute workflows"]
     end
 
     document -->|parses| runner

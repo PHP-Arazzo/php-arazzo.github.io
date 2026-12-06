@@ -7,12 +7,12 @@ Run an Arazzo workflow:
 
 ```mermaid
 flowchart TD
-    A[Document + workflowId] --> B[Runner::run()]
-    B --> C[Protocol::execute()]
+    A[Document workflowId] --> B[Runner run]
+    B --> C[Protocol execute]
     C --> D[HTTP request]
     D --> E[API response]
-    E --> F[Step state: completed / failed]
-    F --> G{onSuccess / onFailure}
+    E --> F[Step state completed failed]
+    F --> G{onSuccess onFailure}
     G -->|onSuccess| H[Next step]
     G -->|onFailure| I[Error handler]
     H --> C

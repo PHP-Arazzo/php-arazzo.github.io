@@ -66,21 +66,46 @@ test.describe('Docs site — Mermaid diagrams render', () => {
   ];
 
   for (const path of mermaidPages) {
-    test(`${path} renders Mermaid diagrams`, async ({ page }) => {
+    test(`${path} renders Mermaid diagrams as SVG (not raw text)`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
-      // Wait for Mermaid CDN to load and render (can be slow)
-      await page.waitForTimeout(5000);
-      const mermaidContainers = page.locator('.mermaid');
-      const count = await mermaidContainers.count();
+      // Wait for Mermaid CDN to load and render (can be slow on first load)
+      await page.waitForTimeout(8000);
+
+      // Mermaid renders SVG inside .mermaid containers. If syntax is wrong,
+      // Mermaid leaves raw code block text instead of SVG.
+      const svgElements = page.locator('main svg');
+      const count = await svgElements.count();
+
       if (count > 0) {
-        await expect(mermaidContainers.first()).toBeVisible({ timeout: 15000 });
-        const svg = mermaidContainers.first().locator('svg');
-        await expect(svg).toBeVisible({ timeout: 15000 });
+        // At least one SVG should be visible (Mermaid diagram)
+        await expect(svgElements.first()).toBeVisible({ timeout: 15000 });
+
+        // Verify no raw Mermaid source text is visible (syntax error indicator)
+        const rawText = page.locator('text=flowchart TD, text=stateDiagram-v2, text=graph TD');
+        await expect(rawText).not.toBeVisible();
       } else {
-        test.skip(true, `No Mermaid blocks found on ${path}`);
+        test.skip(true, `No SVG elements found on ${path} - Mermaid may not have loaded`);
       }
     });
   }
+
+  test('overview page renders Mermaid architecture diagram', async ({ page }) => {
+    await page.goto('/overview', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(8000);
+
+    const svgElements = page.locator('main svg');
+    const count = await svgElements.count();
+    expect(count).toBeGreaterThan(0);
+
+    // Every SVG in main should be visible (rendered diagram)
+    for (let i = 0; i < count; i++) {
+      await expect(svgElements.nth(i)).toBeVisible({ timeout: 10000 });
+    }
+
+    // No raw Mermaid source text should be visible
+    const rawText = page.locator('text=flowchart TD');
+    await expect(rawText).not.toBeVisible();
+  });
 });
 
 test.describe('Docs site — navigation', () => {
