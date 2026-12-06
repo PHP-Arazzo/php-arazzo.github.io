@@ -291,7 +291,7 @@ pre[class*='language-'] {
 [data-theme='dark'] .button--secondary {
   background-color: var(--ifm-background-surface-color); /* Paper */
   color: var(--ifm-color-content); /* Loom Indigo text */
-  border-color: var(--ifm-color-content);
+  border-color: transparent;
 }
 [data-theme='dark'] .button--secondary:hover {
   background-color: var(--ifm-color-primary); /* Thread Violet */
