@@ -5,6 +5,18 @@ sidebar_label: Usage
 
 ## Fetch a spec
 
+```mermaid
+flowchart TD
+    A[URL / file path] --> B[OpenApiSource::fetch()]
+    B --> C[HTTP GET via PSR-18 client]
+    C --> D{Raw spec}
+    D --> E[Parse JSON / YAML]
+    E --> F[Normalize to internal model]
+    F --> G[Operations + parameters + schemas]
+    style F fill:#9f6,stroke:#333
+    style G fill:#9f6,stroke:#333
+```
+
 ```php
 <?php
 

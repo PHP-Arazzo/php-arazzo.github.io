@@ -5,6 +5,19 @@ sidebar_label: Usage
 
 ## Parsing a document
 
+```mermaid
+flowchart TD
+    A[YAML file] --> B[Parser::parse()]
+    B --> C[YAML decode]
+    C --> D[Arazzo schema validation]
+    D --> E{Valid?}
+    E -->|No| F[Throw \Throwable]
+    E -->|Yes| G[Document object]
+    G --> H[Access workflow data]
+    style F fill:#f96,stroke:#333
+    style G fill:#9f6,stroke:#333
+```
+
 ```php
 <?php
 
