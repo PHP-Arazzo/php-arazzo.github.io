@@ -58,6 +58,10 @@ const config = {
 
   themes: ['@docusaurus/theme-mermaid'],
 
+  clientModules: [
+    require.resolve('./src/clientModules/mermaid.js'),
+  ],
+
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -157,6 +161,9 @@ const config = {
           },
         ],
         copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo. Built with Docusaurus.`,
+      },
+      mermaid: {
+        theme: { light: 'default', dark: 'dark' },
       },
       prism: {
         theme: prismThemes.github,
