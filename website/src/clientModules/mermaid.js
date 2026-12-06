@@ -1,6 +1,7 @@
 /**
  * Client module: loads Mermaid from CDN and renders ```mermaid code blocks
- * as diagrams. Falls back gracefully if Mermaid fails to load.
+ * as diagrams. Uses the global mermaid API (regular script, no ESM import)
+ * to avoid Rspack HTTPS-import build errors.
  */
 
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
@@ -13,47 +14,49 @@ if (ExecutionEnvironment.canUseDOM) {
     'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.base.css';
   document.head.appendChild(mermaidCss);
 
-  // Load Mermaid JS from CDN via fetch + eval (avoids Rspack HTTPS import issue)
-  fetch('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')
-    .then((response) => response.text())
-    .then((source) => {
-      // Create a blob URL so the browser can load it as a module
-      const blob = new Blob([source], { type: 'application/javascript' });
-      const url = URL.createObjectURL(blob);
-      return import(url);
-    })
-    .then(({ default: mermaid }) => {
+  // Load Mermaid JS as a regular script (global `mermaid` object)
+  const mermaidScript = document.createElement('script');
+  mermaidScript.src =
+    'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+  mermaidScript.onload = () => {
+    const mermaid = window.mermaid;
+    if (!mermaid) {
+      console.warn('Mermaid global not found after script load');
+      return;
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme:
+        document.documentElement.getAttribute('data-theme') === 'dark'
+          ? 'dark'
+          : 'default',
+      securityLevel: 'loose',
+      fontFamily: 'DM Sans, sans-serif',
+    });
+
+    renderAllMermaidBlocks(mermaid);
+
+    // Re-render on theme change
+    const observer = new MutationObserver(() => {
+      const theme = document.documentElement.getAttribute('data-theme');
       mermaid.initialize({
+        theme: theme === 'dark' ? 'dark' : 'default',
         startOnLoad: false,
-        theme:
-          document.documentElement.getAttribute('data-theme') === 'dark'
-            ? 'dark'
-            : 'default',
         securityLevel: 'loose',
         fontFamily: 'DM Sans, sans-serif',
       });
-
       renderAllMermaidBlocks(mermaid);
-
-      // Re-render on theme change
-      const observer = new MutationObserver(() => {
-        const theme = document.documentElement.getAttribute('data-theme');
-        mermaid.initialize({
-          theme: theme === 'dark' ? 'dark' : 'default',
-          startOnLoad: false,
-          securityLevel: 'loose',
-          fontFamily: 'DM Sans, sans-serif',
-        });
-        renderAllMermaidBlocks(mermaid);
-      });
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-      });
-    })
-    .catch((err) => {
-      console.warn('Mermaid failed to load:', err);
     });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  };
+  mermaidScript.onerror = () => {
+    console.warn('Mermaid failed to load from CDN');
+  };
+  document.head.appendChild(mermaidScript);
 
   function renderAllMermaidBlocks(mermaidInstance) {
     const blocks = document.querySelectorAll('pre.language-mermaid');
@@ -79,14 +82,10 @@ if (ExecutionEnvironment.canUseDOM) {
   history.pushState = function (...args) {
     originalPushState.apply(history, args);
     setTimeout(() => {
-      fetch('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')
-        .then((response) => response.text())
-        .then((source) => {
-          const blob = new Blob([source], { type: 'application/javascript' });
-          const url = URL.createObjectURL(blob);
-          return import(url);
-        })
-        .then(({ default: m }) => renderAllMermaidBlocks(m));
+      const mermaid = window.mermaid;
+      if (mermaid) {
+        renderAllMermaidBlocks(mermaid);
+      }
     }, 100);
   };
 }
