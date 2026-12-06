@@ -2,14 +2,9 @@
  * php.wasm loader — PHP 8.4 runtime for the live playground.
  * Loads the PhpWeb class from the php-wasm CDN at runtime via native
  * browser import() (bypassing the bundler), then exposes
- * runPhp(code) -> Promise<{stdout, stderr, error}>.
+ * runPhp(code) -> Promise<{stdout, stderr, error, exitCode}>.
  *
  * Execution is fully client-side: no code is ever sent to a server.
- *
- * Defaults to PHP 8.4 (the php-wasm default).
- *
- * shortcut: php.wasm CDN version may need bumping — check
- * cdn.jsdelivr.net/npm/php-wasm before changing.
  */
 
 const PHP_WASM_URL =
@@ -35,7 +30,6 @@ async function initPhp() {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    // eslint-disable-next-line no-undef
     const { PhpWeb } = await nativeImport(PHP_WASM_URL);
     php = new PhpWeb();
     return php;
@@ -46,8 +40,9 @@ async function initPhp() {
 
 /**
  * Run PHP code client-side via php.wasm (PHP 8.4).
- * Wraps user code in try/catch so syntax/execution errors are reported
- * instead of crashing the playground.
+ * Uses set_exception_handler() instead of wrapping user code inside a
+ * try { ... } block so top-level `use`, `class`, and `declare` statements
+ * remain valid PHP syntax.
  */
 export async function runPhp(code) {
   const instance = await initPhp();
@@ -55,24 +50,23 @@ export async function runPhp(code) {
   const stdout = [];
   const stderr = [];
 
-  instance.addEventListener('output', (event) => {
+  const onOutput = (event) => {
     stdout.push(event.detail);
-  });
-  instance.addEventListener('error', (event) => {
+  };
+  const onError = (event) => {
     stderr.push(event.detail);
-  });
+  };
+
+  instance.addEventListener('output', onOutput);
+  instance.addEventListener('error', onError);
 
   try {
-    // Strip a leading <?php tag if present (user code may include it),
-    // then wrap once in <?php ... try/catch so any thrown \Throwable
-    // is caught inside PHP and reported cleanly via stderr/stdout.
     const trimmed = code.replace(/^\s*<\?php\s*/i, '');
     const wrapped = `<?php
-try {
+set_exception_handler(static function (\\Throwable $e): void {
+    fwrite(STDERR, "Error: " . $e->getMessage() . "\\n");
+});
 ${trimmed}
-} catch (\\Throwable \$e) {
-    fwrite(STDERR, "Error: " . \$e->getMessage() . "\\n");
-}
 `;
 
     const exitCode = await instance.run(wrapped);
@@ -90,5 +84,8 @@ ${trimmed}
         thrown instanceof Error ? thrown.message : String(thrown),
       exitCode: 1,
     };
+  } finally {
+    instance.removeEventListener('output', onOutput);
+    instance.removeEventListener('error', onError);
   }
 }

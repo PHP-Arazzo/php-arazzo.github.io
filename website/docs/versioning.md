@@ -1,43 +1,59 @@
 ---
-title: Versioning & releases
-sidebar_label: Versioning
+title: Versioning
+description: Release versions, PHP requirements, and monorepo installation for php-arazzo packages
 ---
 
-## Lockstep versioning
+# Versioning
 
-All packages share the same version tag. As of V1:
+All 11 packages in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo share a lockstep version and require **PHP `^8.4`**.
 
+## Current Release
+
+| Property | Value |
+|---|---|
+| Current version | `1.0.0-alpha.1` |
+| PHP requirement | `^8.4` |
+| Supported Arazzo specs | `1.0.x`, `1.1.x`, `1.2.x` |
+| Stability | Pre-release (`alpha`) — public APIs may change between alphas |
+| License | MIT |
+
+## Installing Packages
+
+### From Packagist (when published)
+
+```bash
+composer require php-arazzo/arazzo-core:^1.0.0-alpha.1
 ```
-1.0.0-alpha.1
-```
 
-Every package depends on `self.version`, so `document 1.0.0-alpha.1` always works with `runner 1.0.0-alpha.1`.
+Or install individual packages directly (`php-arazzo/arazzo-document`, `php-arazzo/arazzo-expression`, `php-arazzo/arazzo-sources`, `php-arazzo/arazzo-runner`, `php-arazzo/arazzo-cli`, `php-arazzo/arazzo-protocol-http`, `php-arazzo/arazzo-protocol-soap`, `php-arazzo/arazzo-protocol-rpc`).
 
-## Install today
+### From a Local Monorepo Clone (Path Repositories)
 
-Packages are installed through Composer `path` repositories (monorepo). There is no subtree-split publishing yet, so nothing is installable from Packagist by itself.
+While developing against the monorepo directly, add path repositories to your project's `composer.json`:
 
 ```json
 {
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../arazzo-document"
-        }
-    ],
-    "require": {
-        "php-arazzo/arazzo-document": "1.0.0-alpha.1"
-    }
+  "repositories": [
+    { "type": "path", "url": "../php-arazzo/packages/*" }
+  ],
+  "require": {
+    "php": "^8.4",
+    "php-arazzo/arazzo-core": "@dev"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }
 ```
 
-## Stability promise
+## Versioning Policy
 
-| Tier | Packages | Promise |
-|---|---|---|
-| Tier 1 | `document`, `expression`, `core`, `cli` | Advertised products, semver promise |
-| Tier 2 | `protocol-http`, `protocol-rpc`, `protocol-soap` | Extensions installed on core |
-| Tier 3 | `contracts` | Plugin-author package, stable SPI |
-| Tier 4 | `engine`, `evaluation`, `sources`, `runner` | Internal building blocks, no separate BC promise |
+We follow [Semantic Versioning](https://semver.org/):
 
-See the [package analysis](https://github.com/PHP-Arazzo/.github/blob/main/standalone-packages-analysis.md) for details.
+- **`1.0.0-alpha.x` / `beta.x` / `rc.x`**: Pre-release milestones while stabilizing the 1.0 public API.
+- **Patch (`1.0.x`)**: Bug fixes and new non-breaking validation rules.
+- **Minor (`1.x.0`)**: New features, protocol extensions, or Arazzo spec additions without breaking existing interfaces.
+- **Major (`x.0.0`)**: Breaking changes to public interfaces in `Alama\Arazzo\Contracts\` or package facades.
+
+## Docs Versions
+
+Use the version dropdown in the top navigation bar to switch between the latest released snapshot (`1.0.0-alpha.1`) and unreleased changes (`Next`).

@@ -1,72 +1,66 @@
-// Playwright end-to-end tests for the live PHP playground.
-// Requires the Docusaurus dev server running on http://localhost:3000.
-// Run with: ./node_modules/.bin/playwright test
+const { test, expect } = require('@playwright/test');
 
-import { test, expect } from '@playwright/test';
+const PLAYGROUND_URL = '/packages/document/playground';
 
-test.use({ baseURL: 'http://localhost:3000' });
+test.describe('Live PHP Playground', () => {
+  test('renders initialize button before runtime loads', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 
-test.describe('Live PHP playground', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/next/packages/document/playground');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#playground-title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Initialize PHP runtime' })).toBeVisible();
   });
 
-  async function initRuntime(page) {
-    // Click "Initialize PHP runtime" to load php.wasm
-    const initBtn = page.locator('button:has-text("Initialize PHP runtime")');
-    await initBtn.click();
-    // Wait for the runtime to load and editor to appear
-    await expect(page.locator('#playground-code')).toBeVisible({
-      timeout: 60000,
-    });
-  }
+  test('executes default PHP 8.4 code and prints output', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 
-  test('playground page loads with init button', async ({ page }) => {
-    await expect(page.locator('h2:has-text("Live PHP playground")')).toBeVisible();
-    await expect(
-      page.locator('button:has-text("Initialize PHP runtime")')
-    ).toBeVisible();
-  });
-
-  test('running valid PHP with try/catch shows output', async ({ page }) => {
-    await initRuntime(page);
-    await page.click('button:has-text("Run")');
+    await page.getByRole('button', { name: 'Initialize PHP runtime' }).click();
 
     const output = page.locator('.playground__output');
-    await expect(output).toContainText('Hello from php-arazzo!', {
-      timeout: 60000,
-    });
+    await expect(output).toContainText('Hello from php-arazzo!', { timeout: 30_000 });
+    await expect(output).toContainText('User Profile Workflow');
   });
 
-  test('running PHP that throws shows error in output panel', async ({ page }) => {
-    await initRuntime(page);
+  test('catches thrown exceptions without crashing the page', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 
-    const editor = page.locator('#playground-code');
-    await editor.fill(`<?php
-try {
-    throw new Exception("Test error from playground");
-} catch (\Throwable \$e) {
-    echo "Caught: " . \$e->getMessage();
-}`);
+    await page.getByRole('button', { name: 'Initialize PHP runtime' }).click();
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
 
-    await page.click('button:has-text("Run")');
+    await page.locator('#playground-code').fill(`<?php
+throw new \\RuntimeException('Playground test exception');
+`);
+    await page.getByRole('button', { name: 'Run PHP code' }).click();
 
-    const output = page.locator('.playground__output');
-    await expect(output).toContainText('Caught: Test error from playground', {
-      timeout: 60000,
-    });
+    await expect(page.locator('.playground__output')).toContainText('Playground test exception', { timeout: 10_000 });
   });
 
-  test('invalid PHP shows parse error instead of crashing', async ({ page }) => {
-    await initRuntime(page);
+  test('supports top-level PHP use statements without parse error', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 
-    const editor = page.locator('#playground-code');
-    await editor.fill('<?php echo ("unclosed');
+    await page.getByRole('button', { name: 'Initialize PHP runtime' }).click();
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
 
-    await page.click('button:has-text("Run")');
+    await page.locator('#playground-code').fill(`<?php
+use DateTimeImmutable;
+$dt = new DateTimeImmutable('2026-01-01');
+echo 'Year: ' . $dt->format('Y') . "\\n";
+`);
+    await page.getByRole('button', { name: 'Run PHP code' }).click();
 
     const output = page.locator('.playground__output');
-    await expect(output).toContainText('Parse error', { timeout: 60000 });
+    await expect(output).toContainText('Year: 2026', { timeout: 10_000 });
+    await expect(output).not.toContainText('Parse error');
+  });
+
+  test('reports syntax errors cleanly in output panel', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
+
+    await page.getByRole('button', { name: 'Initialize PHP runtime' }).click();
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
+
+    await page.locator('#playground-code').fill('<?php echo ("unclosed');
+    await page.getByRole('button', { name: 'Run PHP code' }).click();
+
+    await expect(page.locator('.playground__output')).toContainText('Parse error', { timeout: 10_000 });
   });
 });

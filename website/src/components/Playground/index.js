@@ -3,26 +3,34 @@ import { runPhp } from './php-wasm-loader';
 
 /**
  * Live PHP playground — client-side PHP 8.4 via php.wasm.
- * Editor + run button + output panel. All example code uses try/catch.
+ * Editor + run button + output panel.
  *
  * Accepts ?code=<url-encoded-php> to prefill the editor from docs links.
- *
- * shortcut: swap <textarea> for Monaco editor if syntax highlighting
- * becomes a must-have; keep everything else the same.
  */
 
 const DEFAULT_CODE = `<?php
 try {
-    echo "Hello from php-arazzo!\n";
-    
-    $workflow = [
-        'step' => 'validate',
-        'status' => 'ok',
+    echo "Hello from php-arazzo!\\n";
+
+    $document = [
+        'arazzo' => '1.0.0',
+        'info' => [
+            'title' => 'User Profile Workflow',
+            'version' => '1.0.0',
+        ],
+        'workflows' => [
+            [
+                'workflowId' => 'fetch-user',
+                'steps' => [
+                    ['stepId' => 'getUser', 'operationId' => 'api.getUser'],
+                ],
+            ],
+        ],
     ];
-    
-    echo json_encode($workflow, JSON_PRETTY_PRINT);
+
+    echo json_encode($document, JSON_PRETTY_PRINT) . "\\n";
 } catch (\\Throwable $e) {
-    echo "Error: " . $e->getMessage() . "\n";
+    echo "Error: " . $e->getMessage() . "\\n";
 }
 `;
 
@@ -36,16 +44,13 @@ export default function Playground() {
   const textareaRef = useRef(null);
 
   // Prefill editor from ?code= URL param when docs link to an example.
+  // URLSearchParams.get() already decodes percent-encoding once.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const codeParam = params.get('code');
     if (codeParam) {
-      try {
-        setCode(decodeURIComponent(codeParam));
-      } catch {
-        // ignore malformed param, fall back to default
-      }
+      setCode(codeParam);
     }
   }, []);
 
@@ -78,11 +83,16 @@ export default function Playground() {
         Live PHP playground (PHP 8.4)
       </h2>
       <p className="playground__intro">
-        Run package code examples directly in the browser. PHP runs via{' '}
-        <a href="https://github.com/php/wasm" target="_blank" rel="noopener noreferrer">
-          php.wasm
+        Run standalone PHP 8.4 snippets directly in the browser via{' '}
+        <a
+          href="https://github.com/seanmorris/php-wasm"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          php-wasm
         </a>
-        — nothing is sent to a server.
+        — nothing is sent to a server. (Composer packages like{' '}
+        <code>php-arazzo/arazzo-document</code> run locally in your PHP 8.4 environment.)
       </p>
 
       {!loaded && !loadError && (

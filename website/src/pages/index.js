@@ -5,7 +5,7 @@ import Link from '@docusaurus/Link';
 export default function Home() {
   return (
     <Layout title="php-arazzo" description="Arazzo workflow descriptions for PHP">
-      <header className="hero hero--primary">
+      <header className="hero hero--primary home-hero">
         <div className="container">
           <picture className="hero__logo">
             <source
@@ -19,31 +19,41 @@ export default function Home() {
             />
           </picture>
           <h1 className="hero__title">php-arazzo</h1>
-          <p className="hero__subtitle">Arazzo workflow descriptions for PHP</p>
+          <p className="hero__subtitle">Arazzo workflow descriptions for PHP 8.4+</p>
           <div className="hero__packages">
-            <a href="/packages/document/installation" className="package-card">
+            <Link to="/packages/document/installation" className="package-card">
               <h3>document</h3>
-              <p>Arazzo 1.0/1.1 parser and linter — 75 validation rules</p>
+              <p>Arazzo 1.0–1.2 parser and validator — 72 modular validation rules</p>
               <code>composer require php-arazzo/arazzo-document</code>
-            </a>
-            <a href="/packages/expression/installation" className="package-card">
+            </Link>
+            <Link to="/packages/expression/installation" className="package-card">
               <h3>expression</h3>
-              <p>Runtime expressions: JSON Pointer, JSONPath, XPath</p>
+              <p>Runtime expressions: JSON Pointer, JSONPath (RFC 9535), XPath &amp; criteria</p>
               <code>composer require php-arazzo/arazzo-expression</code>
-            </a>
-            <a href="/packages/sources/installation" className="package-card">
+            </Link>
+            <Link to="/packages/sources/installation" className="package-card">
               <h3>sources</h3>
-              <p>Fetch and normalize OpenAPI, AsyncAPI and WSDL specs</p>
+              <p>Fetch and normalize OpenAPI 3.x, AsyncAPI 2.x/3.x, WSDL &amp; Protobuf</p>
               <code>composer require php-arazzo/arazzo-sources</code>
-            </a>
-            <a href="/packages/runner/installation" className="package-card">
+            </Link>
+            <Link to="/packages/runner/installation" className="package-card">
               <h3>runner</h3>
-              <p>Execute Arazzo workflows step by step</p>
+              <p>Execute workflows synchronously or durably across HTTP, AsyncAPI, SOAP &amp; RPC</p>
               <code>composer require php-arazzo/arazzo-runner</code>
-            </a>
+            </Link>
+          </div>
+          <div className="hero__cli">
+            <Link to="/packages/cli/installation" className="package-card package-card--cli">
+              <h3>cli — terminal runner &amp; validator</h3>
+              <p>
+                Run, validate, list, explain, and render Arazzo workflows from the command line
+                with automatic HTTP, AsyncAPI, SOAP, and RPC plugin discovery.
+              </p>
+              <code>composer require php-arazzo/arazzo-cli &amp;&amp; vendor/bin/arazzo validate workflow.arazzo.yaml</code>
+            </Link>
           </div>
           <div className="hero__links">
-            <Link href="https://github.com/orgs/PHP-Arazzo/issues" className="button button--primary button--lg">
+            <Link href="https://github.com/PHP-Arazzo/php-arazzo/issues" className="button button--primary button--lg">
               Report an issue
             </Link>
             <Link href="https://github.com/PHP-Arazzo" className="button button--secondary button--lg">
@@ -56,102 +66,24 @@ export default function Home() {
         <section className="container margin-vert--xl text--center">
           <h2>What is Arazzo?</h2>
           <p className="paragraph--lead">
-            Arazzo is a specification for describing API workflows — sequences of calls
-            to OpenAPI-described APIs with inputs, outputs and conditional steps.
-            php-arazzo is an independent PHP implementation: parse, validate and execute
-            Arazzo documents in your application.
+            Arazzo is an OpenAPI Initiative specification for describing API workflows — sequences
+            of calls with inputs, outputs, dependencies, and conditional control flow.{' '}
+            <code>php-arazzo</code> is an independent PHP 8.4 implementation: parse, validate,
+            render, and execute Arazzo 1.0–1.2 workflows from PHP or the CLI.
           </p>
-          <div className="margin-vert--l">
+          <div className="margin-vert--l home-cta-row">
             <Link to="/packages/document/installation" className="button button--primary button--lg">
               Start with document → validate Arazzo files
             </Link>
-            <Link to="/packages/runner/installation" className="button button--secondary button--lg ml-3">
-              Or runner → execute workflows
+            <Link to="/packages/cli/quickstart" className="button button--secondary button--lg">
+              Try the CLI → validate &amp; run
+            </Link>
+            <Link to="/packages/runner/installation" className="button button--secondary button--lg">
+              Or runner → execute workflows in PHP
             </Link>
           </div>
         </section>
       </main>
-      <style jsx>{`
-        .hero {
-          padding: 5rem 0 3rem;
-          text-align: center;
-        }
-        .hero__logo {
-          margin-bottom: 1.5rem;
-        }
-        .hero__logo img {
-          border-radius: 12px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        .hero__title {
-          font-size: 2.5rem;
-          margin: 0 0 0.75rem;
-          letter-spacing: -0.5px;
-        }
-        .hero__subtitle {
-          font-size: 1.25rem;
-          color: var(--ifm-color-content-secondary);
-          margin: 0 0 2.5rem;
-        }
-        .hero__packages {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 1.5rem;
-          max-width: 900px;
-          margin: 0 auto 3rem;
-        }
-        .package-card {
-          border: 1px solid var(--ifm-color-border);
-          border-radius: 10px;
-          padding: 1.75rem;
-          text-decoration: none;
-          color: inherit;
-          background: var(--ifm-background-surface-color);
-          transition: transform 0.15s, border-color 0.15s;
-        }
-        .package-card:hover {
-          transform: translateY(-2px);
-          border-color: var(--ifm-color-primary);
-        }
-        .package-card h3 {
-          margin: 0 0 0.75rem;
-          font-size: 1.35rem;
-        }
-        .package-card p {
-          margin: 0 0 1.25rem;
-          font-size: 0.95rem;
-          color: var(--ifm-color-content-secondary);
-        }
-        .package-card code {
-          display: block;
-          padding: 0.75rem;
-          border-radius: 6px;
-          font-size: 0.85rem;
-          word-break: break-all;
-        }
-        .hero__links {
-          display: flex;
-          gap: 1rem;
-          justify-content: center;
-          margin-top: 1rem;
-        }
-        .ml-3 {
-          margin-left: 1rem;
-        }
-        @media (max-width: 640px) {
-          .hero__packages {
-            grid-template-columns: 1fr;
-          }
-          .hero__links {
-            flex-direction: column;
-            align-items: center;
-          }
-          .ml-3 {
-            margin-left: 0;
-            margin-top: 0.75rem;
-          }
-        }
-      `}</style>
     </Layout>
   );
 }

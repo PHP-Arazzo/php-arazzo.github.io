@@ -1,61 +1,94 @@
 ---
-title: Step lifecycle
-sidebar_label: Step lifecycle
+title: Step Lifecycle
+description: StepState state machine, StepStatus values, retries, and onSuccess / onFailure actions in php-arazzo
 ---
 
-Each step moves through these states:
+# Step Lifecycle
 
-| Status | Meaning |
-|---|---|
-| `pending` | Step not yet executed |
-| `running` | Step in progress |
-| `completed` | Step succeeded |
-| `failed` | Step failed — `onFailure` branch runs |
+Each step progresses through the `Alama\Arazzo\Engine\StepStateMachineEngine` using the `Alama\Arazzo\Contracts\Spec\Enum\StepState` state machine:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending
-    pending --> running : runner starts step
-    running --> completed : step succeeds
-    running --> failed : step fails
-    completed --> [*]
-    failed --> [*] : onFailure branch runs
-    failed --> pending : retry
+    [*] --> Pending
+    Pending --> ExecutingRequest
+    Pending --> AwaitingActorInput: receive / interaction step
+    ExecutingRequest --> EvaluatingCriteria: response received
+    ExecutingRequest --> Failed: transport / execution error
+    AwaitingActorInput --> ActorInputReceived: resumeCorrelation()
+    ActorInputReceived --> EvaluatingCriteria
+    EvaluatingCriteria --> Completed: criteria met
+    EvaluatingCriteria --> Failed: criteria failed
+    Failed --> ExecutingRequest: onFailure retry
+    Pending --> Cancelled: cancelled
+    AwaitingActorInput --> Cancelled: cancelled
+    Completed --> [*]
+    Failed --> [*]
+    Cancelled --> [*]
 ```
 
-### Transition example
+## Live Execution Output
+
+![Live execution of PSR-14 lifecycle events and automatic retry on HTTP 503](/img/demos/runner-step-lifecycle.gif)
+
+## `StepState` vs `StepStatus`
+
+- **`StepState`** (`Alama\Arazzo\Contracts\Spec\Enum\StepState`) — fine-grained engine state:
+  `Pending`, `ExecutingRequest`, `EvaluatingCriteria`, `AwaitingActorInput`, `ActorInputReceived`, `Completed`, `Failed`, `Cancelled`.
+- **`StepStatus`** (`Alama\Arazzo\Contracts\Spec\Enum\StepStatus`) — durable run status stored in `ExecutionState`:
+  `Pending`, `Succeeded`, `Failed`, `Retrying`, `Suspended`.
+
+## Control Flow (`onSuccess` & `onFailure`)
+
+Define Arazzo action objects on a step (or at workflow level) with `name`, `type` (`end`, `goto`, or `retry`), and optional `criteria`:
+
+```yaml
+steps:
+  - stepId: chargeCard
+    operationId: payments.charge
+    successCriteria:
+      - condition: $statusCode == 200
+    onSuccess:
+      - name: sendReceipt
+        type: goto
+        stepId: sendConfirmation
+    onFailure:
+      - name: retryTransient
+        type: retry
+        retryAfter: 2
+        retryLimit: 3
+        criteria:
+          - condition: $statusCode == 503
+      - name: abortOnDecline
+        type: end
+```
+
+## Inspecting Step Results in PHP
+
+Every `WorkflowExecutionResult` exposes `$result->stepResults` (keyed by `stepId`), each being an `Alama\Arazzo\Runner\Data\StepExecutionResult`:
 
 ```php
 <?php
 
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Arazzo;
+
 try {
-    $result = $runner->run($document, 'get-user');
-    
-    foreach ($result->getStepStates() as $stepId => $state) {
-        switch ($state->getStatus()) {
-            case 'completed':
-                echo "$stepId done\n";
-                break;
-            case 'failed':
-                echo "$stepId failed: " . $state->getError() . "\n";
-                break;
+    $arazzo = Arazzo::make();
+    $document = $arazzo->document()->load(__DIR__ . '/workflow.arazzo.yaml');
+    $result = $arazzo->runner()->run($document, 'checkout');
+
+    foreach ($result->stepResults as $stepId => $stepResult) {
+        $label = $stepResult->isSucceeded() ? 'SUCCEEDED' : 'FAILED';
+        echo "{$stepId}: {$label}" . PHP_EOL;
+
+        if ($stepResult->hasError()) {
+            echo '  Error: ' . $stepResult->errorMessage() . PHP_EOL;
         }
     }
 } catch (\Throwable $e) {
-    echo "Workflow error: " . $e->getMessage() . "\n";
+    echo 'Runner exception: ' . $e->getMessage() . PHP_EOL;
 }
-```
-
-## onSuccess / onFailure
-
-Steps can declare `onSuccess` and `onFailure` branches that run after the step completes:
-
-```yaml
-steps:
-  - stepId: createOrder
-    operationId: createOrder
-    onSuccess:
-      - stepId: sendConfirmation
-    onFailure:
-      - stepId: notifyAdmin
 ```
