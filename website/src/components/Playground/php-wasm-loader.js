@@ -1,7 +1,8 @@
 /**
  * php.wasm loader — PHP 8.4 runtime for the live playground.
- * Loads the PhpWeb class from the php-wasm CDN on first use (lazy),
- * then exposes runPhp(code) -> Promise<{stdout, stderr, error}>.
+ * Loads the PhpWeb class from the php-wasm CDN at runtime via native
+ * browser import() (bypassing the bundler), then exposes
+ * runPhp(code) -> Promise<{stdout, stderr, error}>.
  *
  * Execution is fully client-side: no code is ever sent to a server.
  *
@@ -11,15 +12,20 @@
  * cdn.jsdelivr.net/npm/php-wasm before changing.
  */
 
-// Build the URL at runtime so the bundler doesn't try to resolve
-// the CDN address as a module dependency.
-const PHP_WASM_HOST = 'https://cdn.jsdelivr.net';
-const PHP_WASM_PATH =
-  '/npm/php-wasm@0.0.8/PhpWeb.mjs';
-const PHP_WASM_ESM_URL = PHP_WASM_HOST + PHP_WASM_PATH;
+const PHP_WASM_URL =
+  'https://cdn.jsdelivr.net/npm/php-wasm@0.0.8/PhpWeb.mjs';
 
 let php = null;
 let initPromise = null;
+
+/**
+ * Use native browser import() bypassing the bundler (Rspack tries to
+ * resolve CDN URLs as local modules and fails).
+ */
+async function nativeImport(url) {
+  const fn = new Function('u', 'return import(u)');
+  return fn(url);
+}
 
 /**
  * Initialize the PHP 8.4 WASM runtime once.
@@ -30,7 +36,7 @@ async function initPhp() {
 
   initPromise = (async () => {
     // eslint-disable-next-line no-undef
-    const { PhpWeb } = await import(PHP_WASM_ESM_URL);
+    const { PhpWeb } = await nativeImport(PHP_WASM_URL);
     php = new PhpWeb();
     return php;
   })();
