@@ -221,6 +221,7 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
       { path: '/packages/runner/step-lifecycle', id: 'runner-step-lifecycle' },
       // CLI
       { path: '/packages/cli/quickstart', id: 'cli-workflow' },
+      { path: '/packages/cli/quickstart', id: 'cli-run' },
       { path: '/packages/cli/commands', id: 'cli-render-mermaid' },
       { path: '/packages/cli/commands', id: 'cli-validate-errors-and-protocols' },
       { path: '/packages/cli/commands', id: 'cli-render-markdown' },

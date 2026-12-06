@@ -1096,6 +1096,23 @@ echo "✔ AsyncRunner::start() executionId => {$execId}\\n";
     ],
   },
   {
+    id: 'cli-run',
+    title: 'php-arazzo/arazzo-cli — execute a live workflow with vendor/bin/arazzo run',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'vendor/bin/arazzo run petstore-workflow.arazzo.yaml -w loginAndRetrievePets -i \'{"username":"alice","password":"secret"}\'',
+        run: ({ repo }) => ({
+          cmd: 'bash',
+          args: ['/Users/mohammedalama/Code/PHPArazzo/php-arazzo-docs/website/scripts/demos/cli-run.sh', repo],
+        }),
+        maxLines: 10,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
     id: 'sources-http-client',
     title: 'php-arazzo/arazzo-sources — PSR-18 MockHandler + in-memory SourceDocument',
     width: 900,

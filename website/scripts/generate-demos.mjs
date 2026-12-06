@@ -23,10 +23,7 @@ import { DEMOS } from './demos/manifest.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEBSITE_DIR = path.resolve(__dirname, '..');
 const OUTPUT_DIR = path.join(WEBSITE_DIR, 'static', 'img', 'demos');
-const DEFAULT_REPO = path.join(
-  os.homedir(),
-  'Code/Me/php-arazzo/.worktrees/563-fix-cli-wire-asyncapi-soap-rpc-plugins-in-runner',
-);
+const DEFAULT_REPO = path.join(os.homedir(), 'Code/Me/php-arazzo');
 
 const FPS = 15;
 const CONCURRENCY = 3;

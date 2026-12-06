@@ -76,6 +76,10 @@ vendor/bin/arazzo run workflow.arazzo.yaml --workflow=loginFlow --step=fetchProf
 vendor/bin/arazzo run workflow.arazzo.yaml --workflow=loginFlow --step=fetchProfile --no-deps
 ```
 
+## Live Execution Output
+
+![Live CLI demo executing the Petstore workflow with `vendor/bin/arazzo run`](/img/demos/cli-run.gif)
+
 ## Next Steps
 
 See the full [Commands Reference](./commands) for every command flag, exit code, and validator configuration file format.
