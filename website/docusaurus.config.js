@@ -32,7 +32,8 @@ const config = {
   onBrokenLinks: 'throw',
 
   // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang.
+  // useful metadata like html lang. For example, if your site is Chinese, you
+  // may want to replace 'en' with 'zh-Hans'.
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
@@ -58,118 +59,114 @@ const config = {
 
   themes: ['@docusaurus/theme-mermaid'],
 
-  clientModules: [
-    require.resolve('./src/clientModules/mermaid.js'),
-  ],
+  clientModules: ['./src/clientModules/mermaid.js'],
 
-  themeConfig:
-    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
-    ({
-      image: 'img/social-preview.png',
-      colorMode: {
-        respectPrefersColorScheme: true,
+  themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ ({
+    image: 'img/social-preview.png',
+    colorMode: {
+      respectPrefersColorScheme: true,
+    },
+    mermaid: {
+      theme: { light: 'default', dark: 'dark' },
+    },
+    navbar: {
+      title: 'php-arazzo',
+      logo: {
+        alt: 'php-arazzo',
+        src: 'https://raw.githubusercontent.com/PHP-Arazzo/.github/main/brand/php-arazzo-avatar-light.svg',
       },
-      navbar: {
-        title: 'php-arazzo',
-        logo: {
-          alt: 'php-arazzo',
-          src: 'https://raw.githubusercontent.com/PHP-Arazzo/.github/main/brand/php-arazzo-avatar-light.svg',
+      items: [
+        {
+          type: 'docSidebar',
+          sidebarId: 'docs',
+          position: 'left',
+          label: 'Docs',
         },
-        items: [
-          {
-            type: 'docSidebar',
-            sidebarId: 'docs',
-            position: 'left',
-            label: 'Docs',
-          },
-          {
-            type: 'dropdown',
-            label: 'Packages',
-            position: 'left',
-            items: [
-              {label: 'document', to: '/packages/document/installation'},
-              {label: 'expression', to: '/packages/expression/installation'},
-              {label: 'sources', to: '/packages/sources/installation'},
-              {label: 'runner', to: '/packages/runner/installation'},
-            ],
-          },
-          {
-            href: 'https://github.com/orgs/PHP-Arazzo/issues',
-            label: 'Issues',
-            position: 'right',
-          },
-          {
-            href: 'https://github.com/PHP-Arazzo',
-            label: 'GitHub',
-            position: 'right',
-          },
-        ],
-      },
-      footer: {
-        style: 'dark',
-        links: [
-          {
-            title: 'Docs',
-            items: [
-              {
-                label: 'Overview',
-                to: '/overview',
-              },
-              {
-                label: 'Versioning',
-                to: '/versioning',
-              },
-              {
-                label: 'Contributing',
-                to: '/contributing',
-              },
-            ],
-          },
-          {
-            title: 'Packages',
-            items: [
-              {
-                label: 'document',
-                to: '/packages/document/installation',
-              },
-              {
-                label: 'expression',
-                to: '/packages/expression/installation',
-              },
-              {
-                label: 'sources',
-                to: '/packages/sources/installation',
-              },
-              {
-                label: 'runner',
-                to: '/packages/runner/installation',
-              },
-            ],
-          },
-          {
-            title: 'Community',
-            items: [
-              {
-                label: 'Issues',
-                href: 'https://github.com/orgs/PHP-Arazzo/issues',
-              },
-              {
-                label: 'Organisation',
-                href: 'https://github.com/PHP-Arazzo',
-              },
-            ],
-          },
-        ],
-        copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo. Built with Docusaurus.`,
-      },
-      mermaid: {
-        theme: { light: 'default', dark: 'dark' },
-      },
-      prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
-      },
-    }),
+        {
+          type: 'dropdown',
+          label: 'Packages',
+          position: 'left',
+          items: [
+            {label: 'document', to: '/packages/document/installation'},
+            {label: 'expression', to: '/packages/expression/installation'},
+            {label: 'sources', to: '/packages/sources/installation'},
+            {label: 'runner', to: '/packages/runner/installation'},
+          ],
+        },
+        {
+          href: 'https://github.com/orgs/PHP-Arazzo/issues',
+          label: 'Issues',
+          position: 'right',
+        },
+        {
+          href: 'https://github.com/PHP-Arazzo',
+          label: 'GitHub',
+          position: 'right',
+        },
+      ],
+    },
+    footer: {
+      style: 'dark',
+      links: [
+        {
+          title: 'Docs',
+          items: [
+            {
+              label: 'Overview',
+              to: '/overview',
+            },
+            {
+              label: 'Versioning',
+              to: '/versioning',
+            },
+            {
+              label: 'Contributing',
+              to: '/contributing',
+            },
+          ],
+        },
+        {
+          title: 'Packages',
+          items: [
+            {
+              label: 'document',
+              to: '/packages/document/installation',
+            },
+            {
+              label: 'expression',
+              to: '/packages/expression/installation',
+            },
+            {
+              label: 'sources',
+              to: '/packages/sources/installation',
+            },
+            {
+              label: 'runner',
+              to: '/packages/runner/installation',
+            },
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            {
+              label: 'Issues',
+              href: 'https://github.com/orgs/PHP-Arazzo/issues',
+            },
+            {
+              label: 'Organisation',
+              href: 'https://github.com/PHP-Arazzo',
+            },
+          ],
+        },
+      ],
+      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo. Built with Docusaurus.`,
+    },
+    prism: {
+      theme: prismThemes.github,
+      darkTheme: prismThemes.dracula,
+    },
+  }),
 };
 
 export default config;

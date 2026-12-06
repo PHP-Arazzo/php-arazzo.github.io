@@ -1,6 +1,6 @@
 /**
  * Client module: loads Mermaid from CDN and renders ```mermaid code blocks
- * as diagrams. Uses the global mermaid API (regular script, no ESM import)
+ * as diagrams. Uses the global mermaid API (regular script tag, no ESM import)
  * to avoid Rspack HTTPS-import build errors.
  */
 
@@ -14,10 +14,11 @@ if (ExecutionEnvironment.canUseDOM) {
     'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.base.css';
   document.head.appendChild(mermaidCss);
 
-  // Load Mermaid JS as a regular script (global `mermaid` object)
+  // Load Mermaid JS from CDN as a regular script tag
   const mermaidScript = document.createElement('script');
   mermaidScript.src =
     'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+  mermaidScript.defer = true;
   mermaidScript.onload = () => {
     const mermaid = window.mermaid;
     if (!mermaid) {
@@ -52,6 +53,18 @@ if (ExecutionEnvironment.canUseDOM) {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
+
+    // Re-render on Docusaurus client-side route changes
+    const originalPushState = history.pushState;
+    history.pushState = function (...args) {
+      originalPushState.apply(history, args);
+      setTimeout(() => {
+        const m = window.mermaid;
+        if (m) {
+          renderAllMermaidBlocks(m);
+        }
+      }, 100);
+    };
   };
   mermaidScript.onerror = () => {
     console.warn('Mermaid failed to load from CDN');
@@ -76,16 +89,4 @@ if (ExecutionEnvironment.canUseDOM) {
       mermaidInstance.init(undefined, container);
     });
   }
-
-  // Re-render when Docusaurus navigates between pages
-  const originalPushState = history.pushState;
-  history.pushState = function (...args) {
-    originalPushState.apply(history, args);
-    setTimeout(() => {
-      const mermaid = window.mermaid;
-      if (mermaid) {
-        renderAllMermaidBlocks(mermaid);
-      }
-    }, 100);
-  };
 }
