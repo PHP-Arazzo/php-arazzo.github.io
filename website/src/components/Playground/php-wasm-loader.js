@@ -63,11 +63,13 @@ export async function runPhp(code) {
   });
 
   try {
-    // Wrap user code in try/catch so any thrown \Throwable is caught
-    // inside PHP and reported cleanly via stderr/stdout.
+    // Strip a leading <?php tag if present (user code may include it),
+    // then wrap once in <?php ... try/catch so any thrown \Throwable
+    // is caught inside PHP and reported cleanly via stderr/stdout.
+    const trimmed = code.replace(/^\s*<\?php\s*/i, '');
     const wrapped = `<?php
 try {
-${code}
+${trimmed}
 } catch (\\Throwable \$e) {
     fwrite(STDERR, "Error: " . \$e->getMessage() . "\\n");
 }
