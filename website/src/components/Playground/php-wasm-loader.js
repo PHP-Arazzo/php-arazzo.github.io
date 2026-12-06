@@ -11,8 +11,12 @@
  * cdn.jsdelivr.net/npm/php-wasm before changing.
  */
 
-const PHP_WASM_ESM_URL =
-  'https://cdn.jsdelivr.net/npm/php-wasm@0.0.8/PhpWeb.mjs';
+// Build the URL at runtime so the bundler doesn't try to resolve
+// the CDN address as a module dependency.
+const PHP_WASM_HOST = 'https://cdn.jsdelivr.net';
+const PHP_WASM_PATH =
+  '/npm/php-wasm@0.0.8/PhpWeb.mjs';
+const PHP_WASM_ESM_URL = PHP_WASM_HOST + PHP_WASM_PATH;
 
 let php = null;
 let initPromise = null;
