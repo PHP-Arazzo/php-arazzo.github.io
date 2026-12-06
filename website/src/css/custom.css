@@ -1,30 +1,155 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * php-arazzo branded theme — per BRANDING.md
+ * Light: Paper #F4F3FA bg, Loom Indigo #1B1942 text, Thread Violet #777BB4 brand,
+ *        darker amber #E8890C accent (legible on Paper)
+ * Dark:  Loom Indigo #1B1942 bg, Paper/Lavender text, Amber #F5A524 accent
  */
 
-/* You can override the default Infima variables here. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  /* Brand colours (light mode) */
+  --ifm-color-primary: #777BB4;
+  --ifm-color-primary-dark: #6a6fa8;
+  --ifm-color-primary-darker: #5f639e;
+  --ifm-color-primary-darkest: #4d507f;
+  --ifm-color-primary-light: #8c8cc2;
+  --ifm-color-primary-lighter: #a1a1d1;
+  --ifm-color-primary-lightest: #b6b6e0;
+
+  /* Accent = Amber, darker variant for light mode legibility */
+  --ifm-color-secondary: #e8890c;
+
+  /* Backgrounds */
+  --ifm-background-color: #f4f3fa;
+  --ifm-background-surface-color: #ffffff;
+
+  /* Text */
+  --ifm-color-content: #1b1942;
+  --ifm-color-content-secondary: #777bb4;
+
+  /* Nav / borders */
+  --ifm-navbar-background-color: #f4f3fa;
+  --ifm-color-border: #dcdcf7;
+
+  /* Code */
+  --ifm-code-background: #e9e8f6;
+  --ifm-code-font-size: 90%;
+  --ifm-code-font-family: 'JetBrains Mono', monospace;
+
+  --docusaurus-highlighted-code-line-bg: #dcdcf7;
+
+  /* Fonts */
+  --ifm-font-family-base: 'DM Sans', sans-serif;
+  --ifm-font-family-heading: 'Bricolage Grotesque', sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', monospace;
+
+  --ifm-heading-font-family: var(--ifm-font-family-heading);
+  --ifm-heading-font-weight: 700;
+  --ifm-heading-line-height: 1.25;
+  --ifm-font-weight-medium: 500;
+  --ifm-font-weight-bold: 700;
+
+  --ifm-container-width: 1100px;
+  --ifm-container-width-xl: 1200px;
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  /* Brand colours (dark mode) */
+  --ifm-color-primary: #777BB4;
+  --ifm-color-primary-dark: #8c8cc2;
+  --ifm-color-primary-darker: #a1a1d1;
+  --ifm-color-primary-darkest: #b6b6e0;
+  --ifm-color-primary-light: #6a6fa8;
+  --ifm-color-primary-lighter: #5f639e;
+  --ifm-color-primary-lightest: #4d507f;
+
+  /* Accent = Amber, full brightness for dark bg */
+  --ifm-color-secondary: #f5a524;
+
+  /* Backgrounds */
+  --ifm-background-color: #1b1942;
+  --ifm-background-surface-color: #211f4e;
+
+  /* Text */
+  --ifm-color-content: #f4f3fa;
+  --ifm-color-content-secondary: #b9bef2;
+
+  /* Nav / borders */
+  --ifm-navbar-background-color: #1b1942;
+  --ifm-color-border: #3a375e;
+
+  /* Code */
+  --ifm-code-background: #2a2855;
+  --docusaurus-highlighted-code-line-bg: #3a375e;
+}
+
+/* Headings use Bricolage Grotesque */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--ifm-font-family-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Body uses DM Sans */
+body {
+  font-family: var(--ifm-font-family-base);
+  font-weight: 400;
+  color: var(--ifm-color-content);
+}
+
+/* Links use Thread Violet; hover = Amber accent */
+a {
+  color: var(--ifm-color-primary);
+}
+a:hover {
+  color: var(--ifm-color-secondary);
+}
+
+/* Navbar: brand colour text on Paper / Lavender on Indigo */
+.navbar__title {
+  font-family: var(--ifm-font-family-heading);
+  font-weight: 700;
+}
+.navbar__link {
+  color: var(--ifm-color-content);
+}
+.navbar__link:hover {
+  color: var(--ifm-color-secondary);
+}
+
+/* Sidebar: category headers in brand colour */
+.menu__category-label {
+  color: var(--ifm-color-content-secondary);
+  font-weight: 500;
+}
+.menu__link {
+  color: var(--ifm-color-content);
+}
+.menu__link--active {
+  color: var(--ifm-color-secondary);
+  font-weight: 500;
+}
+
+/* Footer text on dark */
+.footer {
+  border-top: 1px solid var(--ifm-color-border);
+}
+
+/* Code blocks: JetBrains Mono */
+code[class*='language-'],
+pre[class*='language-'] {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+/* Hero / landing page tweaks */
+.hero__title {
+  font-family: var(--ifm-font-family-heading);
+  font-weight: 700;
+  color: var(--ifm-color-content);
+}
+.package-card code {
+  background: var(--ifm-code-background);
+  color: var(--ifm-color-content);
+  border: 1px solid var(--ifm-color-border);
 }
