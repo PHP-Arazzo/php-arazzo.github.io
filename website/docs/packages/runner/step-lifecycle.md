@@ -12,6 +12,17 @@ Each step moves through these states:
 | `completed` | Step succeeded |
 | `failed` | Step failed — `onFailure` branch runs |
 
+```mermaid
+stateDiagram-v2
+    [*] --> pending
+    pending --> running : runner starts step
+    running --> completed : step succeeds
+    running --> failed : step fails
+    completed --> [*]
+    failed --> [*] : onFailure branch runs
+    failed --> pending : retry
+```
+
 ### Transition example
 
 ```php

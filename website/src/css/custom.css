@@ -258,3 +258,22 @@ pre[class*='language-'] {
   color: #f5a524;
 }
 
+/* Mermaid diagrams — brand colours */
+.mermaid {
+  font-family: var(--ifm-font-family-base);
+}
+.mermaid svg {
+  max-width: 100%;
+}
+.mermaid .edgeLabel,
+.mermaid .label {
+  font-family: var(--ifm-font-family-base);
+  font-size: 14px;
+}
+[data-theme='dark'] .mermaid {
+  color: var(--ifm-color-content-secondary);
+}
+[data-theme='dark'] .mermaid svg {
+  background: transparent;
+}
+
