@@ -95,8 +95,8 @@ export default function Home() {
         }
         .hero__packages {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-          gap: 1.25rem;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.5rem;
           max-width: 900px;
           margin: 0 auto 3rem;
         }
