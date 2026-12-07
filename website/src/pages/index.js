@@ -4,8 +4,6 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 
 const SITE_URL = 'https://php-arazzo.github.io';
-const AUTHOR_URL = 'https://alama.dev/';
-const AUTHOR_LINKEDIN = 'https://www.linkedin.com/in/mohammed-alama/';
 
 const HOME_FAQS = [
   {
@@ -176,17 +174,6 @@ export default function Home() {
             <a href={`${SITE_URL}/llms.txt`}>llms.txt</a> ·{' '}
             <a href={`${SITE_URL}/llms-full.txt`}>llms-full.txt</a> ·{' '}
             <a href={`${SITE_URL}/sitemap.xml`}>sitemap.xml</a>
-          </p>
-          <p className="home-faq__ai-links text--center">
-            Created and maintained by{' '}
-            <a href={AUTHOR_URL} rel="author">
-              Mohammed Alama
-            </a>{' '}
-            (<a href={AUTHOR_URL}>alama.dev</a> ·{' '}
-            <a href={AUTHOR_LINKEDIN} rel="noopener noreferrer">
-              LinkedIn
-            </a>
-            ).
           </p>
         </section>
       </main>
