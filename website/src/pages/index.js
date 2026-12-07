@@ -31,7 +31,7 @@ const HOME_FAQS = [
   {
     question: 'Can I install individual php-arazzo packages without the full suite?',
     answer:
-      'Yes. All 11 packages in PHP-Arazzo/php-arazzo are independently installable via Composer on PHP 8.4+. Install php-arazzo/arazzo-document alone for linting in CI, php-arazzo/arazzo-expression for standalone JSONPath/XPath evaluation, or php-arazzo/arazzo-core for the full batteries-included composition root.',
+      'Yes. Six packages are published to Composer and installable independently on PHP 8.4+: php-arazzo/arazzo-document (linting in CI), php-arazzo/arazzo-expression (standalone JSONPath/XPath evaluation), php-arazzo/arazzo-sources, php-arazzo/arazzo-runner, php-arazzo/arazzo-cli, and alama/laravel-arazzo.',
   },
   {
     question: 'How can AI coding assistants and LLMs index php-arazzo documentation?',
