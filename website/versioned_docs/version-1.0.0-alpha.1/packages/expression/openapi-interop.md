@@ -1,13 +1,25 @@
 ---
 title: OpenAPI Interop
-description: Using Arazzo runtime expressions to pass outputs between OpenAPI operations
+description: How Arazzo runtime expressions chain OpenAPI operations and patch JSON request payloads
+diataxis: explanation
 ---
 
 # OpenAPI Interop
 
-Arazzo builds directly on [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions) and adds workflow-level roots (`$inputs`, `$steps`, `$workflows`, `$sourceDescriptions`, `$components`). Outputs from one OpenAPI operation flow directly into the next step's parameters and request body.
+Arazzo builds directly on [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions) and extends them with workflow-scoped roots (`$inputs`, `$steps`, `$workflows`, `$sourceDescriptions`, `$components`). This shared grammar lets outputs from one OpenAPI response flow directly into downstream step parameters and request bodies without glue code.
 
-## Chaining Two OpenAPI Steps
+## Data Flow Across OpenAPI Operations
+
+```mermaid
+flowchart LR
+    Inputs["$inputs.email<br/>$inputs.sku"] --> Step1["Step 1: createUser<br/>POST /users"]
+    Step1 -->|"$response.body#/id"| Out1["$steps.createUser.outputs.userId"]
+    Out1 --> Step2["Step 2: createOrder<br/>POST /orders"]
+    Inputs --> Step2
+    Step2 -->|"$response.body#/orderId"| WorkflowOut["Workflow outputs<br/>userId, orderId"]
+```
+
+In YAML, each step declares how it maps prior outputs into its parameters or request body:
 
 ```yaml
 arazzo: 1.0.0
@@ -57,9 +69,9 @@ workflows:
       orderId: $steps.createOrder.outputs.orderId
 ```
 
-## Payload Replacements (`requestBody.replacements`)
+## Static Templates vs. Payload Replacements
 
-When reusing a static payload template, use `replacements` with JSON Pointer targets to patch specific fields at runtime:
+OpenAPI operations often accept large JSON request bodies where only one or two fields change at runtime. Rather than rebuilding the entire structure with expressions, Arazzo supports `requestBody.replacements` using RFC 6901 JSON Pointer targets (or XPath targets for XML/SOAP):
 
 ```yaml
 requestBody:
@@ -73,8 +85,8 @@ requestBody:
       value: $steps.createUser.outputs.userId
 ```
 
-At execution time, `Expression::replacePayload()` applies each replacement target before the runner sends the HTTP request.
+Before sending the outbound HTTP request, the request compiler runs `Expression::replacePayload()`. It patches each JSON Pointer target immutably while keeping the rest of the template intact.
+
+## Live Execution Output
 
 ![Live execution demo mutating a JSON request body via Expression::replacePayload()](/img/demos/expression-replace-payload.gif)
-
-Browse the full expression implementation in [`packages/expression`](https://github.com/PHP-Arazzo/php-arazzo/tree/main/packages/expression).

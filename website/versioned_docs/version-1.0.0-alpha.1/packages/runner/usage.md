@@ -1,13 +1,24 @@
 ---
 title: Usage
-description: Running workflows, single steps, preflight validation, policies, credentials, AsyncRunner, and PSR-14 events
+description: How to run preflight validation, target single steps, enforce budgets, redact credentials, and inject idempotency keys
+diataxis: how-to
 ---
 
 # Usage
 
-`Alama\Arazzo\Runner\Runner` (`RunnerInterface`) handles synchronous in-process execution, while `Alama\Arazzo\Runner\AsyncRunner` (`AsyncRunnerInterface`) handles durable, queue-driven, and correlation-resumed execution.
+Use these Cookbook recipes to run preflight validation, execute targeted steps, attach secret-redacting credentials, and enforce execution budgets with `Runner`.
 
-## Running a Single Step (`runStep`) & Preflight Checks
+## Prerequisites
+
+- PHP `^8.4` with `php-arazzo/arazzo-core` (or `arazzo-runner` + a protocol plugin) installed.
+- A valid Arazzo workflow file (`workflow.arazzo.yaml`).
+
+## 1. Run Preflight Validation and Target a Single Step
+
+`preflight()` validates the document, inputs, and target step without sending outbound network calls. `runStep()` executes one step with its transitive dependencies (or skips them with `withNoDeps(true)`).
+
+1. Call `$runner->preflight($document, 'loginFlow', $inputs)`.
+2. Call `$runner->runStep($document, 'fetchProfile', $inputs, 'loginFlow')`:
 
 ```php
 <?php
@@ -24,7 +35,6 @@ try {
     $document = $arazzo->document()->load(__DIR__ . '/workflow.arazzo.yaml');
     $runner = $arazzo->runner();
 
-    // 1. Run preflight validation (document + inputs + step existence) without side effects
     $preflight = $runner->preflight($document, 'loginFlow', ['username' => 'alice']);
     if (!$preflight->isValid()) {
         foreach ($preflight->errors as $error) {
@@ -33,10 +43,8 @@ try {
         exit(1);
     }
 
-    // 2. Run a single target step along with its transitive dependencies
     $result = $runner->runStep($document, 'fetchProfile', ['username' => 'alice'], 'loginFlow');
 
-    // 3. Or skip upstream dependencies with ExecutionPolicy::withNoDeps(true)
     $isolated = $runner->runStep(
         $document,
         'fetchProfile',
@@ -51,13 +59,13 @@ try {
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of `preflight()`, `runStep()`, and `Credential` redaction in debug output](/img/demos/runner-step-and-preflight.gif)
 
-## Execution Budgets, Credentials & `SourcePolicy`
+## 2. Configure Budgets, Retries, and Secret-Redacting `Credential` Objects
 
-Use `ExecutionPolicy`, `SourcePolicy`, and `Credential` (secret-redacting value objects) to configure budgets, base server overrides, headers, and per-source authentication:
+1. Construct a `SourcePolicy` per upstream service with `Credential::bearer()`, `Credential::apiKey()`, `Credential::basic()`, or `Credential::oauth2()`.
+2. Attach `RetryPolicy` and step budgets to `ExecutionPolicy`.
+3. Pass the policy to `$runner->withPolicy($executionPolicy)`:
 
 ```php
 <?php
@@ -81,10 +89,10 @@ try {
         ->withStrictValidation(true);
 
     $executionPolicy = ExecutionPolicy::default()
-        ->withMaxSteps(500)                 // default: 1000
-        ->withMaxWorkflowDepth(16)          // default: 32
-        ->withExecutionTimeout(120.0)       // default: 300.0s
-        ->withPreflight(true)               // default: true
+        ->withMaxSteps(500)
+        ->withMaxWorkflowDepth(16)
+        ->withExecutionTimeout(120.0)
+        ->withPreflight(true)
         ->withRetryPolicy(
             RetryPolicy::default()
                 ->withMaxAttempts(5)
@@ -105,64 +113,18 @@ try {
 }
 ```
 
-Available `Credential` factories:
-- `Credential::apiKey(string $key)`
-- `Credential::bearer(string $token)`
-- `Credential::basic(string $username, string $password)`
-- `Credential::oauth2(string $accessToken, string $tokenType = 'Bearer')`
-
-## Live Execution Output
-
 ![Live execution of step budgets, `UnknownWorkflowException`, `StepBudgetExceededException`, and `AsyncRunner::start()`](/img/demos/runner-error-recovery.gif)
 
-## Durable & Correlated Execution (`AsyncRunner`)
+## 3. Wire PSR-14 Events, PSR-3 Logging, and Idempotency Keys
 
-For long-running workflows, queued step workers, or suspended AsyncAPI / actor-handoff steps that resume via correlation IDs, use `AsyncRunner`:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Arazzo;
-
-try {
-    $arazzo = Arazzo::make();
-    $document = $arazzo->document()->load(__DIR__ . '/workflow.arazzo.yaml');
-
-    $asyncRunner = $arazzo->asyncRunner();
-
-    // Start a durable workflow execution (returns the executionId)
-    $executionId = $asyncRunner->start($document, 'orderApprovalFlow', [
-        'orderId' => 'ord_100',
-    ]);
-
-    echo "Started durable execution: {$executionId}" . PHP_EOL;
-
-    // Later, when an external callback or message arrives for a suspended step:
-    // $asyncRunner->resumeCorrelation($correlationId, ['approved' => true]);
-} catch (\Throwable $e) {
-    echo 'Async execution error: ' . $e->getMessage() . PHP_EOL;
-}
-```
-
-Replace the default in-memory adapters with persistent storage and queues using:
-- `withStore(ExecutionStoreInterface $store)`
-- `withDefinitions(DefinitionStoreInterface $definitions)`
-- `withQueueDriver(QueueDriverInterface $queue)`
-- `withLockManager(LockManagerInterface $locks)`
-
-## PSR-14 Lifecycle Events & Observability
-
-Pass a PSR-14 `EventDispatcherInterface`, PSR-3 `LoggerInterface`, PSR-20 `ClockInterface`, or OpenTelemetry `TracerInterface` via `ObservabilityContext` (on `Arazzo::withObservability()`) or directly on `Runner` (`withEventDispatcher()`, `withLogger()`, `withTracer()`, `withClock()`).
-
-Emitted events in `Alama\Arazzo\Runner\Events\`:
-- `RunStartedEvent`, `RunCompletedEvent`, `RunFailedEvent`
-- `StepStartedEvent`, `StepExecutedEvent`, `StepRetriedEvent`, `StepFailedEvent`
-- `CorrelationPendingEvent`, `CorrelationResumedEvent`
-
-## Live Execution Output
+Attach observability ports through `Runner::withEventDispatcher()`, `withLogger()`, `withTracer()`, and `withClock()`, or globally via `Arazzo::make()->withObservability()`.
 
 ![Live execution of deterministic SHA-256 `Idempotency-Key` injection on POST requests (never on GET)](/img/demos/runner-idempotency-key.gif)
+
+For full durable queue execution (`AsyncRunner`), follow [Durable Workflows](./durable-workflows). For all 10 PSR-14 events and exceptions, consult [Events & Exceptions](./events-and-exceptions).
+
+## Verification
+
+1. Run `preflight()` with an invalid input payload and assert `$preflight->isValid() === false`.
+2. Print `var_export(Credential::bearer('secret-token'), true)` and assert the secret value stays redacted.
+3. Lower `withMaxSteps(1)` on a multi-step workflow and assert `StepBudgetExceededException` triggers.

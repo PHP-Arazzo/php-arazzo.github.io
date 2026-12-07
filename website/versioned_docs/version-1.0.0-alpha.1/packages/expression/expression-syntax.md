@@ -1,28 +1,29 @@
 ---
 title: Expression Syntax
-description: Supported Arazzo runtime expression roots, selector types, and criterion types in php-arazzo
+description: Exhaustive reference for Arazzo runtime expression roots, selectors, criteria, and AST nodes
+diataxis: reference
 ---
 
 # Expression Syntax
 
-`php-arazzo/arazzo-expression` implements the full Arazzo runtime expression grammar alongside [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions).
+`php-arazzo/arazzo-expression` implements the full Arazzo 1.0–1.2 runtime expression grammar alongside [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions).
 
-## Supported Runtime Expression Roots
+## Runtime Expression Roots
 
 | Root | Scope | Example |
 |---|---|---|
 | `$inputs` | Current workflow input parameters | `$inputs.username` |
 | `$outputs` | Current workflow outputs | `$outputs.userEmail` |
-| `$steps` | Outputs or responses of previously executed steps | `$steps.login.outputs.token` |
-| `$workflows` | Inputs and outputs of dependent/nested workflows | `$workflows.authFlow.outputs.token` |
-| `$sourceDescriptions` | Values from declared `sourceDescriptions` | `$sourceDescriptions.petstore.url` |
+| `$steps` | Outputs or responses of upstream steps | `$steps.login.outputs.token` |
+| `$workflows` | Inputs and outputs of dependent or nested workflows | `$workflows.authFlow.outputs.token` |
+| `$sourceDescriptions` | Properties from declared `sourceDescriptions` | `$sourceDescriptions.petstore.url` |
 | `$components` | Reusable component references | `$components.parameters.pageLimit` |
-| `$request` | Current step's outbound request (`header`, `query`, `path`, `body`) | `$request.header.X-Trace-Id` |
-| `$response` | Current step's inbound response (`header`, `body`) | `$response.body#/data/id` |
+| `$request` | Current step outbound request (`header`, `query`, `path`, `body`) | `$request.header.X-Trace-Id` |
+| `$response` | Current step inbound response (`header`, `body`) | `$response.body#/data/id` |
 | `$statusCode` | HTTP status code of the current response | `$statusCode == 200` |
 | `$method` | HTTP method of the current request | `$method` |
 | `$url` | Full URL of the current request | `$url` |
-| `$message` | AsyncAPI received message (valid in `receive` steps) | `$message.payload#/eventId` |
+| `$message` | AsyncAPI received message (valid only in `receive` steps) | `$message.payload#/eventId` |
 | `$self` | Document identity URI (Arazzo `1.1.0+`) | `$self` |
 
 ## Live Execution Output
@@ -31,18 +32,19 @@ description: Supported Arazzo runtime expression roots, selector types, and crit
 
 ## Embedded Expressions in Strings
 
-Embed runtime expressions inside string templates using curly braces:
+Wrap expressions in curly braces inside string templates:
 
 ```text
 Bearer {$steps.login.outputs.token}
 https://api.example.com/users/{$inputs.userId}
 ```
 
-:::note Version difference (`1.0.x` vs `1.1.x+`)
-In Arazzo `1.0.x`, `parseEmbedded()` accepts both `{$...}` and legacy `${...}`. Starting in Arazzo `1.1.0` and `1.2.0`, `parseEmbedded()` treats `${...}` as literal text. Always prefer `{$...}`.
-:::
+| Spec Version | `{$...}` | `${...}` |
+|---|---|---|
+| `1.0.x` | Evaluated as embedded expression | Evaluated as legacy embedded expression |
+| `1.1.x`, `1.2.x` | Evaluated as embedded expression | Treated as literal text |
 
-## Selectors (`ExpressionType`)
+## Selectors (`Alama\Arazzo\Contracts\Spec\Enum\ExpressionType`)
 
 | Selector Type | Enum Case | Supported Versions | Example |
 |---|---|---|---|
@@ -50,16 +52,18 @@ In Arazzo `1.0.x`, `parseEmbedded()` accepts both `{$...}` and legacy `${...}`. 
 | JSONPath (RFC 9535) | `ExpressionType::JsonPath` | `rfc9535` | `$.items[?@.price > 10].name` |
 | XPath | `ExpressionType::XPath` | `xpath-10` (default), `xpath-31` | `//order/item[@active="true"]/title` |
 
-## Criterion Types (`CriterionType`)
+## Criterion Types (`Alama\Arazzo\Contracts\Spec\Enum\CriterionType`)
 
-`successCriteria` and action `criteria` support four criterion types:
+| Type | Enum Case | Purpose | Example |
+|---|---|---|---|
+| `simple` | `CriterionType::Simple` | Boolean comparisons on runtime expressions (default) | `$statusCode == 200` |
+| `regex` | `CriterionType::Regex` | Regular expression match against `context` | `context: $response.body#/email`, `condition: "^.+@example\\.com$"` |
+| `jsonpath` | `CriterionType::JsonPath` | RFC 9535 JSONPath assertion against `context` | `context: $response.body`, `condition: $.items[0].id` |
+| `xpath` | `CriterionType::XPath` | XPath 1.0 or 3.1 assertion against XML `context` | `context: $response.body`, `condition: //Status[.="OK"]` |
 
-| Type | Purpose | Example |
-|---|---|---|
-| `simple` | Boolean comparisons on runtime expressions (default) | `$statusCode == 200` |
-| `regex` | Regular expression match against `context` | `context: $response.body#/email`, `condition: "^.+@example\\.com$"` |
-| `jsonpath` | RFC 9535 JSONPath assertion against `context` | `context: $response.body`, `condition: $.items[0].id` |
-| `xpath` | XPath 1.0 / 3.1 assertion against XML `context` | `context: $response.body`, `condition: //Status[.="OK"]` |
+## `InterpolationPolicy` Reference
+
+`Alama\Arazzo\Contracts\Policy\InterpolationPolicy` governs how template interpolation handles missing or non-scalar values when configuring `Expression`.
 
 ## Live Criteria Evaluation
 

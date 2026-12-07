@@ -1,15 +1,24 @@
 ---
 title: Usage
-description: Full API guide for Alama\Arazzo\Expression\Expression — evaluation, selectors, criteria, parsing, and plugins
+description: How to resolve values, parse expressions statically, run selectors, evaluate criteria, and patch payloads
+diataxis: how-to
 ---
 
 # Usage
 
-`Alama\Arazzo\Expression\Expression` (`Alama\Arazzo\Contracts\Interfaces\ExpressionInterface`) is the single entry point for expression parsing, evaluation, interpolation, selectors, and criteria.
+Use these recipes to evaluate runtime expressions, inspect syntax statically, run selectors, assert `successCriteria`, and mutate request payloads.
 
-## Resolving Arbitrary Values (`resolveValue`)
+## Prerequisites
 
-`resolveValue()` handles `SpecExpression`, `Selector`, embedded templates (`{$...}`), bare runtime expression strings (`$inputs.id`), and literal passthrough values automatically:
+- PHP `^8.4` with `php-arazzo/arazzo-expression` installed.
+- A populated `WorkflowContext` and `EvaluationContext`.
+
+## 1. Resolve Mixed Values with `resolveValue()`
+
+`resolveValue()` evaluates `SpecExpression`, `Selector`, embedded templates (`{$...}`), bare runtime expression strings, and literal values through one method.
+
+1. Construct an `EvaluationContext` wrapping a `WorkflowContext`.
+2. Pass each value to `$expression->resolveValue()`:
 
 ```php
 <?php
@@ -41,9 +50,12 @@ try {
 }
 ```
 
-## Parsing & Static Inspection
+## 2. Parse and Inspect Expressions Statically
 
-Check expression syntax, extract embedded expressions, or inspect referenced roots without running a workflow:
+Inspect expression validity and extract embedded segments without executing any HTTP steps.
+
+1. Call `test()` and `parseExpression()` for syntax analysis.
+2. Call `extract()`, `parseEmbedded()`, and `expressionReferences()` to inspect template dependencies:
 
 ```php
 <?php
@@ -58,17 +70,10 @@ use Alama\Arazzo\Expression\Expression;
 try {
     $expression = Expression::make();
 
-    // Check validity
-    $isValid = $expression->test('$steps.login.outputs.token'); // true
-    $syntaxError = $expression->parseExpression('$invalidRoot.foo'); // ?ExpressionSyntaxException
-
-    // Extract expressions embedded in a template
+    $isValid = $expression->test('$steps.login.outputs.token');
+    $syntaxError = $expression->parseExpression('$invalidRoot.foo');
     $embedded = $expression->extract('Hello {$inputs.name}, token={$steps.login.outputs.token}');
-
-    // Parse embedded segments with Arazzo version rules (1.0 vs 1.1+ legacy ${...} handling)
     $segments = $expression->parseEmbedded('Bearer {$steps.login.outputs.token}', SpecVersion::V1_1);
-
-    // Inspect parsed root/path references
     $ref = $expression->expressionReferences('$steps.login.outputs.token');
 
     echo 'Valid: ' . ($isValid ? 'yes' : 'no') . PHP_EOL;
@@ -80,13 +85,12 @@ try {
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of static parsing, embedded expression extraction, and Arazzo 1.0 vs 1.1 segment handling](/img/demos/expression-parse-inspect.gif)
 
-## Selectors (`jsonPointer`, `jsonPath`, `xpath`, `evaluateSelector`)
+## 3. Run JSON Pointer, JSONPath, and XPath Selectors
 
-Evaluate raw selectors or `Alama\Arazzo\Contracts\Spec\Selector` objects:
+1. Call `jsonPointer()`, `jsonPath()`, or `xpath()` directly on structured payloads or XML strings.
+2. Inspect supported versions with `supportedSelectorVersions()`:
 
 ```php
 <?php
@@ -101,34 +105,27 @@ use Alama\Arazzo\Expression\Expression;
 try {
     $expression = Expression::make();
 
-    // JSON Pointer (RFC 6901)
     $city = $expression->jsonPointer(['user' => ['city' => 'Cairo']], '/user/city');
-
-    // JSONPath (RFC 9535)
     $names = $expression->jsonPath('$.users[*].name', [
         'users' => [['name' => 'Ada'], ['name' => 'Grace']],
     ]);
 
-    // XPath (xpath-10 or xpath-31)
     $xml = '<order><item id="1">Book</item></order>';
     $title = $expression->xpath('//item[@id="1"]/text()', $xml, 'xpath-10');
-
-    // Supported versions per selector type
     $xpathVersions = $expression->supportedSelectorVersions(ExpressionType::XPath);
 
     echo "{$city} | " . json_encode($names) . " | {$title} | " . implode(',', $xpathVersions) . PHP_EOL;
 } catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+    echo 'Selector error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of RFC 9535 JSONPath, JSON Pointer, and namespaced XPath selectors](/img/demos/expression-selectors.gif)
 
-## Evaluating Success Criteria
+## 4. Evaluate Step `successCriteria` and Patch Payloads
 
-Use `evaluateCriteria()` or `evaluateSuccessCriteria()` against a parsed `Step` and `WorkflowContext`:
+1. Pass a step's `$step->io->successCriteria` list and an `EvaluationContext` to `evaluateCriteria()`.
+2. Apply `requestBody.replacements` to a base payload with `replacePayload()`:
 
 ```php
 <?php
@@ -137,61 +134,57 @@ declare(strict_types=1);
 
 require __DIR__ . '/vendor/autoload.php';
 
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Spec\Criterion;
+use Alama\Arazzo\Contracts\Spec\Enum\CriterionType;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
 use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Document\Document;
 use Alama\Arazzo\Expression\Expression;
 
 try {
-    $document = Document::make()->loadFromYaml(<<<'YAML'
-arazzo: 1.0.0
-info:
-  title: Criteria Demo
-  version: 1.0.0
-sourceDescriptions:
-  - name: api
-    url: https://api.example.com/openapi.yaml
-    type: openapi
-workflows:
-  - workflowId: check
-    steps:
-      - stepId: ping
-        operationId: api.ping
-        successCriteria:
-          - condition: $statusCode == 200
-YAML);
-
-    $step = $document->workflows->firstWorkflow()->steps->firstStep();
-    $context = new WorkflowContext(
-        definitionId: 'criteria-demo',
+    $expression = Expression::make();
+    $workflowContext = new WorkflowContext(
+        definitionId: 'checkout',
+        inputs: ['coupon' => 'SAVE20'],
         steps: [
-            'ping' => [
+            'auth' => ['outputs' => ['userId' => 'u_7']],
+            'createOrder' => [
                 'statusCode' => 200,
-                'response' => ['statusCode' => 200, 'body' => ['ok' => true]],
+                'response' => ['body' => ['status' => 'ok', 'items' => [['id' => 10]]]],
             ],
         ],
     );
+    $context = new EvaluationContext($workflowContext, 'createOrder');
 
-    $expression = Expression::make();
-    $results = $expression->evaluateCriteria($step->io->successCriteria, $step, $context, $document);
+    $results = $expression->evaluateCriteria([
+        new Criterion('$statusCode == 200', CriterionType::Simple),
+        new Criterion('$.items[0].id', CriterionType::JsonPath, '$response.body'),
+    ], $context);
 
-    echo 'Criteria met: ' . ($results->criteriaMet() ? 'yes' : 'no') . PHP_EOL;
+    echo 'All criteria passed: ' . ($results->allPassed() ? 'yes' : 'no') . PHP_EOL;
+
+    $patched = $expression->replacePayload(
+        ['user' => ['id' => 'placeholder'], 'coupon' => null],
+        [
+            new PayloadReplacement('/user/id', new SpecExpression('$steps.auth.outputs.userId')),
+            new PayloadReplacement('/coupon', new SpecExpression('$inputs.coupon')),
+        ],
+        $context,
+    );
+
+    echo json_encode($patched) . PHP_EOL;
 } catch (\Throwable $e) {
     echo 'Error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of simple, regex, and JSONPath success criteria evaluation](/img/demos/expression-criteria.gif)
 
-## Extending with Custom Plugins
-
-Register custom selector, expression, or criterion plugins immutably:
-
-- `$expression->withSelectorPlugin($plugin, ExpressionType::JsonPath)`
-- `$expression->withExpressionPlugin($plugin)`
-- `$expression->withCriterionPlugin($plugin)`
-
-## Live Execution Output
-
 ![Live execution of `replacePayload()` mutating a request body with step output and input references](/img/demos/expression-replace-payload.gif)
+
+## Verification
+
+1. Run your evaluation script and assert `$results->allPassed() === true`.
+2. Change `$statusCode` to `500` in `EvaluationContext` and assert `$results->allPassed() === false`.
+3. Inspect `$patched['user']['id']` and assert it equals `'u_7'`.

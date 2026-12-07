@@ -1,17 +1,22 @@
 ---
 title: HTTP Client Setup
-description: Configuring PSR-18 HTTP clients, PSR-17 factories, custom fetchers, and local file fixtures for arazzo-sources
+description: How to configure PSR-18 HTTP clients, offline file fixtures, and custom scheme fetchers
+diataxis: how-to
 ---
 
 # HTTP Client Setup
 
-`php-arazzo/arazzo-sources` accepts any **PSR-18** `Psr\Http\Client\ClientInterface` and **PSR-17** `Psr\Http\Message\RequestFactoryInterface` via `Sources::withHttpClient()`.
+Wire any PSR-18 HTTP client, run completely offline against local fixtures, or register custom URI scheme fetchers in `php-arazzo/arazzo-sources`.
 
-## Live Execution Output
+## Prerequisites
 
-![Live execution of fetching an OpenAPI spec through a PSR-18 MockHandler client](/img/demos/sources-http-client.gif)
+- PHP `^8.4` with `php-arazzo/arazzo-sources` installed.
+- A PSR-18 `Psr\Http\Client\ClientInterface` and PSR-17 `Psr\Http\Message\RequestFactoryInterface` (Guzzle 7/8 works out of the box).
 
-## Using Guzzle (Included with `arazzo-sources`)
+## 1. Wire Guzzle (or Any PSR-18 Client)
+
+1. Configure your PSR-18 client with timeouts and default headers.
+2. Attach the client and PSR-17 request factory via `withHttpClient()`:
 
 ```php
 <?php
@@ -44,30 +49,12 @@ try {
 }
 ```
 
-## Using Any PSR-18 Client (Symfony HTTP Client, Buzz, etc.)
+![Live execution of fetching an OpenAPI spec through a PSR-18 MockHandler client](/img/demos/sources-http-client.gif)
 
-Pass any PSR-18 client and PSR-17 request factory into `withHttpClient()`:
+## 2. Run Offline Against Local Fixtures (`file://`)
 
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Sources\Sources;
-use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\RequestFactoryInterface;
-
-function buildSources(ClientInterface $client, RequestFactoryInterface $requestFactory): Sources
-{
-    return Sources::make()->withHttpClient($client, $requestFactory);
-}
-```
-
-## Offline & Local File Fixtures (`file://`)
-
-`Sources` resolves local paths and `file://` URIs without making network requests. Pass `$basePath` to resolve relative paths consistently in tests and CI:
+1. Restrict `FetchPolicy` to `['file']` so outbound network requests fail immediately.
+2. Pass `$basePath` to resolve relative paths deterministically in CI and unit tests:
 
 ```php
 <?php
@@ -80,7 +67,6 @@ use Alama\Arazzo\Sources\Policy\FetchPolicy;
 use Alama\Arazzo\Sources\Sources;
 
 try {
-    // Restrict fetching to local files only (disables outbound HTTP/HTTPS)
     $sources = Sources::make()->withPolicy(
         FetchPolicy::default()->withAllowedSchemes(['file'])
     );
@@ -92,6 +78,13 @@ try {
 }
 ```
 
-## Custom Scheme Fetchers (`withFetcher`)
+## 3. Register a Custom Scheme Fetcher (`s3://`, `git://`)
 
-To fetch specs from custom schemes (for example, `s3://`, `git://`, or an internal artifact registry), implement `Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface` and register it with `$sources->withFetcher('s3', $myFetcher)` (and include `'s3'` in `FetchPolicy::withAllowedSchemes()`).
+1. Implement `Alama\Arazzo\Contracts\Interfaces\SourceFetcherInterface`.
+2. Register the scheme with `$sources->withFetcher('s3', $myFetcher)`.
+3. Allow `'s3'` in `FetchPolicy::default()->withAllowedSchemes(['https', 'file', 's3'])`.
+
+## Verification
+
+1. Attach a PSR-18 mock client returning an OpenAPI YAML string and assert `$sources->fetch()` returns the exact body bytes.
+2. Enable `withAllowedSchemes(['file'])`, request an `https://` URL, and assert `SourceFetchException` fires.

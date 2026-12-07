@@ -1,62 +1,53 @@
 ---
 title: Installation
-description: Install php-arazzo/arazzo-cli for validating, inspecting, rendering, and running Arazzo workflows
+description: Installation requirements, binary path, and bundled plugins for php-arazzo/arazzo-cli
+diataxis: reference
 ---
 
-# Installing `arazzo-cli`
+# Installation
 
-`php-arazzo/arazzo-cli` provides the `vendor/bin/arazzo` console binary for validating, inspecting, rendering, and executing Arazzo 1.0–1.2 workflows from the terminal.
+`php-arazzo/arazzo-cli` ships the `vendor/bin/arazzo` console binary for validating, inspecting, rendering, and executing Arazzo 1.0–1.2 workflows from the terminal or CI.
 
-## Requirements
+## Package Metadata
 
-- **PHP `^8.4`**
-- Composer
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/arazzo-cli` |
+| PSR-4 namespace | `Alama\Arazzo\Cli\` |
+| Binary path | `vendor/bin/arazzo` |
+| PHP requirement | `^8.4` |
+| Commands | `validate`, `run`, `list-workflows`, `explain`, `render` |
+| Automatic protocol support | HTTP/OpenAPI and AsyncAPI work by default. SOAP and RPC load automatically when installed. |
 
-## Install
+## Install via Composer
+
+Install in a project:
 
 ```bash
-composer require php-arazzo/arazzo-cli
+composer require php-arazzo/arazzo-cli:^1.0.0-alpha.1
 ```
 
-Test the binary:
+Or install as a dev dependency for CI linting:
+
+```bash
+composer require --dev php-arazzo/arazzo-cli:^1.0.0-alpha.1
+```
+
+## Optional Protocol Plugins
+
+| Package | Enables in `vendor/bin/arazzo` |
+|---|---|
+| `php-arazzo/arazzo-protocol-soap` | WSDL source resolution, `step.wsdl_step` linting, and SOAP execution |
+| `php-arazzo/arazzo-protocol-rpc` | Protobuf `.proto` resolution, `step.rpc_step` linting, and gRPC/Twirp/Connect execution |
+
+## Smoke Test
 
 ```bash
 vendor/bin/arazzo --version
 vendor/bin/arazzo list
 ```
 
-## Automatic Protocol Plugin Discovery
+## Related Pages
 
-`arazzo-cli` boots via `Arazzo::make()`, which automatically discovers every installed `#[AsProtocolPlugin]` package through Composer's `extra.arazzo.plugins` metadata:
-
-- **HTTP / OpenAPI 3.0 & 3.1 + AsyncAPI 2.x & 3.x** — bundled automatically via `php-arazzo/arazzo-protocol-http`.
-- **SOAP / WSDL** — add `php-arazzo/arazzo-protocol-soap` to automatically enable WSDL source normalization, `step.wsdl_step` validation, and SOAP execution in `validate` and `run`:
-
-```bash
-composer require php-arazzo/arazzo-protocol-soap
-```
-
-- **Protobuf RPC (gRPC, gRPC-Web, Twirp, Connect)** — add `php-arazzo/arazzo-protocol-rpc` to automatically enable `.proto` source normalization, `step.rpc_step` validation, and RPC execution in `validate` and `run`:
-
-```bash
-composer require php-arazzo/arazzo-protocol-rpc
-```
-
-You do not need an extra configuration file to wire protocol plugins into the CLI.
-
-## Global Options
-
-Every command inherits Symfony Console options plus the global working-directory flag:
-
-| Flag | Description |
-|---|---|
-| `-d, --working-dir=DIR` | Switch to `DIR` before running the command (useful when resolving relative `file://` source paths). |
-| `-v \| -vv \| -vvv` | Increase output verbosity. |
-| `-q, --quiet` | Suppress non-error output. |
-| `-V, --version` | Print the CLI version (`arazzo 1.0.0-alpha`). |
-| `-h, --help` | Display help for any command. |
-
-## Next Steps
-
-- [Quickstart](./quickstart) — validate, explain, render, and run your first workflow.
-- [Commands Reference](./commands) — every command, flag, exit code, and validator config option.
+- [Quickstart (Tutorial)](./quickstart)
+- [Commands Reference](./commands)

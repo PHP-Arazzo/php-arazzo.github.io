@@ -1,11 +1,14 @@
 ---
 title: Step Lifecycle
-description: StepState state machine, StepStatus values, retries, and onSuccess / onFailure actions in php-arazzo
+description: How StepStateMachineEngine transitions steps, evaluates criteria, and applies onSuccess and onFailure actions
+diataxis: explanation
 ---
 
 # Step Lifecycle
 
-Each step progresses through the `Alama\Arazzo\Engine\StepStateMachineEngine` using the `Alama\Arazzo\Contracts\Spec\Enum\StepState` state machine:
+`Alama\Arazzo\Engine\StepStateMachineEngine` drives every step through explicit, deterministic state transitions defined in `Alama\Arazzo\Contracts\Spec\Enum\StepState`. This design separates transport errors, criteria failures, retries, and correlation suspension cleanly.
+
+## Step State Machine
 
 ```mermaid
 stateDiagram-v2
@@ -30,16 +33,16 @@ stateDiagram-v2
 
 ![Live execution of PSR-14 lifecycle events and automatic retry on HTTP 503](/img/demos/runner-step-lifecycle.gif)
 
-## `StepState` vs `StepStatus`
+## `StepState` vs. `StepStatus`
 
-- **`StepState`** (`Alama\Arazzo\Contracts\Spec\Enum\StepState`) — fine-grained engine state:
-  `Pending`, `ExecutingRequest`, `EvaluatingCriteria`, `AwaitingActorInput`, `ActorInputReceived`, `Completed`, `Failed`, `Cancelled`.
-- **`StepStatus`** (`Alama\Arazzo\Contracts\Spec\Enum\StepStatus`) — durable run status stored in `ExecutionState`:
-  `Pending`, `Succeeded`, `Failed`, `Retrying`, `Suspended`.
+The runtime separates transient state-machine phases from persisted execution status:
 
-## Control Flow (`onSuccess` & `onFailure`)
+- **`StepState`** (`Alama\Arazzo\Contracts\Spec\Enum\StepState`) tracks fine-grained transitions inside `StepStateMachineEngine`: `Pending`, `ExecutingRequest`, `EvaluatingCriteria`, `AwaitingActorInput`, `ActorInputReceived`, `Completed`, `Failed`, `Cancelled`.
+- **`StepStatus`** (`Alama\Arazzo\Contracts\Spec\Enum\StepStatus`) records durable outcomes inside `ExecutionState`: `Pending`, `Succeeded`, `Failed`, `Retrying`, `Suspended`.
 
-Define Arazzo action objects on a step (or at workflow level) with `name`, `type` (`end`, `goto`, or `retry`), and optional `criteria`:
+## Control Flow (`onSuccess` and `onFailure`)
+
+After criteria evaluation finishes, the runner evaluates step-level actions first, then falls back to workflow-level `successActions` or `failureActions`:
 
 ```yaml
 steps:
@@ -62,9 +65,15 @@ steps:
         type: end
 ```
 
-## Inspecting Step Results in PHP
+Each action supports three transitions:
 
-Every `WorkflowExecutionResult` exposes `$result->stepResults` (keyed by `stepId`), each being an `Alama\Arazzo\Runner\Data\StepExecutionResult`:
+- **`end`** terminates the current workflow immediately (returning current outputs or failure state).
+- **`goto`** jumps to a named `stepId` or invokes another `workflowId`.
+- **`retry`** sleeps for `retryAfter` seconds (or schedules a delayed queue job in `AsyncRunner`) until attempts hit `retryLimit` or `RetryPolicy::$maxAttempts`.
+
+## Inspecting Step Outcomes in PHP
+
+`WorkflowExecutionResult::$stepResults` maps every executed `stepId` to an `Alama\Arazzo\Runner\Data\StepExecutionResult`:
 
 ```php
 <?php

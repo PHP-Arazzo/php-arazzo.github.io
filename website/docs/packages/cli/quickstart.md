@@ -1,67 +1,62 @@
 ---
 title: Quickstart
-description: Validate, list, explain, render, and execute an Arazzo workflow with vendor/bin/arazzo
+description: Validate, inspect, render, and execute an Arazzo workflow with vendor/bin/arazzo in under 5 minutes
+diataxis: tutorial
 ---
 
 # CLI Quickstart
 
-This walkthrough uses `vendor/bin/arazzo` to validate, inspect, visualize, and execute an Arazzo workflow file.
+In this tutorial, you install `php-arazzo/arazzo-cli` and run all five `vendor/bin/arazzo` commands against a workflow file in under 5 minutes.
 
 ![Live CLI demo running validate, list-workflows, and explain on petstore-workflow.arazzo.yaml](/img/demos/cli-workflow.gif)
 
-## 1. Validate a Workflow
+## Step 1: Install the CLI
 
-Validate syntax, schema, referential integrity, and runtime expressions:
+```bash
+composer require php-arazzo/arazzo-cli:^1.0.0-alpha.1
+```
+
+## Step 2: Validate a Workflow
+
+Run schema, semantic, and runtime-expression validation:
 
 ```bash
 vendor/bin/arazzo validate workflow.arazzo.yaml
 ```
 
-To also fetch and validate every declared `sourceDescriptions` entry (reachability, parseability, and declared type) and enforce strict spec conformance:
+Add `--resolve-sources` and `--conformance` to fetch every declared source and enforce strict Arazzo conformance:
 
 ```bash
 vendor/bin/arazzo validate --resolve-sources --conformance workflow.arazzo.yaml
 ```
 
-## 2. List Workflows and Steps
+## Step 3: List Workflows and Explain Execution Order
 
-Inspect all workflows and their steps without executing anything:
+List every workflow and inspect the topological step dependency graph:
 
 ```bash
 vendor/bin/arazzo list-workflows workflow.arazzo.yaml
-```
-
-## 3. Explain Execution Order
-
-Dump the topological execution order and effective step dependencies (catches cycles before running):
-
-```bash
 vendor/bin/arazzo explain workflow.arazzo.yaml --workflow=loginFlow
 ```
 
-## 4. Render Documentation or a Mermaid Flowchart
+## Step 4: Render Markdown or a Mermaid Flowchart
 
-Generate Markdown documentation or a Mermaid diagram directly from the Arazzo file:
+Generate human-readable documentation or a Mermaid diagram directly from the workflow:
 
 ```bash
-# Markdown summary to stdout
 vendor/bin/arazzo render workflow.arazzo.yaml --format=markdown
-
-# Mermaid flowchart for a single workflow written to a file
 vendor/bin/arazzo render workflow.arazzo.yaml --format=mermaid --workflow=loginFlow --output=login-flow.mmd
 ```
 
-## 5. Run a Workflow
+## Step 5: Execute the Workflow
 
-Execute the workflow with inline JSON inputs or a JSON file (`@inputs.json`):
+Run the workflow with inline JSON inputs or a JSON file (`@inputs.json`):
 
 ```bash
-# Inline JSON inputs
 vendor/bin/arazzo run workflow.arazzo.yaml \
   --workflow=loginFlow \
   --input='{"username":"alice","password":"secret"}'
 
-# Inputs loaded from a file, with outbound rate limiting
 vendor/bin/arazzo run workflow.arazzo.yaml \
   --workflow=loginFlow \
   --input=@inputs.json \
@@ -69,7 +64,7 @@ vendor/bin/arazzo run workflow.arazzo.yaml \
   --max-concurrency=4
 ```
 
-You can also target a single step (running its transitive dependencies automatically, or skipping them with `--no-deps`):
+Target a single step with transitive dependencies, or run it standalone with `--no-deps`:
 
 ```bash
 vendor/bin/arazzo run workflow.arazzo.yaml --workflow=loginFlow --step=fetchProfile
@@ -82,4 +77,4 @@ vendor/bin/arazzo run workflow.arazzo.yaml --workflow=loginFlow --step=fetchProf
 
 ## Next Steps
 
-See the full [Commands Reference](./commands) for every command flag, exit code, and validator configuration file format.
+Consult the [Commands Reference](./commands) for every option, shortcut, default value, and validator configuration file format.

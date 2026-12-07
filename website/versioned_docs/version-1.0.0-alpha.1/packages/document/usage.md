@@ -1,25 +1,25 @@
 ---
 title: Usage
-description: Loading, decode security limits, semantic validation, and input validation with arazzo-document
+description: How to load Arazzo files, harden YAML decoding, customize ValidatorPolicy, and validate inputs
+diataxis: how-to
 ---
 
 # Usage
 
-## Parsing & Validation Pipeline
+Use these recipes to parse untrusted Arazzo files safely, tune validation rules, and validate workflow runtime inputs in PHP 8.4.
 
-```mermaid
-flowchart TD
-    Input["YAML or JSON input"] --> Decode["Loader & DecodePolicy<br/>maxBytes, maxDepth, maxNodes, YamlPolicy"]
-    Decode --> Parse["Parser -> ArazzoDocument DTO"]
-    Parse --> Schema["Schema Phase<br/>schema.invalid"]
-    Schema --> Semantic["Semantic Phase<br/>55 core rules + auto-discovered plugins"]
-    Semantic --> Result["ValidationResult<br/>isValid(), errors, warnings"]
-    Decode -.->|limit / syntax error| Err["DecodeException / ParserException"]
-```
+## Prerequisites
 
-## Loading Documents
+- PHP `^8.4` with `php-arazzo/arazzo-document` installed.
+- An Arazzo 1.0, 1.1, or 1.2 YAML or JSON file (for example, `workflow.arazzo.yaml`).
 
-`Document` exposes three loaders, all returning an `Alama\Arazzo\Contracts\Spec\ArazzoDocument`:
+## 1. Load and Inspect an Arazzo Document
+
+`Document` exposes three loaders (`load()`, `loadFromYaml()`, `loadFromJson()`) that return an `Alama\Arazzo\Contracts\Spec\ArazzoDocument`.
+
+1. Instantiate the facade with `Document::make()`.
+2. Load the document from disk or from a YAML/JSON string.
+3. Iterate `$document->workflows` and `$workflow->steps` to inspect operations:
 
 ```php
 <?php
@@ -35,10 +35,7 @@ use Alama\Arazzo\Document\Parser\Exceptions\ParserException;
 try {
     $facade = Document::make();
 
-    // Load from disk (.yaml, .yml, or .json)
     $fromFile = $facade->load(__DIR__ . '/workflow.arazzo.yaml');
-
-    // Load from an inline YAML or JSON string
     $fromYaml = $facade->loadFromYaml($yamlContent, 'inline.yaml');
     $fromJson = $facade->loadFromJson($jsonContent, 'inline.json');
 
@@ -53,13 +50,15 @@ try {
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of loading and inspecting an Arazzo document's workflows and steps](/img/demos/document-inspect-model.gif)
 
-## Hardening Decoding with `DecodePolicy` & `YamlPolicy`
+## 2. Harden Decoding with `DecodePolicy` and `YamlPolicy`
 
-Protect against oversized payloads, deeply nested documents, and YAML alias bombs using immutable policies:
+Block oversized files, deep nesting, and YAML alias bombs when parsing user-supplied or third-party workflows.
+
+1. Build an immutable `YamlPolicy` to cap alias expansion and reject object deserialization.
+2. Build a `DecodePolicy` with tight byte, depth, and node limits.
+3. Attach the policy via `withDecodePolicy()` and catch `LoaderException|DecodeLimitException`:
 
 ```php
 <?php
@@ -81,25 +80,27 @@ try {
         ->withAllowObjectDeserialization(false);
 
     $decodePolicy = DecodePolicy::default()
-        ->withMaxBytes(1_048_576) // 1 MiB (default: 5 MiB)
-        ->withMaxDepth(32)        // default: 64
-        ->withMaxNodes(25_000)    // default: 100,000
+        ->withMaxBytes(1_048_576)
+        ->withMaxDepth(32)
+        ->withMaxNodes(25_000)
         ->withYamlPolicy($yamlPolicy);
 
     $facade = Document::make()->withDecodePolicy($decodePolicy);
     $document = $facade->load(__DIR__ . '/workflow.arazzo.yaml');
 } catch (LoaderException|DecodeLimitException $e) {
-    echo 'Document rejected by decode policy: ' . $e->getMessage() . PHP_EOL;
+    echo 'Document rejected: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of `DecodePolicy` blocking an oversized document and the default policy allowing it](/img/demos/document-decode-policy.gif)
 
-## Configuring Validation with `ValidatorPolicy`
+## 3. Customize Rules with `ValidatorPolicy`
 
-Adjust rule severities, disable specific rules, or enable strict Arazzo spec conformance mode (rejecting beyond-spec extensions):
+Adjust rule severities, turn off individual rules, or turn on strict Arazzo spec conformance mode.
+
+1. Start from `ValidatorPolicy::default()`.
+2. Chain `withStrict()`, `withConformance()`, `withSeverity()`, or `withDisabled()`.
+3. Pass the policy to `withValidatorPolicy()` and run `validate()`:
 
 ```php
 <?php
@@ -124,20 +125,20 @@ try {
     $result = $facade->validate($document);
 
     foreach ($result->errors as $error) {
-        echo "ERROR [{$error->code}] {$error->path}: {$error->message}" . PHP_EOL;
+        echo "[ERROR] {$error->code} ({$error->path}): {$error->message}" . PHP_EOL;
     }
 
     foreach ($result->warnings as $warning) {
-        echo "WARN  [{$warning->code}] {$warning->path}: {$warning->message}" . PHP_EOL;
+        echo "[WARN]  {$warning->code} ({$warning->path}): {$warning->message}" . PHP_EOL;
     }
 } catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+    echo 'Validation failed: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Validating Workflow Runtime Inputs
+## 4. Validate Workflow Runtime Inputs
 
-Validate an input payload against a workflow's JSON Schema `inputs` definition before execution:
+Validate caller-supplied inputs against a workflow's JSON Schema `inputs` before execution:
 
 ```php
 <?php
@@ -153,48 +154,24 @@ try {
     $document = $facade->load(__DIR__ . '/workflow.arazzo.yaml');
 
     $inputResult = $facade->validateInputs($document, 'get-user', [
-        'userId' => '42',
+        'userId' => 'usr_123',
     ]);
 
     if (!$inputResult->isValid()) {
         foreach ($inputResult->errors as $error) {
-            echo "Invalid input at {$error->path}: {$error->message}" . PHP_EOL;
+            echo "[{$error->code}] {$error->path}: {$error->message}" . PHP_EOL;
         }
         exit(1);
     }
 
-    $validatedInputs = $inputResult->inputs;
+    echo 'Inputs passed JSON Schema validation.' . PHP_EOL;
 } catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+    echo 'Input validation failed: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Validating Against Known Source Operations
+## Verification
 
-Combine `arazzo-document` with [`arazzo-sources`](/packages/sources/usage) to validate every `operationId` and `operationPath` against your real OpenAPI, AsyncAPI, WSDL, or Protobuf definitions:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Sources\Sources;
-use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\HttpFactory;
-
-try {
-    $facade = Document::make();
-    $sources = Sources::make()->withHttpClient(new Client(), new HttpFactory());
-
-    $document = $facade->load(__DIR__ . '/workflow.arazzo.yaml');
-    $knownOperations = $sources->knownOperations($document);
-    $result = $facade->validate($document, $knownOperations);
-
-    echo $result->isValid() ? 'All operations verified.' : 'Validation failed.';
-} catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
-}
-```
+1. Run your script against a valid fixture and assert `$result->isValid() === true`.
+2. Lower `withMaxBytes(128)` on `DecodePolicy` and assert `LoaderException` triggers on any normal workflow file.
+3. Pass a missing required field to `validateInputs()` and assert `$inputResult->isValid() === false`.

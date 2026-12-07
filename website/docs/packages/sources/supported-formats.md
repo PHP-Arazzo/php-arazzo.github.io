@@ -1,13 +1,14 @@
 ---
 title: Supported Formats
-description: API specification formats and versions normalized by php-arazzo/arazzo-sources and protocol plugins
+description: Reference for normalized specification formats, protocol normalizers, and FetchPolicy defaults
+diataxis: reference
 ---
 
 # Supported Formats
 
 `php-arazzo/arazzo-sources` recognizes six `Alama\Arazzo\Contracts\Spec\Enum\SourceType` values: `openapi`, `arazzo`, `asyncapi`, `wsdl`, `protobuf`, and `graphql`.
 
-## Built-in Normalizers (`php-arazzo/arazzo-sources`)
+## Built-In Normalizers (`php-arazzo/arazzo-sources`)
 
 | Format | `sourceDescriptions[].type` | Supported Versions | Normalizer Class |
 |---|---|---|---|
@@ -15,10 +16,10 @@ description: API specification formats and versions normalized by php-arazzo/ara
 | OpenAPI 3.1 | `openapi` | `3.1.x` | `OpenApi31Normalizer` |
 | AsyncAPI 2.x | `asyncapi` | `2.x` | `AsyncApi20Normalizer` |
 | AsyncAPI 3.x | `asyncapi` | `3.x` | `AsyncApi30Normalizer` |
-| Nested Arazzo | `arazzo` | `1.0.x`, `1.1.x`, `1.2.x` | Decoded natively as YAML/JSON |
+| Nested Arazzo | `arazzo` | `1.0.x`, `1.1.x`, `1.2.x` | Native YAML/JSON decoder |
 
 :::warning Swagger 2.0 unsupported
-`arazzo-sources` detects and rejects OpenAPI / Swagger `2.0` documents with `Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException`. Convert Swagger 2.0 specs to OpenAPI 3.0+ before referencing them in an Arazzo document.
+`arazzo-sources` rejects OpenAPI and Swagger `2.0` documents with `Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException`. Convert Swagger 2.0 specs to OpenAPI 3.0 or 3.1 before referencing them in Arazzo.
 :::
 
 ## Live Execution Output
@@ -27,13 +28,28 @@ description: API specification formats and versions normalized by php-arazzo/ara
 
 ## Protocol Plugin Normalizers
 
-Optional protocol packages supply additional format normalizers. `Arazzo::make()` registers them automatically, or you can register them explicitly via `Sources::withNormalizer()`:
+Optional protocol packages supply format normalizers that `Arazzo::make()` discovers automatically (or register manually with `Sources::withNormalizer()`):
 
 | Format | `sourceDescriptions[].type` | Package | Normalizer Class |
 |---|---|---|---|
 | WSDL / SOAP | `wsdl` | `php-arazzo/arazzo-protocol-soap` | `Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer` |
 | Protobuf `.proto` | `protobuf` | `php-arazzo/arazzo-protocol-rpc` | `Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer` |
 
-## Automatic Type Inference
+## `FetchPolicy` Reference (`Alama\Arazzo\Sources\Policy\FetchPolicy`)
 
-If a `sourceDescriptions` entry omits `type`, `SourceDescription::inferFromContent()` inspects top-level keys (`openapi`/`swagger` → `openapi`, `arazzo` → `arazzo`, `asyncapi` → `asyncapi`). For WSDL and Protobuf sources, always declare `type: wsdl` or `type: protobuf` explicitly.
+| Parameter | Type | Default | Builder Method |
+|---|---|---|---|
+| `$connectTimeout` | `float` | `2.0` seconds | `withConnectTimeout(float $seconds)` |
+| `$timeout` | `float` | `5.0` seconds | `withTimeout(float $seconds)` |
+| `$maxBytes` | `int` | `5242880` (5 MiB) | `withMaxBytes(int $maxBytes)` |
+| `$allowedSchemes` | `string[]` | `['http', 'https', 'file']` | `withAllowedSchemes(array $schemes)` |
+| `$strictReachability` | `bool` | `false` | `withStrictReachability(bool $strict)` |
+
+## Automatic Type Inference Rules
+
+| Top-Level Spec Key | Inferred `SourceType` |
+|---|---|
+| `openapi` or `swagger` | `openapi` |
+| `arazzo` | `arazzo` |
+| `asyncapi` | `asyncapi` |
+| WSDL / `.proto` | Always declare `type: wsdl` or `type: protobuf` explicitly |

@@ -1,176 +1,143 @@
 ---
 title: Commands Reference
-description: Complete reference for every vendor/bin/arazzo command, flag, exit code, and config file
+description: Exhaustive live-introspected reference for all vendor/bin/arazzo commands, flags, defaults, and exit codes
+diataxis: reference
 ---
 
-# CLI Commands Reference
+# Commands Reference
 
-The `vendor/bin/arazzo` console application (`Alama\Arazzo\Cli\Console\Application`) registers five Arazzo commands plus Symfony Console's built-in `help`, `list`, and `completion` commands.
+This reference reflects the live `Alama\Arazzo\Cli\Console\Application` command definitions in `php-arazzo/arazzo-cli`.
 
-```mermaid
-flowchart LR
-    File["workflow.arazzo.yaml"] --> Validate["validate"]
-    File --> List["list-workflows"]
-    File --> Explain["explain"]
-    File --> Render["render"]
-    File --> Run["run"]
-    Run --> Plugins["Arazzo::make() Plugins<br/>HTTP, AsyncAPI, SOAP, RPC"]
-```
+## Global Options
 
----
+| Option | Shortcut | Value | Description |
+|---|---|---|---|
+| `--working-dir` | `-d` | path | Set the working directory before executing the command. |
+| `--help` | `-h` | flag | Show command help (or `list` help when you omit a command). |
+| `--quiet` | `-q` | flag | Print errors only and suppress normal output. |
+| `--silent` | — | flag | Suppress all output including errors. |
+| `--verbose` | `-v\|vv\|vvv` | flag | Increase output verbosity (`-v` normal, `-vv` verbose, `-vvv` debug). |
+| `--version` | `-V` | flag | Print the CLI application version. |
+| `--ansi` / `--no-ansi` | — | flag | Force or disable ANSI color output. |
+| `--no-interaction` | `-n` | flag | Disable interactive prompts. |
 
-## `validate <file>`
+## Exit Codes
 
-Parse and validate an Arazzo YAML or JSON document.
+| Exit Code | Meaning |
+|---|---|
+| `0` | Command succeeded (`validate` passed with zero errors, or `run` succeeded). |
+| `1` | Validation failed, workflow execution failed, or runtime error occurred. |
+| `2` | Invalid CLI usage, missing required argument, or unreadable input file. |
+
+## `validate`
+
+Parse and validate an Arazzo 1.0–1.2 YAML or JSON document.
 
 ```bash
-vendor/bin/arazzo validate [options] [--] <file>
+vendor/bin/arazzo validate <file> [options]
 ```
 
-| Option | Description |
-|---|---|
-| `-s, --severity=SPEC` | Override a rule's severity using `<code>:<warn\|warning\|error\|err>`. Repeatable. |
-| `--disable-rule=CODE` | Disable one or more validation rules by code. Repeatable. |
-| `--enable-rule=CODE` | Re-enable one or more validation rules (overrides config file). Repeatable. |
-| `--strict` | Enable strict validation mode. |
-| `--no-strict` | Disable strict validation mode. |
-| `--conformance` | Enforce strict Arazzo specification conformance (rejects beyond-spec extensions). |
-| `-c, --config=PATH` | Path to a validator config file (`arazzo.validate.php` or `arazzo.json`). Auto-discovered in the document's directory if omitted. |
-| `--resolve-sources` | Fetch and validate reachability, parseability, and declared type of all `sourceDescriptions`. Without this flag, the validator inspects only offline `file://` sources for known operations. |
+| Argument | Required | Description |
+|---|---|---|
+| `file` | Yes | Path to an Arazzo YAML or JSON document. |
 
-### Exit Codes
-
-| Code | Meaning |
-|---|---|
-| `0` | Document is valid. |
-| `1` | Parse error, config error, or one or more validation errors. |
-| `2` | Invalid `--severity` option format. |
-
-## Live Execution Output
+| Option | Shortcut | Type | Default | Description |
+|---|---|---|---|---|
+| `--severity` | `-s` | `string[]` | `[]` | Override rule severity using `<code>:<error\|warning\|off>` (repeatable). |
+| `--disable-rule` | — | `string[]` | `[]` | Disable one or more validation rules by code (repeatable). |
+| `--enable-rule` | — | `string[]` | `[]` | Re-enable one or more validation rules by code (overrides config). |
+| `--strict` | — | flag | `false` | Turn on strict validation mode. |
+| `--no-strict` | — | flag | `false` | Turn off strict validation mode. |
+| `--conformance` | — | flag | `false` | Enforce strict Arazzo spec conformance and reject beyond-spec extensions. |
+| `--config` | `-c` | path | `null` | Path to a validator config file (`arazzo.validate.php` or `arazzo.json`). |
+| `--resolve-sources` | — | flag | `false` | Fetch and validate reachability, parseability, and declared type of every source description. |
 
 ![Live execution of `arazzo validate` on AsyncAPI 1.1, hybrid v1.2.0, and invalid WSDL steps](/img/demos/cli-validate-errors-and-protocols.gif)
 
-### Validator Configuration Files
-
-Place an `arazzo.validate.php` or `arazzo.json` file alongside your workflow (or pass `-c, --config=PATH`):
+### Validator Config File (`arazzo.json`)
 
 ```json
 {
   "strict": true,
   "conformance": false,
-  "disabled": [
-    "step.http_missing_success_criteria"
-  ],
-  "severities": {
-    "doc.unknown_field": "warning"
+  "rules": {
+    "step.http_missing_success_criteria": "warning",
+    "doc.unknown_field": "off"
   }
 }
 ```
 
----
+## `run`
 
-## `run <file>`
-
-Execute a workflow (or a single step) from an Arazzo document using `Arazzo::make()->runner()`.
+Execute a workflow or targeted step from an Arazzo document.
 
 ```bash
-vendor/bin/arazzo run [options] [--] <file>
+vendor/bin/arazzo run <file> [options]
 ```
 
-| Option | Default | Description |
+| Argument | Required | Description |
 |---|---|---|
-| `-w, --workflow=ID` | First workflow | `workflowId` to execute. |
-| `-s, --step=ID` | — | Target `stepId` to execute (along with its transitive dependencies). |
-| `--no-deps` | `false` | Execute only `--step`, skipping upstream dependencies (requires `--step`). |
-| `--parallel` | `false` | Execute independent steps in parallel. |
-| `-i, --input=JSON` | `{}` | Workflow inputs as inline JSON (`'{"id":1}'`) or a file path prefixed with `@` (`@inputs.json`). |
-| `--rate-limit=RPS` | Unlimited | Outbound requests-per-second limit (e.g. `--rate-limit=10`). |
-| `--rate-burst=N` | `1` | Outbound rate-limit burst capacity. |
-| `--max-concurrency=N` | `4` | Maximum concurrent in-flight outbound requests. |
-| `--rate-limit-scope=SCOPE` | `host` | Rate-limit scope: `host` or `run`. |
-| `--rate-limit-fail-fast` | `false` | Fail fast with `transport.rate_limited` instead of waiting when rate limited. |
+| `file` | Yes | Path to an Arazzo YAML or JSON document. |
 
-### Exit Codes
+| Option | Shortcut | Type | Default | Description |
+|---|---|---|---|---|
+| `--workflow` | `-w` | `string` | first workflow | Target `workflowId` to execute. |
+| `--step` | `-s` | `string` | `null` | Target `stepId` to execute (runs transitive dependencies by default). |
+| `--no-deps` | — | flag | `false` | Execute only `--step` and skip upstream dependencies. |
+| `--parallel` | — | flag | `false` | Execute independent steps in parallel. |
+| `--input` | `-i` | `string` | `null` | Workflow inputs as inline JSON (`'{"id":1}'`) or `@file.json`. |
+| `--rate-limit` | — | `float` | `null` | Outbound requests per second cap (for example, `10`). |
+| `--rate-burst` | — | `int` | `1` | Outbound rate-limit burst capacity. |
+| `--max-concurrency` | — | `int` | `4` | Maximum concurrent in-flight outbound requests. |
+| `--rate-limit-scope` | — | `string` | `host` | Rate-limit scope (`host` or `run`). |
+| `--rate-limit-fail-fast` | — | flag | `false` | Fail immediately with `transport.rate_limited` instead of waiting. |
 
-| Code | Meaning |
-|---|---|
-| `0` | Workflow execution succeeded (`$result->isSucceeded()`). |
-| `1` | Parse error, preflight failure, invalid input JSON, or workflow execution failure. |
+## `list-workflows`
 
----
-
-## `list-workflows <file>`
-
-List every workflow defined in an Arazzo document along with its summary, step count, and step targets.
+List every workflow and step declared in an Arazzo document.
 
 ```bash
 vendor/bin/arazzo list-workflows <file>
 ```
 
-*(Named `list-workflows` to avoid colliding with Symfony Console's built-in `list` command.)*
+| Argument | Required | Description |
+|---|---|---|
+| `file` | Yes | Path to an Arazzo YAML or JSON document. |
 
-- **Exit codes:** `0` on success, `1` if the file cannot be loaded or parsed.
+## `explain`
 
----
-
-## `explain <file>`
-
-Print the topological execution order and effective dependencies of a workflow without executing any network requests.
+Print the topological dependency graph and execution order of a workflow.
 
 ```bash
-vendor/bin/arazzo explain [options] [--] <file>
+vendor/bin/arazzo explain <file> [options]
 ```
 
-| Option | Default | Description |
+| Argument | Required | Description |
 |---|---|---|
-| `-w, --workflow=ID` | First workflow | `workflowId` to explain. |
+| `file` | Yes | Path to an Arazzo YAML or JSON document. |
 
-- **Exit codes:** `0` on success, `1` if the CLI cannot load the file, cannot find the workflow, or detects a dependency cycle.
+| Option | Shortcut | Type | Default | Description |
+|---|---|---|---|---|
+| `--workflow` | `-w` | `string` | first workflow | Target `workflowId` to explain. |
 
----
-
-## `render <file>`
+## `render`
 
 Render an Arazzo document as Markdown documentation or a Mermaid flowchart.
 
 ```bash
-vendor/bin/arazzo render [options] [--] <file>
+vendor/bin/arazzo render <file> [options]
 ```
 
-| Option | Default | Description |
+| Argument | Required | Description |
 |---|---|---|
-| `-f, --format=FORMAT` | `markdown` | Output format: `markdown` (`md`) or `mermaid` (`mmd`). |
-| `-w, --workflow=ID` | All workflows | Restrict Mermaid output to one `workflowId`. |
-| `-o, --output=PATH` | stdout | Write rendered output to a file instead of stdout. |
+| `file` | Yes | Path to an Arazzo YAML or JSON document. |
 
-- **Exit codes:** `0` on success, `1` on load failure or unknown format.
+| Option | Shortcut | Type | Default | Description |
+|---|---|---|---|---|
+| `--format` | `-f` | `string` | `markdown` | Output format: `markdown` or `mermaid`. |
+| `--workflow` | `-w` | `string` | `null` | Restrict Mermaid output to one `workflowId`. |
+| `--output` | `-o` | path | stdout | Write rendered output to a file path. |
 
 ![Live CLI demo rendering a Mermaid flowchart from petstore-workflow.arazzo.yaml](/img/demos/cli-render-mermaid.gif)
 
 ![Live CLI demo rendering Markdown workflow documentation from petstore-workflow.arazzo.yaml](/img/demos/cli-render-markdown.gif)
-
----
-
-## Programmatic Usage
-
-You can embed the CLI application with a custom `ArazzoFactory` (for example, custom HTTP transport, policies, or observability):
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Arazzo;
-use Alama\Arazzo\Cli\Console\Application;
-
-try {
-    $factory = Arazzo::make();
-    $app = new Application($factory);
-    $app->run();
-} catch (\Throwable $e) {
-    fwrite(STDERR, 'CLI Error: ' . $e->getMessage() . PHP_EOL);
-    exit(1);
-}
-```

@@ -1,43 +1,39 @@
 ---
 title: Installation
-description: Install php-arazzo/arazzo-sources for fetching, caching, and normalizing OpenAPI, AsyncAPI, WSDL, and Protobuf sources
+description: Installation requirements, dependencies, and entry points for php-arazzo/arazzo-sources
+diataxis: reference
 ---
 
-# Installing `arazzo-sources`
+# Installation
 
-`php-arazzo/arazzo-sources` fetches, caches, and normalizes API specifications referenced in an Arazzo document's `sourceDescriptions` into a unified operation model.
+`php-arazzo/arazzo-sources` fetches, caches, and normalizes OpenAPI 3.0/3.1, AsyncAPI 2.x/3.x, Arazzo, WSDL, and Protobuf source descriptions.
 
-## Requirements
+## Package Metadata
 
-- **PHP `^8.4`**
-- PHP extensions: `ext-dom`, `ext-libxml`
-- Composer
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/arazzo-sources` |
+| PSR-4 namespace | `Alama\Arazzo\Sources\` |
+| PHP requirement | `^8.4` |
+| Direct monorepo dependencies | `php-arazzo/arazzo-contracts`, `php-arazzo/arazzo-document`, `php-arazzo/arazzo-expression` |
+| Facade entry point | `Alama\Arazzo\Sources\Sources::make()` |
+| Supported HTTP client standard | PSR-18 (`ClientInterface`) + PSR-17 (`RequestFactoryInterface`) |
 
-## Install
+## Install via Composer
 
 ```bash
-composer require php-arazzo/arazzo-sources
-```
-
-Verify the installation:
-
-```bash
-php -r "require 'vendor/autoload.php'; echo class_exists(\Alama\Arazzo\Sources\Sources::class) ? 'OK' : 'missing';"
+composer require php-arazzo/arazzo-sources:^1.0.0-alpha.1
 ```
 
 ## Optional Protocol Normalizers
 
-Out of the box, `arazzo-sources` normalizes **OpenAPI 3.0.x & 3.1.x**, **AsyncAPI 2.x & 3.x**, and nested **Arazzo** documents.
+| Package | Adds Normalizer For |
+|---|---|
+| `php-arazzo/arazzo-protocol-soap` | WSDL 1.1/2.0 (`WsdlSourceNormalizer`) |
+| `php-arazzo/arazzo-protocol-rpc` | Protobuf `.proto` (`ProtoSourceNormalizer`) |
 
-To also normalize WSDL or Protobuf sources, install the corresponding protocol package (automatically discovered when using `Arazzo::make()` or registered via `Sources::withNormalizer()`):
+## Related Pages
 
-```bash
-composer require php-arazzo/arazzo-protocol-soap   # WSDL (WsdlSourceNormalizer)
-composer require php-arazzo/arazzo-protocol-rpc    # Protobuf (ProtoSourceNormalizer)
-```
-
-## Next Steps
-
-- [Quickstart](./quickstart) — resolve a source description and index operations from an Arazzo document.
-- [Usage](./usage) — `FetchPolicy`, custom fetchers, normalizers, and pre-registered documents.
-- [Supported Formats](./supported-formats) — exact spec versions supported.
+- [Quickstart (Tutorial)](./quickstart)
+- [Usage (How-To)](./usage)
+- [Supported Formats (Reference)](./supported-formats)

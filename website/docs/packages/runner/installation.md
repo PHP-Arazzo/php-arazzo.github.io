@@ -1,48 +1,52 @@
 ---
 title: Installation
-description: Install php-arazzo/arazzo-core or php-arazzo/arazzo-runner with protocol plugins for executing Arazzo workflows
+description: Installation requirements, dependencies, and entry points for php-arazzo/arazzo-runner
+diataxis: reference
 ---
 
-# Installing `arazzo-runner`
+# Installation
 
-There are two ways to install the execution stack depending on whether you want zero-config protocol discovery or minimal standalone wiring.
+`php-arazzo/arazzo-runner` provides synchronous workflow execution (`Runner`) and durable, queue-driven execution (`AsyncRunner`).
 
-## Requirements
+## Package Metadata
 
-- **PHP `^8.4`**
-- Composer
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/arazzo-runner` |
+| PSR-4 namespace | `Alama\Arazzo\Runner\` |
+| PHP requirement | `^8.4` |
+| Direct monorepo dependencies | `php-arazzo/arazzo-contracts`, `php-arazzo/arazzo-document`, `php-arazzo/arazzo-engine`, `php-arazzo/arazzo-expression` |
+| Synchronous entry point | `Alama\Arazzo\Runner\Runner::make()` |
+| Durable entry point | `Alama\Arazzo\Runner\AsyncRunner::make()` |
 
-## Option 1: Umbrella Package (`php-arazzo/arazzo-core`) — Recommended
+## Install via Composer
 
-`php-arazzo/arazzo-core` bundles `arazzo-document`, `arazzo-expression`, `arazzo-sources`, `arazzo-engine`, `arazzo-runner`, and `arazzo-protocol-http`, and provides `Arazzo::make()` (and the `arazzo()` helper) with automatic `#[AsProtocolPlugin]` discovery:
-
-```bash
-composer require php-arazzo/arazzo-core
-```
-
-Add optional protocol plugins as needed — `Arazzo::make()` discovers them automatically:
-
-```bash
-composer require php-arazzo/arazzo-protocol-soap   # SOAP / WSDL
-composer require php-arazzo/arazzo-protocol-rpc    # gRPC, gRPC-Web, Twirp, Connect
-```
-
-## Option 2: Standalone Runner + Explicit Protocols
-
-If you want to assemble `Alama\Arazzo\Runner\Runner` manually without `arazzo-core`:
+Install `arazzo-core` for zero-config automatic protocol discovery:
 
 ```bash
-composer require php-arazzo/arazzo-runner php-arazzo/arazzo-protocol-http
+composer require php-arazzo/arazzo-core:^1.0.0-alpha.1
 ```
 
-Verify the installation:
+Or install `arazzo-runner` directly alongside the protocol plugins you need:
 
 ```bash
-php -r "require 'vendor/autoload.php'; echo class_exists(\Alama\Arazzo\Runner\Runner::class) ? 'OK' : 'missing';"
+composer require php-arazzo/arazzo-runner:^1.0.0-alpha.1 php-arazzo/arazzo-protocol-http:^1.0.0-alpha.1
 ```
 
-## Next Steps
+## `ExecutionPolicy` Defaults Reference
 
-- [Quickstart](./quickstart) — execute your first workflow in PHP 8.4.
-- [Usage](./usage) — `ExecutionPolicy`, `SourcePolicy`, `Credential`, `AsyncRunner`, and PSR-14 events.
-- [Protocol Setup](./protocol-setup) — wiring HTTP/OpenAPI, AsyncAPI, SOAP, and RPC protocols.
+| Option | Default | Builder Method |
+|---|---|---|
+| `maxSteps` | `1000` | `withMaxSteps(int $maxSteps)` |
+| `maxWorkflowDepth` | `32` | `withMaxWorkflowDepth(int $maxWorkflowDepth)` |
+| `executionTimeout` | `300.0` seconds | `withExecutionTimeout(?float $seconds)` |
+| `preflight` | `true` | `withPreflight(bool $enabled = true)` |
+| `stateTtlSeconds` | `86400` (24 hours) | `withStateTtlSeconds(int $seconds)` |
+| `noDeps` | `false` | `withNoDeps(bool $noDeps = true)` |
+
+## Related Pages
+
+- [Quickstart (Tutorial)](./quickstart)
+- [Usage (How-To)](./usage)
+- [Durable Workflows (How-To)](./durable-workflows)
+- [Events & Exceptions (Reference)](./events-and-exceptions)

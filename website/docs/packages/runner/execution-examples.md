@@ -1,11 +1,77 @@
 ---
 title: Execution Examples
-description: Verified PHP 8.4 execution examples for php-arazzo/arazzo-core and php-arazzo/arazzo-runner
+description: Cookbook recipes for chaining OAuth2 tokens, conditional retries, and sub-workflows with arazzo-runner
+diataxis: how-to
 ---
 
 # Execution Examples
 
-## Example 1: Complete Workflow Execution with `Arazzo::make()`
+Use these Cookbook recipes to chain OAuth2 bearer tokens between steps, handle transient HTTP 503 retries, and invoke sub-workflows.
+
+## Prerequisites
+
+- PHP `^8.4` with `php-arazzo/arazzo-core` installed.
+- One or more OpenAPI 3.0 or 3.1 specs referenced in `sourceDescriptions`.
+
+## Recipe 1: Chain an OAuth2 Access Token Between Steps
+
+1. Define an `obtainToken` step that posts client credentials and exports `accessToken` from `$response.body#/access_token`.
+2. Reference `Bearer {$steps.obtainToken.outputs.accessToken}` in the `Authorization` header of downstream steps:
+
+```yaml
+arazzo: 1.0.0
+info:
+  title: OAuth2 Token Chaining
+  version: 1.0.0
+sourceDescriptions:
+  - name: authApi
+    url: ./auth-openapi.yaml
+    type: openapi
+  - name: billingApi
+    url: ./billing-openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: fetch-invoices
+    inputs:
+      type: object
+      required: [clientId, clientSecret, accountId]
+      properties:
+        clientId: { type: string }
+        clientSecret: { type: string }
+        accountId: { type: string }
+    steps:
+      - stepId: obtainToken
+        operationId: authApi.issueToken
+        requestBody:
+          contentType: application/x-www-form-urlencoded
+          payload:
+            grant_type: client_credentials
+            client_id: $inputs.clientId
+            client_secret: $inputs.clientSecret
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          accessToken: $response.body#/access_token
+
+      - stepId: listInvoices
+        operationId: billingApi.listInvoices
+        dependsOn: [obtainToken]
+        parameters:
+          - name: Authorization
+            in: header
+            value: Bearer {$steps.obtainToken.outputs.accessToken}
+          - name: accountId
+            in: path
+            value: $inputs.accountId
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          invoiceCount: $response.body#/meta/total
+    outputs:
+      invoiceCount: $steps.listInvoices.outputs.invoiceCount
+```
+
+3. Execute the workflow with `Arazzo::make()->runner()->run()`:
 
 ```php
 <?php
@@ -15,33 +81,49 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Alama\Arazzo\Arazzo;
-use Alama\Arazzo\Runner\Exceptions\PreflightFailureException;
-use Alama\Arazzo\Runner\Exceptions\RunnerException;
 
 try {
     $arazzo = Arazzo::make();
-    $document = $arazzo->document()->load(__DIR__ . '/workflow.arazzo.yaml');
+    $document = $arazzo->document()->load(__DIR__ . '/oauth2-invoices.arazzo.yaml');
 
-    $result = $arazzo->runner()->run($document, 'loginFlow', [
-        'username' => 'alice',
-        'password' => 'secret',
+    $result = $arazzo->runner()->run($document, 'fetch-invoices', [
+        'clientId' => getenv('OAUTH_CLIENT_ID') ?: 'demo-client',
+        'clientSecret' => getenv('OAUTH_CLIENT_SECRET') ?: 'demo-secret',
+        'accountId' => 'acct_42',
     ]);
 
-    echo 'Workflow: ' . $result->workflowId . PHP_EOL;
-    echo 'Status: ' . $result->status->value . PHP_EOL;
-    echo 'Executed steps: ' . implode(', ', $result->executedStepIds()) . PHP_EOL;
-
-    if ($result->hasOutput('userEmail')) {
-        echo 'Email: ' . $result->output('userEmail') . PHP_EOL;
-    }
-} catch (PreflightFailureException $e) {
-    echo 'Preflight validation failed: ' . $e->getMessage() . PHP_EOL;
-} catch (RunnerException $e) {
-    echo 'Workflow execution failed: ' . $e->getMessage() . PHP_EOL;
+    echo 'Invoices: ' . ($result->outputs['invoiceCount'] ?? 0) . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Workflow error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Example 2: Custom Transport, Credentials & Error Recovery
+## Recipe 2: Retry Transient Failures with Conditional `onFailure`
+
+1. Add a `retry` failure action gated by `criteria: [{ condition: $statusCode == 503 }]`.
+2. Add a terminal `end` fallback action for non-retryable `4xx` errors:
+
+```yaml
+steps:
+  - stepId: reserveInventory
+    operationId: warehouse.reserve
+    successCriteria:
+      - condition: $statusCode == 200
+    onFailure:
+      - name: retryUnavailable
+        type: retry
+        retryAfter: 1
+        retryLimit: 3
+        criteria:
+          - condition: $statusCode == 503
+      - name: stopOnPermanentError
+        type: end
+```
+
+## Recipe 3: Observe Every Step Attempt with PSR-14 Events
+
+1. Attach a PSR-14 `EventDispatcherInterface` with `Runner::withEventDispatcher()`.
+2. Log `StepStartedEvent`, `StepRetriedEvent`, `StepExecutedEvent`, and `StepFailedEvent` to trace latency and retries:
 
 ```php
 <?php
@@ -51,86 +133,30 @@ declare(strict_types=1);
 require __DIR__ . '/vendor/autoload.php';
 
 use Alama\Arazzo\Arazzo;
-use Alama\Arazzo\Contracts\Composition\TransportContext;
-use Alama\Arazzo\Contracts\Policy\Credential;
-use Alama\Arazzo\Contracts\Policy\SourcePolicy;
-use Alama\Arazzo\Runner\Exceptions\StepBudgetExceededException;
-use Alama\Arazzo\Runner\Exceptions\UnknownWorkflowException;
-use Alama\Arazzo\Runner\Policy\ExecutionPolicy;
-use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\HttpFactory;
+use Alama\Arazzo\Contracts\Composition\ObservabilityContext;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
-try {
-    $transport = TransportContext::fromPsrClient(
-        new Client(['timeout' => 10.0]),
-        new HttpFactory(),
-    );
-
-    $policy = ExecutionPolicy::default()
-        ->withMaxSteps(50)
-        ->withSourcePolicy(
-            'petstore',
-            SourcePolicy::default()
-                ->withCredential('apiKey', Credential::apiKey('secret-key'))
-                ->withHeader('Accept', 'application/json'),
-        );
-
-    $arazzo = Arazzo::make()->withTransport($transport);
-    $document = $arazzo->document()->load(__DIR__ . '/petstore-workflow.arazzo.yaml');
-
-    $result = $arazzo->runner()
-        ->withPolicy($policy)
-        ->run($document, 'place-order', ['petId' => 10]);
-
-    if ($result->isFailed()) {
-        $failed = $result->failedStep();
-        echo 'Failed at step ' . ($failed?->stepId ?? 'unknown') . ': ' . ($failed?->errorMessage() ?? '') . PHP_EOL;
+$dispatcher = new class implements EventDispatcherInterface {
+    public function dispatch(object $event): object
+    {
+        echo '[EVENT] ' . $event::class . PHP_EOL;
+        return $event;
     }
-} catch (UnknownWorkflowException|StepBudgetExceededException $e) {
-    echo 'Runner error: ' . $e->getMessage() . PHP_EOL;
-} catch (\Throwable $e) {
-    echo 'Unexpected error: ' . $e->getMessage() . PHP_EOL;
-}
-```
-
-## Example 3: Mocking HTTP in Tests with `HttpProtocol::make()`
-
-Pass a Guzzle `MockHandler` (or any PSR-18 stub) to test workflows deterministically without network access:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Document\Document;
-use Alama\Arazzo\Protocol\Http\HttpProtocol;
-use Alama\Arazzo\Runner\Runner;
-use GuzzleHttp\Client;
-use GuzzleHttp\Handler\MockHandler;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Psr7\HttpFactory;
-use GuzzleHttp\Psr7\Response;
+};
 
 try {
-    $mock = new MockHandler([
-        new Response(200, ['Content-Type' => 'application/json'], json_encode(['id' => 42, 'email' => 'ada@example.com'])),
-    ]);
-
-    $httpClient = new Client(['handler' => HandlerStack::create($mock)]);
-    $http = HttpProtocol::make(
-        httpClient: $httpClient,
-        requestFactory: new HttpFactory(),
+    $arazzo = Arazzo::make()->withObservability(
+        ObservabilityContext::make()->withEventDispatcher($dispatcher),
     );
-
-    $document = Document::make()->load(__DIR__ . '/workflow.arazzo.yaml');
-    $result = Runner::make()
-        ->withExecutor($http->executor())
-        ->run($document, 'get-user', ['userId' => '42']);
-
-    echo 'Mocked run status: ' . $result->status->value . PHP_EOL;
+    $document = $arazzo->document()->load(__DIR__ . '/workflow.arazzo.yaml');
+    $result = $arazzo->runner()->run($document, 'checkout');
+    echo 'Final status: ' . $result->status->value . PHP_EOL;
 } catch (\Throwable $e) {
-    echo 'Test error: ' . $e->getMessage() . PHP_EOL;
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
+
+## Verification
+
+1. Run Recipe 1 with a mock PSR-18 client returning `{"access_token":"tok_1"}` then `{"meta":{"total":5}}` and assert `$result->outputs['invoiceCount'] === 5`.
+2. Return HTTP `503` twice followed by `200` in Recipe 2 and assert `StepRetriedEvent` fires twice before `RunCompletedEvent`.

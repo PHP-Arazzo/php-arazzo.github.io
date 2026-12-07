@@ -5,8 +5,18 @@
       "label": "Overview",
       "items": [
         "overview",
+        "getting-started",
+        "architecture-and-execution",
         "versioning",
         "contributing"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "core — composition root",
+      "items": [
+        "packages/core/quickstart",
+        "packages/core/reference"
       ]
     },
     {
@@ -49,14 +59,64 @@
     },
     {
       "type": "category",
+      "label": "engine — state machine & runtime",
+      "items": [
+        "packages/engine/architecture",
+        "packages/engine/state-stores-and-locks",
+        "packages/engine/policies-and-telemetry"
+      ]
+    },
+    {
+      "type": "category",
       "label": "runner — execute workflows",
       "items": [
         "packages/runner/installation",
         "packages/runner/quickstart",
         "packages/runner/usage",
+        "packages/runner/durable-workflows",
         "packages/runner/protocol-setup",
         "packages/runner/step-lifecycle",
+        "packages/runner/events-and-exceptions",
         "packages/runner/execution-examples"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "protocols — transport plugins",
+      "items": [
+        {
+          "type": "category",
+          "label": "protocol-http (HTTP & AsyncAPI)",
+          "items": [
+            "packages/protocols/http-how-to",
+            "packages/protocols/http-reference"
+          ]
+        },
+        {
+          "type": "category",
+          "label": "protocol-soap (SOAP / WSDL)",
+          "items": [
+            "packages/protocols/soap-how-to",
+            "packages/protocols/soap-reference"
+          ]
+        },
+        {
+          "type": "category",
+          "label": "protocol-rpc (gRPC / Twirp / Connect)",
+          "items": [
+            "packages/protocols/rpc-how-to",
+            "packages/protocols/rpc-reference"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "contracts — DTOs & plugin SPI",
+      "items": [
+        "packages/contracts/dto-and-ports-reference",
+        "packages/contracts/custom-plugins",
+        "packages/contracts/plugin-discovery"
       ]
     },
     {
@@ -66,6 +126,16 @@
         "packages/cli/installation",
         "packages/cli/quickstart",
         "packages/cli/commands"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "laravel-arazzo — Laravel bridge",
+      "items": [
+        "packages/laravel/installation-and-config",
+        "packages/laravel/quickstart",
+        "packages/laravel/durable-queues-and-webhooks",
+        "packages/laravel/architecture"
       ]
     }
   ]

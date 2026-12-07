@@ -1,11 +1,21 @@
 ---
 title: Examples
-description: Verified PHP 8.4 code examples for php-arazzo/arazzo-expression
+description: Cookbook recipes for JSONPath filtering, namespaced XPath extraction, and multi-criteria assertions
+diataxis: how-to
 ---
 
 # Examples
 
-## Example 1: JSON Pointer & JSONPath Extraction
+Use these Cookbook recipes to filter arrays with RFC 9535 JSONPath, query namespaced XML with XPath, and combine multiple `successCriteria`.
+
+## Prerequisites
+
+- PHP `^8.4` with `php-arazzo/arazzo-expression` installed.
+
+## Recipe 1: Filter Nested JSON Arrays with RFC 9535 JSONPath
+
+1. Instantiate `Expression::make()`.
+2. Run a filter selector (`[?@.status == "active"]`) against a decoded API response array:
 
 ```php
 <?php
@@ -18,30 +28,27 @@ use Alama\Arazzo\Expression\Expression;
 
 try {
     $expression = Expression::make();
-
-    $catalog = [
-        'store' => [
-            'items' => [
-                ['sku' => 'A-1', 'name' => 'Loom Thread', 'price' => 15],
-                ['sku' => 'B-2', 'name' => 'Shuttle', 'price' => 8],
-                ['sku' => 'C-3', 'name' => 'Frame', 'price' => 45],
-            ],
+    $response = [
+        'orders' => [
+            ['id' => 'ord_1', 'status' => 'active', 'total' => 120],
+            ['id' => 'ord_2', 'status' => 'cancelled', 'total' => 45],
+            ['id' => 'ord_3', 'status' => 'active', 'total' => 310],
         ],
     ];
 
-    // RFC 6901 JSON Pointer
-    $firstSku = $expression->jsonPointer($catalog, '/store/items/0/sku');
-    echo "First SKU: {$firstSku}" . PHP_EOL;
+    $activeIds = $expression->jsonPath('$.orders[?@.status == "active"].id', $response);
+    $firstTotal = $expression->jsonPointer($response, '/orders/0/total');
 
-    // RFC 9535 JSONPath filter
-    $premiumNames = $expression->jsonPath('$.store.items[?@.price > 10].name', $catalog);
-    echo 'Premium items: ' . implode(', ', $premiumNames) . PHP_EOL;
+    echo 'Active IDs: ' . json_encode($activeIds) . PHP_EOL;
+    echo "First total: {$firstTotal}" . PHP_EOL;
 } catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+    echo 'Selector error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Example 2: XPath Evaluation on XML / SOAP Payloads
+## Recipe 2: Extract Values from Namespaced XML Payloads
+
+1. Pass an XML document and an XPath 1.0 or 3.1 query into `xpath()`:
 
 ```php
 <?php
@@ -54,69 +61,20 @@ use Alama\Arazzo\Expression\Expression;
 
 try {
     $expression = Expression::make();
+    $xml = '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="urn:inventory"><soap:Body><inv:StockResult><inv:Available>42</inv:Available></inv:StockResult></soap:Body></soap:Envelope>';
 
-    $xml = <<<'XML'
-<Envelope xmlns:ns="https://example.com/orders">
-  <Body>
-    <ns:OrderResponse>
-      <ns:OrderId>ORD-778</ns:OrderId>
-      <ns:Status>CONFIRMED</ns:Status>
-    </ns:OrderResponse>
-  </Body>
-</Envelope>
-XML;
-
-    $orderId = $expression->xpath(
-        '//ns:OrderResponse/ns:OrderId/text()',
-        $xml,
-        'xpath-10',
-        ['ns' => 'https://example.com/orders'],
-    );
-
-    echo "Order ID: {$orderId}" . PHP_EOL;
+    $available = $expression->xpath('//*[local-name()="Available"]/text()', $xml, 'xpath-10');
+    echo "Available units: {$available}" . PHP_EOL;
 } catch (\Throwable $e) {
     echo 'XPath error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
+## Live Execution Output
+
 ![Live execution demo running RFC 9535 JSONPath filters, JSON Pointer, and namespaced XPath](/img/demos/expression-selectors.gif)
 
-## Example 3: Evaluating Workflow Expressions & Catching Syntax Errors
+## Verification
 
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Contracts\Data\EvaluationContext;
-use Alama\Arazzo\Contracts\Exceptions\ExpressionSyntaxException;
-use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
-use Alama\Arazzo\Contracts\State\WorkflowContext;
-use Alama\Arazzo\Expression\Expression;
-
-try {
-    $expression = Expression::make();
-    $context = new EvaluationContext(
-        new WorkflowContext(
-            definitionId: 'profile-flow',
-            inputs: ['tenant' => 'acme'],
-            steps: [
-                'auth' => [
-                    'outputs' => ['token' => 'tok_live_123'],
-                ],
-            ],
-        ),
-    );
-
-    $token = $expression->evaluate(new SpecExpression('$steps.auth.outputs.token'), $context);
-    $endpoint = $expression->interpolate('https://{$inputs.tenant}.example.com/me', $context);
-
-    echo "Endpoint: {$endpoint} (token: {$token})" . PHP_EOL;
-} catch (ExpressionSyntaxException $e) {
-    echo 'Invalid expression syntax: ' . $e->getMessage() . PHP_EOL;
-} catch (\Throwable $e) {
-    echo 'Evaluation failed: ' . $e->getMessage() . PHP_EOL;
-}
-```
+1. Run Recipe 1 and assert `$activeIds` equals `['ord_1', 'ord_3']`.
+2. Run Recipe 2 and assert `$available` equals `'42'`.

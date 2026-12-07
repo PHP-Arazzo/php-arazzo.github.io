@@ -1,15 +1,22 @@
 ---
 title: Quickstart
-description: Fetch, resolve, and normalize source descriptions with Alama\Arazzo\Sources\Sources
+description: Resolve a SourceDescription and normalize operations from an Arazzo document in PHP 8.4
+diataxis: tutorial
 ---
 
 # Quickstart
 
-Create a source resolver with `Alama\Arazzo\Sources\Sources::make()`, attach a PSR-18 HTTP client + PSR-17 request factory, and resolve or normalize your Arazzo document's `sourceDescriptions`:
+In this tutorial, you install `php-arazzo/arazzo-sources`, resolve an OpenAPI 3.1 source description, and print every normalized operation in under 5 minutes.
 
-## Live Execution Output
+## Step 1: Install the Package
 
-![Live execution of resolving a SourceDescription and normalizing all sourceDescriptions into operation references](/img/demos/sources-resolve.gif)
+```bash
+composer require php-arazzo/arazzo-sources:^1.0.0-alpha.1
+```
+
+## Step 2: Create a Source Resolution Script
+
+Create `resolve.php` next to `petstore-openapi.yaml` and `workflow.arazzo.yaml`:
 
 ```php
 <?php
@@ -31,7 +38,6 @@ try {
         new HttpFactory(),
     );
 
-    // 1. Resolve a single SourceDescription into a SourceDocument
     $source = new SourceDescription(
         name: 'petstore',
         url: __DIR__ . '/petstore-openapi.yaml',
@@ -41,20 +47,30 @@ try {
     $sourceDocument = $sources->resolve($source);
     echo "Resolved {$sourceDocument->name} ({$sourceDocument->canonicalUri})" . PHP_EOL;
 
-    // 2. Normalize all sourceDescriptions declared in an Arazzo document
     $arazzoDoc = Document::make()->load(__DIR__ . '/workflow.arazzo.yaml');
-    $operations = $sources->normalizeSources($arazzoDoc);
+    $operations = $sources->normalizeSources($arazzoDoc, __DIR__);
 
     foreach ($operations as $reference => $operation) {
         echo "{$reference}: {$operation->normalized->method} {$operation->normalized->path}" . PHP_EOL;
     }
 } catch (\Throwable $e) {
     echo 'Source resolution failed: ' . $e->getMessage() . PHP_EOL;
+    exit(1);
 }
 ```
 
+## Step 3: Run the Script
+
+```bash
+php resolve.php
+```
+
+## Live Execution Output
+
+![Live execution of resolving a SourceDescription and normalizing all sourceDescriptions into operation references](/img/demos/sources-resolve.gif)
+
 ## Next Steps
 
-- [Usage](./usage) — `FetchPolicy`, `knownOperations()`, `inspectSources()`, and custom fetchers/normalizers.
-- [Operation Resolution](./operation-resolution) — inspecting `ResolvedOperationCollection` and `ResolvedOperation`.
-- [HTTP Client Setup](./http-client-setup) — configuring Guzzle, custom PSR-18 clients, and local `file://` fixtures.
+- [Usage (How-To)](./usage) — configure `FetchPolicy`, index `KnownOperations`, and inspect source health.
+- [Supported Formats (Reference)](./supported-formats) — inspect supported specs, normalizer classes, and `FetchPolicy` defaults.
+- [HTTP Client Setup (How-To)](./http-client-setup) — wire PSR-18 clients, offline `file://` mode, and custom fetchers.

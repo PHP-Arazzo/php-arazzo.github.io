@@ -1,22 +1,33 @@
 ---
 title: Contributing
-description: How to report issues, edit documentation, and contribute to php-arazzo
+description: How to report issues, update documentation, regenerate live GIFs, and submit pull requests
+diataxis: how-to
 ---
 
 # Contributing
 
-Contributions to both the PHP packages and this documentation site are welcome.
+Follow this guide to report issues, update documentation, regenerate live demo GIFs, or contribute code to `php-arazzo`.
 
-## Reporting Issues
+## Prerequisites
 
-- **Package bugs, feature requests, and CLI issues:** open an issue on [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo/issues).
-- **Documentation errors, broken links, or missing examples:** open an issue on [`PHP-Arazzo/php-arazzo.github.io`](https://github.com/PHP-Arazzo/php-arazzo.github.io/issues).
-- **Laravel integration issues:** open an issue on [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo/issues).
+- **Node.js 20+** and `npm` for the Docusaurus site and Playwright E2E suite.
+- **PHP 8.4+** and Composer for running package tests and reference extraction.
+- **ffmpeg** and a local [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) checkout when regenerating terminal demo GIFs.
 
-## Editing Documentation
+## Report an Issue
+
+Open issues in the repository that owns the affected component:
+
+| Scope | Repository |
+|---|---|
+| PHP packages and `vendor/bin/arazzo` CLI | [`PHP-Arazzo/php-arazzo/issues`](https://github.com/PHP-Arazzo/php-arazzo/issues) |
+| Documentation pages, links, or demos | [`PHP-Arazzo/php-arazzo.github.io/issues`](https://github.com/PHP-Arazzo/php-arazzo.github.io/issues) |
+| Laravel bridge (`alama/laravel-arazzo`) | [`PHP-Arazzo/laravel-arazzo/issues`](https://github.com/PHP-Arazzo/laravel-arazzo/issues) |
+
+## Edit Documentation
 
 1. Fork and clone [`PHP-Arazzo/php-arazzo.github.io`](https://github.com/PHP-Arazzo/php-arazzo.github.io).
-2. Install dependencies and start the local Docusaurus dev server:
+2. Install dependencies and start the local dev server:
 
 ```bash
 cd website
@@ -24,40 +35,46 @@ npm install
 npm start
 ```
 
-3. Edit the Markdown files under `website/docs/` (and sync `website/versioned_docs/version-1.0.0-alpha.1/` when fixing current release docs).
-4. Verify the production build and Playwright E2E suite before opening a PR:
+3. Edit pages under `website/docs/` and set `diataxis: tutorial | how-to | reference | explanation` in YAML frontmatter.
+4. Keep every page in one Diátaxis mode, use active voice, keep sentences at 25 words or fewer, and avoid semicolons in prose.
+5. Sync current-release changes to `website/versioned_docs/version-1.0.0-alpha.1/`.
+
+## Regenerate Live Execution Demo GIFs
+
+The generator script executes real PHP and CLI commands against local checkouts, renders a branded terminal in Chromium, and encodes GIFs with `ffmpeg`.
+
+1. Add or update an entry in `website/scripts/demos/manifest.mjs`.
+2. Run the generator for all demos or a single demo ID:
 
 ```bash
 cd website
-npm run build
-npx playwright test
-```
-
-## Documentation Standards
-
-- **Verify every code snippet** against the real public API in [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) (`Alama\Arazzo\*`, PHP `^8.4`).
-- **Include complete `use` imports** and wrap runnable PHP snippets in `try/catch` blocks.
-- **Use valid Arazzo YAML** (`arazzo: 1.0.0`, `info`, `sourceDescriptions`, `workflows`).
-- **Follow brand voice and colour rules** in [BRANDING.md](https://github.com/PHP-Arazzo/.github/blob/main/BRANDING.md). Use plain, practical language, short sentences, and consistent terms (`workflow`, `step`, `thread`).
-
-## Regenerating Live Execution Demo GIFs
-
-The generator script creates demo GIFs in `website/static/img/demos/` programmatically. It runs real PHP and CLI commands against a local [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) checkout, renders a branded terminal in headless Chromium, and encodes each GIF with `ffmpeg`:
-
-```bash
-cd website
-# Regenerate all demos defined in scripts/demos/manifest.mjs
-PHP_ARAZZO_REPO=/path/to/php-arazzo npm run demos:generate
-
-# Or regenerate a single demo
+PHP_ARAZZO_REPO=/path/to/php-arazzo LARAVEL_ARAZZO_REPO=/path/to/laravel-arazzo npm run demos:generate
 PHP_ARAZZO_REPO=/path/to/php-arazzo node scripts/generate-demos.mjs --only=cli-workflow
 ```
 
-Add new demos by appending an entry to `website/scripts/demos/manifest.mjs` and referencing `/img/demos/<id>.gif` in Markdown.
+3. Reference the output at `/img/demos/<id>.gif` in Markdown.
 
-## Contributing to Packages
+## Extract Live Reference Metadata
 
-In the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo, run the full verification suite before submitting a PR:
+Run the reflection extractor against your local source checkouts before updating Reference tables:
+
+```bash
+cd website
+npm run docs:extract -- --repo=/path/to/php-arazzo --laravel=/path/to/laravel-arazzo
+```
+
+## Verification
+
+Run all local quality gates before opening a pull request:
+
+```bash
+cd website
+npm run docs:lint
+npm run build
+npm run test:e2e
+```
+
+For package code changes in [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo), run:
 
 ```bash
 composer test

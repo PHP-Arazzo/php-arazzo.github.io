@@ -1,11 +1,20 @@
 ---
 title: Examples
-description: Real Arazzo workflow examples verified with php-arazzo/arazzo-document
+description: Cookbook recipes for multi-step workflows, DTO inspection, and strict conformance gating
+diataxis: how-to
 ---
 
 # Examples
 
-## Example 1: Two-Step Login and Fetch Workflow (`workflow.arazzo.yaml`)
+Use these Cookbook recipes to author multi-step Arazzo workflows, inspect parsed DTOs, and enforce strict conformance policies.
+
+## Prerequisites
+
+- PHP `^8.4` with `php-arazzo/arazzo-document` installed.
+
+## Recipe 1: Author a Two-Step Login and Profile Workflow
+
+1. Create `workflow.arazzo.yaml` with `sourceDescriptions`, JSON Schema `inputs`, and explicit `dependsOn`:
 
 ```yaml
 arazzo: 1.0.0
@@ -53,7 +62,12 @@ workflows:
       userEmail: $steps.fetchProfile.outputs.email
 ```
 
-## Example 2: Parse, Validate & Inspect in PHP
+2. Validate the file with `Document::make()->load()`.
+
+## Recipe 2: Inspect Workflows, Steps, and Operations in PHP
+
+1. Load `workflow.arazzo.yaml` and run `validate()`.
+2. Query `$document->workflows->findWorkflow('login-and-fetch')` and inspect every step's operation target:
 
 ```php
 <?php
@@ -91,7 +105,10 @@ try {
 
 ![Live execution demo inspecting workflows, steps, operations, and outputs from multi-step-bnpl.arazzo.yaml](/img/demos/document-inspect-model.gif)
 
-## Example 3: Custom Validation Policy
+## Recipe 3: Promote Warnings to Errors for Strict Conformance
+
+1. Build a `ValidatorPolicy` with `withConformance(true)` and `withSeverity()`.
+2. Run validation to fail on missing `successCriteria` or beyond-spec extensions:
 
 ```php
 <?php
@@ -119,3 +136,8 @@ try {
     echo 'Error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
+
+## Verification
+
+1. Run Recipe 2 against `workflow.arazzo.yaml` and assert both `login` and `fetchProfile` print without errors.
+2. Remove `successCriteria` from `login`, run Recipe 3, and assert `step.http_missing_success_criteria` fails validation.

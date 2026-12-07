@@ -1,30 +1,25 @@
 ---
 title: Usage
-description: Resolving sources, configuring FetchPolicy, indexing KnownOperations, and registering custom normalizers
+description: How to validate OpenAPI 3.1 sources, index KnownOperations, inspect source health, and harden FetchPolicy
+diataxis: how-to
 ---
 
 # Usage
 
-## Fetch & Normalize Pipeline
+Use these Cookbook recipes to validate OpenAPI 3.1 source descriptions against workflow steps, inspect source reachability, and harden outbound fetches.
 
-```mermaid
-flowchart TD
-    Desc["SourceDescription<br/>name, url, type"] --> Policy["FetchPolicy<br/>allowedSchemes, timeouts, maxBytes"]
-    Policy --> Fetch["Fetcher<br/>http/https (PSR-18) or file://"]
-    Fetch --> Parse["SourceDocument<br/>canonicalUri, content, selfUri"]
-    Parse --> Norm["SourceNormalizer<br/>OpenAPI, AsyncAPI, WSDL, Protobuf"]
-    Norm --> Ops["ResolvedOperationCollection<br/>& KnownOperations"]
-    Fetch -.->|network / size error| FetchErr["SourceFetchException"]
-    Parse -.->|invalid spec| ParseErr["SourceParseException"]
-```
+## Prerequisites
 
-## Live Execution Output
+- PHP `^8.4` with `php-arazzo/arazzo-sources` installed.
+- An Arazzo document referencing one or more local or remote `sourceDescriptions`.
 
-![Live execution of resolving a source and normalizing operation references from an Arazzo document](/img/demos/sources-resolve.gif)
+## 1. Validate Workflow Operations Against Source Descriptions
 
-## Indexing `KnownOperations` for Semantic Validation
+Index `KnownOperations` from your OpenAPI 3.0 or 3.1 specs so `Document::validate()` catches missing or mistyped `operationId` targets.
 
-Pass `$sources->knownOperations($document)` into `Document::validate()` to verify that every `operationId` referenced by your workflow steps exists in the declared source descriptions:
+1. Instantiate `Document::make()` and `Sources::make()`.
+2. Call `$sources->knownOperations($document, __DIR__)`.
+3. Pass `$knownOperations` into `$documentFacade->validate()`:
 
 ```php
 <?php
@@ -54,15 +49,20 @@ try {
         exit(1);
     }
 
-    echo 'All operation references verified.' . PHP_EOL;
+    echo 'All operation references passed validation.' . PHP_EOL;
 } catch (\Throwable $e) {
     echo 'Error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Inspecting Source Health (`inspectSources`)
+![Live execution of resolving a source and normalizing operation references from an Arazzo document](/img/demos/sources-resolve.gif)
 
-`inspectSources()` inspects reachability, parseability, and declared `type` compatibility across all `sourceDescriptions` without throwing on the first failure:
+## 2. Inspect Source Reachability and Types (`inspectSources`)
+
+`inspectSources()` tests reachability, parseability, and declared `type` compatibility across every entry in `sourceDescriptions` without stopping on the first failure.
+
+1. Call `Sources::make()->inspectSources($document, __DIR__)`.
+2. Pass both `$inspection->knownOperations` and `$inspection->resolutions` into `Document::validate()`:
 
 ```php
 <?php
@@ -90,13 +90,11 @@ try {
 }
 ```
 
-## Live Execution Output
-
 ![Live execution of `FetchPolicy` blocking remote fetches and `inspectSources()` reporting source coverage](/img/demos/sources-inspect-policy.gif)
 
-## Hardening Fetches with `FetchPolicy`
+## 3. Harden Fetches with `FetchPolicy`
 
-`Alama\Arazzo\Sources\Policy\FetchPolicy` controls timeouts, payload limits, allowed URI schemes, and strict reachability:
+Restrict allowed URI schemes, cap payload size, and tighten timeouts when loading third-party specs:
 
 ```php
 <?php
@@ -110,55 +108,21 @@ use Alama\Arazzo\Sources\Sources;
 
 try {
     $policy = FetchPolicy::default()
-        ->withConnectTimeout(2.0)           // default: 2.0s
-        ->withTimeout(10.0)                 // default: 5.0s
-        ->withMaxBytes(2_097_152)           // 2 MiB (default: 5 MiB)
-        ->withAllowedSchemes(['https', 'file']) // default: ['http', 'https', 'file']
+        ->withConnectTimeout(2.0)
+        ->withTimeout(10.0)
+        ->withMaxBytes(2_097_152)
+        ->withAllowedSchemes(['https', 'file'])
         ->withStrictReachability(true);
 
     $sources = Sources::make()->withPolicy($policy);
     $raw = $sources->fetch(__DIR__ . '/petstore-openapi.yaml');
-
     echo 'Fetched ' . strlen($raw) . ' bytes.' . PHP_EOL;
 } catch (\Throwable $e) {
-    echo 'Fetch blocked or failed: ' . $e->getMessage() . PHP_EOL;
+    echo 'Fetch blocked: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
-## Pre-registering In-Memory Documents & Custom Normalizers
+## Verification
 
-For unit tests or custom registries, pass pre-parsed `SourceDocument` objects or extra `SourceNormalizerInterface` implementations directly:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require __DIR__ . '/vendor/autoload.php';
-
-use Alama\Arazzo\Contracts\Spec\Enum\SourceType;
-use Alama\Arazzo\Contracts\Spec\SourceDocument;
-use Alama\Arazzo\Sources\Sources;
-
-try {
-    $inlineSpec = new SourceDocument(
-        name: 'usersApi',
-        type: SourceType::Openapi,
-        canonicalUri: 'https://api.example.com/openapi.json',
-        content: [
-            'openapi' => '3.1.0',
-            'info' => ['title' => 'Users API', 'version' => '1.0.0'],
-            'paths' => [
-                '/users/{id}' => [
-                    'get' => ['operationId' => 'getUser'],
-                ],
-            ],
-        ],
-    );
-
-    $sources = Sources::make()->withDocument($inlineSpec);
-    echo 'Registered in-memory source: ' . $inlineSpec->name . PHP_EOL;
-} catch (\Throwable $e) {
-    echo 'Error: ' . $e->getMessage() . PHP_EOL;
-}
-```
+1. Run Recipe 1 against your workflow and assert `step.operationid_resolves` reports zero errors.
+2. Restrict `FetchPolicy::default()->withAllowedSchemes(['file'])` and assert fetching an `https://` source throws `SourceFetchException`.

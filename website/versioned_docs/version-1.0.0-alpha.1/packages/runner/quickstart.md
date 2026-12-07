@@ -1,28 +1,22 @@
 ---
 title: Quickstart
-description: Execute an Arazzo workflow step by step using Arazzo::make() or Runner::make()
+description: Execute an Arazzo workflow step by step in PHP 8.4 using Arazzo::make() or Runner::make()
+diataxis: tutorial
 ---
 
 # Quickstart
 
-## Execution Flow
+In this tutorial, you install `php-arazzo/arazzo-core`, execute a multi-step workflow, and inspect the resulting `WorkflowExecutionResult` in under 5 minutes.
 
-```mermaid
-flowchart TD
-    Doc["ArazzoDocument"] --> Pre["Runner::preflight()"]
-    Pre --> Run["Runner::run(doc, workflowId, inputs)"]
-    Run --> Step["StepStateMachineEngine"]
-    Step --> Proto["Protocol Executor<br/>HTTP, AsyncAPI, SOAP, or RPC"]
-    Proto --> Criteria["Evaluate successCriteria"]
-    Criteria -->|met| Succ["onSuccess (end / goto) -> extract outputs"]
-    Criteria -->|failed| Fail["onFailure (retry / goto / end)"]
-    Fail -->|retry| Proto
-    Succ --> Res["WorkflowExecutionResult<br/>status, outputs, stepResults"]
+## Step 1: Install `arazzo-core`
+
+```bash
+composer require php-arazzo/arazzo-core:^1.0.0-alpha.1
 ```
 
-## Zero-Config Execution (`arazzo-core`)
+## Step 2: Create a Runner Script
 
-`Alama\Arazzo\Arazzo::make()` automatically discovers installed protocol plugins (HTTP/OpenAPI + AsyncAPI out of the box, plus SOAP and RPC if installed):
+Create `run.php` beside your `workflow.arazzo.yaml`:
 
 ```php
 <?php
@@ -50,19 +44,27 @@ try {
     } else {
         $failed = $result->failedStep();
         echo 'Failed step: ' . ($failed?->stepId ?? 'unknown') . ' — ' . ($failed?->errorMessage() ?? '') . PHP_EOL;
+        exit(1);
     }
 } catch (\Throwable $e) {
     echo 'Execution error: ' . $e->getMessage() . PHP_EOL;
+    exit(1);
 }
+```
+
+## Step 3: Run the Workflow
+
+```bash
+php run.php
 ```
 
 ## Live Execution Output
 
 ![Live execution of a 3-step Petstore workflow: login, find pets by status, get pet by ID](/img/demos/runner-execute-workflow.gif)
 
-## Standalone Runner Wiring (`arazzo-runner` + `arazzo-protocol-http`)
+## Optional: Standalone `Runner::make()` Without `arazzo-core`
 
-When using `php-arazzo/arazzo-runner` without `arazzo-core`, register a protocol executor via `Runner::withExecutor()`:
+When you install `php-arazzo/arazzo-runner` without `arazzo-core`, register an executor explicitly via `withExecutor()`:
 
 ```php
 <?php
@@ -99,6 +101,6 @@ try {
 
 ## Next Steps
 
-- [Usage](./usage) — single-step runs (`runStep`), preflight checks, `ExecutionPolicy`, `SourcePolicy`, `AsyncRunner`, and PSR-14 events.
-- [Protocol Setup](./protocol-setup) — HTTP policies, AsyncAPI, SOAP, and Protobuf RPC plugins.
-- [Step Lifecycle](./step-lifecycle) — step states, retries, and `onSuccess`/`onFailure` control flow.
+- [Usage (How-To)](./usage) — run preflight validation, target single steps, set budgets, and configure `Credential` redaction.
+- [Durable Workflows (How-To)](./durable-workflows) — persist state and resume workflows across queues and webhooks.
+- [Step Lifecycle (Explanation)](./step-lifecycle) — trace the step state machine and `onSuccess`/`onFailure` actions.
