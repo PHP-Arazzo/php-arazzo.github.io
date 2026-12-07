@@ -1,24 +1,27 @@
 /**
- * php-arazzo branded theme — per BRANDING.md
- * Light: Paper #F4F3FA bg, Loom Indigo #1B1942 text, Thread Violet #777BB4 brand,
- *        darker amber #E8890C accent (legible on Paper)
- * Dark:  Loom Indigo #1B1942 bg, Paper/Lavender text, Amber #F5A524 accent
+ * php-arazzo branded theme — per BRANDING.md + WCAG 2.1 AA/AAA contrast
+ * Light: Paper #F4F3FA bg, Loom Indigo #1B1942 text, Deep Thread Violet #4B4E8A links,
+ *        Amber #F5A524 accents paired strictly with Loom Indigo text (never Amber text on Paper)
+ * Dark:  Loom Indigo #1B1942 bg, Paper #F4F3FA / Lavender #B9BEF2 text (never Violet text on Indigo),
+ *        Amber #F5A524 accents
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  /* Brand colours (light mode) */
-  --ifm-color-primary: #777BB4;
-  --ifm-color-primary-dark: #6a6fa8;
-  --ifm-color-primary-darker: #5f639e;
-  --ifm-color-primary-darkest: #4d507f;
-  --ifm-color-primary-light: #8c8cc2;
-  --ifm-color-primary-lighter: #a1a1d1;
-  --ifm-color-primary-lightest: #b6b6e0;
+  /* Brand colours (light mode — WCAG AA >= 4.5:1 on Paper #F4F3FA & White #FFFFFF) */
+  --ifm-color-primary: #4b4e8a;
+  --ifm-color-primary-dark: #42457c;
+  --ifm-color-primary-darker: #3c3f73;
+  --ifm-color-primary-darkest: #2f315c;
+  --ifm-color-primary-light: #595c9b;
+  --ifm-color-primary-lighter: #6669a8;
+  --ifm-color-primary-lightest: #777bb4;
 
-  /* Accent = Amber, darker variant for light mode legibility */
-  --ifm-color-secondary: #e8890c;
+  /* Accent = Amber (used as surface with Loom Indigo text, or dark burnt amber for text) */
+  --ifm-color-secondary: #f5a524;
+  --arazzo-accent-text: #8a4b00;
+  --arazzo-brand-violet: #777bb4;
 
   /* Backgrounds */
   --ifm-background-color: #f4f3fa;
@@ -26,17 +29,34 @@
 
   /* Text */
   --ifm-color-content: #1b1942;
-  --ifm-color-content-secondary: #777bb4;
+  --ifm-color-content-secondary: #464978;
 
-  /* Nav / borders */
+  /* Links */
+  --ifm-link-color: #4b4e8a;
+  --ifm-link-hover-color: #1b1942;
+
+  /* Nav / menus / borders */
   --ifm-navbar-background-color: #f4f3fa;
-  --ifm-color-border: #dcdcf7;
+  --ifm-navbar-link-color: #1b1942;
+  --ifm-navbar-link-hover-color: #4b4e8a;
+  --ifm-menu-color: #1b1942;
+  --ifm-menu-color-active: #4b4e8a;
+  --ifm-toc-link-color: #464978;
+  --ifm-breadcrumb-color-active: #4b4e8a;
+  --ifm-dropdown-link-color: #1b1942;
+  --ifm-color-border: #d4d3ee;
+
+  /* Footer (branded dark Loom Indigo surface in both modes) */
+  --ifm-footer-background-color: #141233;
+  --ifm-footer-color: #f4f3fa;
+  --ifm-footer-title-color: #f4f3fa;
+  --ifm-footer-link-color: #b9bef2;
+  --ifm-footer-link-hover-color: #f5a524;
 
   /* Code */
   --ifm-code-background: #e9e8f6;
   --ifm-code-font-size: 90%;
   --ifm-code-font-family: 'JetBrains Mono', monospace;
-
   --docusaurus-highlighted-code-line-bg: #dcdcf7;
 
   /* Fonts */
@@ -55,28 +75,41 @@
 }
 
 [data-theme='dark'] {
-  /* Brand colours (dark mode) */
-  --ifm-color-primary: #777BB4;
-  --ifm-color-primary-dark: #8c8cc2;
-  --ifm-color-primary-darker: #a1a1d1;
-  --ifm-color-primary-darkest: #b6b6e0;
-  --ifm-color-primary-light: #6a6fa8;
-  --ifm-color-primary-lighter: #5f639e;
-  --ifm-color-primary-lightest: #4d507f;
+  /* Brand colours (dark mode — Lavender on Loom Indigo per BRANDING.md, never Violet text on Indigo) */
+  --ifm-color-primary: #b9bef2;
+  --ifm-color-primary-dark: #9ea5eb;
+  --ifm-color-primary-darker: #9098e8;
+  --ifm-color-primary-darkest: #777bb4;
+  --ifm-color-primary-light: #d4d7f9;
+  --ifm-color-primary-lighter: #e2e4fb;
+  --ifm-color-primary-lightest: #f4f3fa;
 
-  /* Accent = Amber, full brightness for dark bg */
+  /* Accent = Amber, full brightness on dark bg */
   --ifm-color-secondary: #f5a524;
+  --arazzo-accent-text: #f5a524;
 
   /* Backgrounds */
   --ifm-background-color: #1b1942;
-  --ifm-background-surface-color: #211f4e;
+  --ifm-background-surface-color: #232054;
 
   /* Text */
   --ifm-color-content: #f4f3fa;
-  --ifm-color-content-secondary: #b9bef2;
+  --ifm-color-content-secondary: #c5c9f5;
 
-  /* Nav / borders */
+  /* Links */
+  --ifm-link-color: #b9bef2;
+  --ifm-link-hover-color: #f5a524;
+
+  /* Nav / menus / borders */
   --ifm-navbar-background-color: #1b1942;
+  --ifm-navbar-link-color: #f4f3fa;
+  --ifm-navbar-link-hover-color: #f5a524;
+  --ifm-menu-color: #f4f3fa;
+  --ifm-menu-color-active: #f5a524;
+  --ifm-toc-link-color: #c5c9f5;
+  --ifm-breadcrumb-color-active: #f5a524;
+  --ifm-dropdown-background-color: #232054;
+  --ifm-dropdown-link-color: #f4f3fa;
   --ifm-color-border: #3a375e;
 
   /* Code */
@@ -98,42 +131,71 @@ body {
   color: var(--ifm-color-content);
 }
 
-/* Links use Thread Violet; hover = Amber accent */
-a {
-  color: var(--ifm-color-primary);
+/* Navbar: Loom Indigo on Paper / Paper on Loom Indigo */
+.navbar {
+  border-bottom: 1px solid var(--ifm-color-border);
 }
-a:hover {
-  color: var(--ifm-color-secondary);
+.navbar__brand,
+.navbar__brand:hover {
+  color: var(--ifm-color-content);
 }
-
-/* Navbar: brand colour text on Paper / Lavender on Indigo */
 .navbar__title {
   font-family: var(--ifm-font-family-heading);
   font-weight: 700;
-}
-.navbar__link {
   color: var(--ifm-color-content);
 }
-.navbar__link:hover {
-  color: var(--ifm-color-secondary);
+.navbar__link {
+  color: var(--ifm-navbar-link-color);
+}
+.navbar__link:hover,
+.navbar__link--active {
+  color: var(--ifm-navbar-link-hover-color);
+}
+.dropdown__link {
+  color: var(--ifm-dropdown-link-color);
+}
+.dropdown__link:hover,
+.dropdown__link--active {
+  color: var(--ifm-menu-color-active);
 }
 
-/* Sidebar: category headers in brand colour */
+/* Sidebar */
 .menu__category-label {
   color: var(--ifm-color-content-secondary);
   font-weight: 500;
 }
 .menu__link {
-  color: var(--ifm-color-content);
+  color: var(--ifm-menu-color);
 }
-.menu__link--active {
-  color: var(--ifm-color-secondary);
-  font-weight: 500;
+.menu__link--active,
+.menu__link--active:hover {
+  color: var(--ifm-menu-color-active);
+  font-weight: 600;
 }
 
-/* Footer text on dark */
-.footer {
-  border-top: 1px solid var(--ifm-color-border);
+/* Footer: branded dark Loom Indigo surface with Lavender/Paper links */
+.footer,
+.footer.footer--dark {
+  --ifm-footer-background-color: #141233;
+  --ifm-footer-color: #f4f3fa;
+  --ifm-footer-title-color: #f4f3fa;
+  --ifm-footer-link-color: #b9bef2;
+  --ifm-footer-link-hover-color: #f5a524;
+  background-color: #141233;
+  color: #f4f3fa;
+  border-top: 1px solid #3a375e;
+}
+.footer__title {
+  color: #f4f3fa;
+}
+.footer__link-item {
+  color: #b9bef2;
+}
+.footer__link-item:hover {
+  color: #f5a524;
+}
+.footer__copyright {
+  color: #c5c9f5;
 }
 
 /* Code blocks: JetBrains Mono */
@@ -142,10 +204,23 @@ pre[class*='language-'] {
   font-family: var(--ifm-font-family-monospace);
 }
 
-/* Hero / landing page tweaks */
-.home-hero {
-  padding: 5rem 0 3rem;
+/* Inline code inside links keeps accessible link contrast */
+a code {
+  color: inherit;
+}
+
+/* Hero / landing page — explicit branded surfaces so text is always crisp in light & dark */
+.home-hero.hero--primary {
+  background: linear-gradient(180deg, #ecebf8 0%, #f4f3fa 100%);
+  color: var(--ifm-color-content);
+  border-bottom: 1px solid var(--ifm-color-border);
+  padding: 4.5rem 0 3rem;
   text-align: center;
+}
+[data-theme='dark'] .home-hero.hero--primary {
+  background: linear-gradient(180deg, #141233 0%, #1b1942 100%);
+  color: var(--ifm-color-content);
+  border-bottom: 1px solid var(--ifm-color-border);
 }
 .hero__logo {
   display: inline-block;
@@ -153,7 +228,7 @@ pre[class*='language-'] {
 }
 .hero__logo img {
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(27, 25, 66, 0.16);
 }
 .hero__title {
   font-family: var(--ifm-font-family-heading);
@@ -177,7 +252,7 @@ pre[class*='language-'] {
 }
 .hero__cli {
   max-width: 900px;
-  margin: 0 auto 2.5rem;
+  margin: 0 auto 2rem;
 }
 .package-card {
   display: block;
@@ -185,19 +260,21 @@ pre[class*='language-'] {
   border-radius: 10px;
   padding: 1.75rem;
   text-decoration: none;
-  color: inherit;
+  color: var(--ifm-color-content);
   background: var(--ifm-background-surface-color);
-  transition: transform 0.15s, border-color 0.15s;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 .package-card:hover {
   transform: translateY(-2px);
   border-color: var(--ifm-color-primary);
+  box-shadow: 0 6px 18px rgba(27, 25, 66, 0.08);
   text-decoration: none;
-  color: inherit;
+  color: var(--ifm-color-content);
 }
 .package-card h3 {
   margin: 0 0 0.75rem;
   font-size: 1.35rem;
+  color: var(--ifm-color-content);
 }
 .package-card p {
   margin: 0 0 1.25rem;
@@ -206,10 +283,11 @@ pre[class*='language-'] {
 }
 .package-card code {
   display: block;
-  padding: 0.75rem;
+  padding: 0.7rem 0.75rem;
   border-radius: 6px;
-  font-size: 0.85rem;
-  word-break: break-all;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  white-space: nowrap;
   background: var(--ifm-code-background);
   color: var(--ifm-color-content);
   border: 1px solid var(--ifm-color-border);
@@ -233,6 +311,49 @@ pre[class*='language-'] {
   }
 }
 
+/* Buttons — explicit light and dark contrast (WCAG AAA >= 7:1) */
+.button.button--primary {
+  background-color: #1b1942;
+  border-color: #1b1942;
+  color: #f4f3fa;
+}
+.button.button--primary:hover {
+  background-color: #322f68;
+  border-color: #322f68;
+  color: #ffffff;
+}
+.button.button--secondary {
+  background-color: #f5a524;
+  border-color: #e09110;
+  color: #1b1942;
+}
+.button.button--secondary:hover {
+  background-color: #e09110;
+  border-color: #c97f0a;
+  color: #1b1942;
+}
+
+[data-theme='dark'] .button.button--primary {
+  background-color: #f5a524;
+  border-color: #f5a524;
+  color: #1b1942;
+}
+[data-theme='dark'] .button.button--primary:hover {
+  background-color: #ffba47;
+  border-color: #ffba47;
+  color: #1b1942;
+}
+[data-theme='dark'] .button.button--secondary {
+  background-color: #2a2855;
+  border-color: #5b5e99;
+  color: #f4f3fa;
+}
+[data-theme='dark'] .button.button--secondary:hover {
+  background-color: #393670;
+  border-color: #b9bef2;
+  color: #ffffff;
+}
+
 /* Live PHP playground */
 .playground {
   margin-top: 3rem;
@@ -252,13 +373,16 @@ pre[class*='language-'] {
   margin-bottom: 1.5rem;
 }
 .playground__intro a {
-  color: var(--ifm-color-primary);
+  color: var(--ifm-link-color);
   text-decoration: underline;
 }
+.playground__intro a:hover {
+  color: var(--ifm-link-hover-color);
+}
 .playground__error {
-  color: var(--ifm-color-secondary);
-  background: rgba(245, 165, 36, 0.1);
-  border: 1px solid rgba(245, 165, 36, 0.3);
+  color: var(--arazzo-accent-text);
+  background: #fff4e0;
+  border: 1px solid #e8b054;
   padding: 1rem;
   border-radius: 6px;
   margin-bottom: 1rem;
@@ -305,7 +429,7 @@ pre[class*='language-'] {
   display: flex;
   align-items: center;
   padding: 0.75rem 1rem;
-  background: var(--ifm-color-background);
+  background: var(--ifm-code-background);
   border-bottom: 1px solid var(--ifm-color-border);
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.85rem;
@@ -315,7 +439,7 @@ pre[class*='language-'] {
   color: var(--ifm-color-content-secondary);
 }
 .playground__output-error {
-  color: var(--ifm-color-secondary);
+  color: var(--arazzo-accent-text);
   margin-left: auto;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -356,34 +480,13 @@ pre[class*='language-'] {
   background: transparent;
 }
 
-/* Buttons on dark backgrounds — per BRANDING.md:
-   On dark backgrounds use Paper or Lavender for text (not Violet on Indigo).
-   Amber accent pairs with Loom Indigo text for best contrast. */
-[data-theme='dark'] .button--primary {
-  background-color: var(--ifm-color-secondary); /* Amber */
-  color: var(--ifm-background-color); /* Loom Indigo text */
-  border-color: var(--ifm-color-secondary);
-}
-[data-theme='dark'] .button--primary:hover {
-  background-color: #d48811; /* slightly darker amber on hover */
-}
-[data-theme='dark'] .button--secondary {
-  background-color: var(--ifm-background-surface-color); /* Paper */
-  color: var(--ifm-color-content); /* Loom Indigo text */
-  border-color: transparent;
-}
-[data-theme='dark'] .button--secondary:hover {
-  background-color: var(--ifm-color-primary); /* Thread Violet */
-  color: var(--ifm-background-color);
-}
-
-/* Light mode buttons use Infima defaults (Violet primary, Amber secondary) */
-
 /* Diátaxis mode badge bar */
 .diataxis-bar {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.6rem;
+  margin-top: 0.4rem;
   margin-bottom: 1.1rem;
   padding: 0.3rem 0.75rem 0.3rem 0.35rem;
   border-radius: 999px;
@@ -409,7 +512,7 @@ pre[class*='language-'] {
   color: #f5a524;
 }
 .diataxis-bar--how-to .diataxis-pill {
-  background: #4d507f;
+  background: #4b4e8a;
   color: #f4f3fa;
 }
 .diataxis-bar--reference .diataxis-pill {
@@ -426,7 +529,6 @@ pre[class*='language-'] {
 }
 .diataxis-summary {
   color: var(--ifm-color-content);
-  opacity: 0.85;
   font-weight: 500;
 }
 [data-theme='dark'] .diataxis-bar {
@@ -446,7 +548,7 @@ pre[class*='language-'] {
   color: #1b1942;
 }
 [data-theme='dark'] .diataxis-bar--explanation .diataxis-pill {
-  background: #777bb4;
+  background: #4b4e8a;
   color: #f4f3fa;
 }
 [data-theme='dark'] .diataxis-bar--tool .diataxis-pill {
@@ -468,8 +570,8 @@ pre[class*='language-'] {
   gap: 0.6rem;
 }
 .hero__ecosystem-label {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--ifm-color-content-secondary);
   margin-right: 0.25rem;
 }
@@ -500,5 +602,3 @@ pre[class*='language-'] {
   font-size: 0.84rem;
   color: inherit;
 }
-
-
