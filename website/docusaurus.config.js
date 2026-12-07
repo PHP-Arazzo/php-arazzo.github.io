@@ -337,43 +337,27 @@ const config = {
           title: 'Packages',
           items: [
             {
-              label: 'core',
-              to: '/packages/core/quickstart',
-            },
-            {
-              label: 'document',
+              label: 'php-arazzo/arazzo-document',
               to: '/packages/document/installation',
             },
             {
-              label: 'expression',
+              label: 'php-arazzo/arazzo-expression',
               to: '/packages/expression/installation',
             },
             {
-              label: 'sources',
+              label: 'php-arazzo/arazzo-sources',
               to: '/packages/sources/installation',
             },
             {
-              label: 'engine',
-              to: '/packages/engine/architecture',
-            },
-            {
-              label: 'runner',
+              label: 'php-arazzo/arazzo-runner',
               to: '/packages/runner/installation',
             },
             {
-              label: 'protocols',
-              to: '/packages/protocols/http-how-to',
-            },
-            {
-              label: 'contracts',
-              to: '/packages/contracts/dto-and-ports-reference',
-            },
-            {
-              label: 'cli',
+              label: 'php-arazzo/arazzo-cli',
               to: '/packages/cli/installation',
             },
             {
-              label: 'laravel-arazzo',
+              label: 'alama/laravel-arazzo',
               to: '/packages/laravel/quickstart',
             },
           ],
@@ -398,21 +382,29 @@ const config = {
               href: 'https://github.com/PHP-Arazzo',
             },
             {
-              label: 'Mohammed Alama (alama.dev)',
+              label: 'llms-full.txt',
+              href: `${SITE_URL}/llms-full.txt`,
+            },
+          ],
+        },
+        {
+          title: 'Author',
+          items: [
+            {
+              html: '<p class="footer__author-bio"><strong>Mohammed Alama</strong> — PHP &amp; API workflow architect, creator and maintainer of <code>php-arazzo</code>.</p>',
+            },
+            {
+              label: 'Website (alama.dev)',
               href: AUTHOR_URL,
             },
             {
               label: 'LinkedIn',
               href: AUTHOR_LINKEDIN,
             },
-            {
-              label: 'llms-full.txt',
-              href: `${SITE_URL}/llms-full.txt`,
-            },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo · Created by <a href="${AUTHOR_URL}" rel="author">Mohammed Alama</a> (<a href="${AUTHOR_LINKEDIN}" rel="noopener noreferrer">LinkedIn</a>). Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo · Created by <a href="${AUTHOR_URL}" rel="author">Mohammed Alama</a> (<a href="${AUTHOR_LINKEDIN}" rel="noopener noreferrer">LinkedIn</a>).`,
     },
     prism: {
       theme: prismThemes.github,

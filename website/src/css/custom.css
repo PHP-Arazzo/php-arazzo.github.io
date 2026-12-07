@@ -205,6 +205,26 @@ body {
 .footer__copyright a:hover {
   color: #f5a524;
 }
+.footer__author-bio {
+  margin: 0 0 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #c5c9f5;
+}
+.footer__author-bio strong {
+  color: #f4f3fa;
+}
+.footer__author-bio code {
+  background: #242152;
+  color: #b9bef2;
+  border-color: #3a375e;
+  font-size: 0.82rem;
+}
+.table-of-contents code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 0.8rem;
+}
 
 /* Code blocks: JetBrains Mono */
 code[class*='language-'],
