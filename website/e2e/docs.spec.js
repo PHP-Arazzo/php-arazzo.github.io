@@ -188,6 +188,7 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(footer.locator('a[href="https://alama.dev/"]').first()).toBeVisible();
     await expect(footer.locator('a[href="https://www.linkedin.com/in/mohammed-alama/"]').first()).toBeVisible();
     await expect(footer.locator('a[href="https://www.linkedin.com/company/php-arazzo/"]').first()).toBeVisible();
+    await expect(footer.locator('a[href="https://dev-null.sh/guilds/phparazzo"]').first()).toBeVisible();
 
     const footerPackagesCol = footer.locator('.footer__col', { hasText: 'Packages' });
     const footerPkgLinks = await footerPackagesCol.locator('.footer__link-item').allInnerTexts();
@@ -494,6 +495,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(llmsTxt).toContain('https://alama.dev/');
     expect(llmsTxt).toContain('https://www.linkedin.com/in/mohammed-alama/');
     expect(llmsTxt).toContain('https://www.linkedin.com/company/php-arazzo/');
+    expect(llmsTxt).toContain('https://dev-null.sh/guilds/phparazzo');
     expect(llmsTxt).toContain('https://php-arazzo.github.io/llms-full.txt');
 
     const mdUrls = [...llmsTxt.matchAll(/https:\/\/php-arazzo\.github\.io(\/md\/[^\s)]+\.md)/g)].map((m) => m[1]);
@@ -554,6 +556,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
 
     const orgSchema = graphNodes.find((n) => n['@type'] === 'Organization');
     expect(orgSchema.sameAs).toContain('https://www.linkedin.com/company/php-arazzo/');
+    expect(orgSchema.sameAs).toContain('https://dev-null.sh/guilds/phparazzo');
 
     const faqSchema = jsonLdScripts.find((doc) => doc['@type'] === 'FAQPage');
     expect(faqSchema.mainEntity).toHaveLength(6);
