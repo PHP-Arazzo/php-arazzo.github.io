@@ -11,6 +11,8 @@
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "demos:generate": "node scripts/generate-demos.mjs",
+    "docs:extract": "php scripts/extract-reference.php",
+    "docs:lint": "node scripts/docs-lint.mjs",
     "test:e2e": "playwright test",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids"
