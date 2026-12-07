@@ -1,0 +1,103 @@
+# php-arazzo
+
+> Independent, modular PHP 8.4+ implementation of the OpenAPI Initiative Arazzo Specification (versions 1.0.x, 1.1.x, and 1.2.x). Includes 11 Composer packages under `Alama\Arazzo\` (`php-arazzo/arazzo-*`) plus the Laravel bridge (`alama/laravel-arazzo`) for parsing, 72-rule validation, runtime expressions (JSON Pointer, RFC 9535 JSONPath, XPath), spec normalization (OpenAPI 3.0/3.1, AsyncAPI 2.x/3.x, WSDL, Protobuf), synchronous and durable workflow execution, and the `vendor/bin/arazzo` CLI.
+
+- Author: Mohammed Alama (https://alama.dev/ · https://www.linkedin.com/in/mohammed-alama/)
+- Repository: https://github.com/PHP-Arazzo/php-arazzo
+- Laravel Bridge: https://github.com/PHP-Arazzo/laravel-arazzo
+- Specification: https://spec.openapis.org/arazzo/latest.html
+- Full Markdown Corpus: https://php-arazzo.github.io/llms-full.txt
+- Sitemap: https://php-arazzo.github.io/sitemap.xml
+
+## Overview
+
+- [Overview](https://php-arazzo.github.io/md/overview.md) ([web](https://php-arazzo.github.io/overview)): [explanation] C4 architecture and package map of the php-arazzo ecosystem for PHP 8.4+
+- [Getting Started](https://php-arazzo.github.io/md/getting-started.md) ([web](https://php-arazzo.github.io/getting-started)): [tutorial] Go from composer require to executing a real multi-step Arazzo 1.0 workflow in PHP 8.4 in under 5 minutes
+- [Architecture & Execution Models](https://php-arazzo.github.io/md/architecture-and-execution.md) ([web](https://php-arazzo.github.io/architecture-and-execution)): [explanation] C4 component architecture, synchronous vs durable execution models, trust boundaries, and failure modes
+- [Versioning](https://php-arazzo.github.io/md/versioning.md) ([web](https://php-arazzo.github.io/versioning)): [reference] Release versions, PHP requirements, and monorepo installation reference for php-arazzo
+- [Contributing](https://php-arazzo.github.io/md/contributing.md) ([web](https://php-arazzo.github.io/contributing)): [how-to] How to report issues, update documentation, regenerate live GIFs, and submit pull requests
+
+## core — composition root
+
+- [Quickstart](https://php-arazzo.github.io/md/packages/core/quickstart.md) ([web](https://php-arazzo.github.io/packages/core/quickstart)): [tutorial] Wire parsing, sources, expressions, and protocol plugins in one call with php-arazzo/arazzo-core
+- [Reference](https://php-arazzo.github.io/md/packages/core/reference.md) ([web](https://php-arazzo.github.io/packages/core/reference)): [reference] Complete API reference for Alama\Arazzo\Arazzo, ArazzoFactory, and the arazzo() helper
+
+## document — Arazzo parser & linter
+
+- [Installation](https://php-arazzo.github.io/md/packages/document/installation.md) ([web](https://php-arazzo.github.io/packages/document/installation)): [reference] Installation requirements, package dependencies, and entry points for php-arazzo/arazzo-document
+- [Quickstart](https://php-arazzo.github.io/md/packages/document/quickstart.md) ([web](https://php-arazzo.github.io/packages/document/quickstart)): [tutorial] Parse and validate your first Arazzo 1.0 YAML workflow in PHP 8.4 in under 5 minutes
+- [Usage](https://php-arazzo.github.io/md/packages/document/usage.md) ([web](https://php-arazzo.github.io/packages/document/usage)): [how-to] How to load Arazzo files, harden YAML decoding, customize ValidatorPolicy, and validate inputs
+- [Arazzo File Reference](https://php-arazzo.github.io/md/packages/document/arazzo-file-reference.md) ([web](https://php-arazzo.github.io/packages/document/arazzo-file-reference)): [reference] Authoritative reference for Arazzo 1.0–1.2 fields and php-arazzo/arazzo-document policies
+- [Validation Rules](https://php-arazzo.github.io/md/packages/document/validation-rules.md) ([web](https://php-arazzo.github.io/packages/document/validation-rules)): [reference] Exhaustive catalog of all 72 built-in and plugin validation rule codes in php-arazzo
+- [CI Integration](https://php-arazzo.github.io/md/packages/document/ci-integration.md) ([web](https://php-arazzo.github.io/packages/document/ci-integration)): [how-to] How to gate pull requests by validating Arazzo documents in GitHub Actions
+- [Examples](https://php-arazzo.github.io/md/packages/document/examples.md) ([web](https://php-arazzo.github.io/packages/document/examples)): [how-to] Cookbook recipes for multi-step workflows, DTO inspection, and strict conformance gating
+- [Playground](https://php-arazzo.github.io/md/packages/document/playground.md) ([web](https://php-arazzo.github.io/packages/document/playground)): [tool] Run PHP 8.4 snippets directly in your browser via php-wasm
+
+## expression — runtime expressions
+
+- [Installation](https://php-arazzo.github.io/md/packages/expression/installation.md) ([web](https://php-arazzo.github.io/packages/expression/installation)): [reference] Installation requirements, dependencies, and entry points for php-arazzo/arazzo-expression
+- [Quickstart](https://php-arazzo.github.io/md/packages/expression/quickstart.md) ([web](https://php-arazzo.github.io/packages/expression/quickstart)): [tutorial] Evaluate Arazzo runtime expressions, templates, JSON Pointer, and RFC 9535 JSONPath in PHP 8.4
+- [Usage](https://php-arazzo.github.io/md/packages/expression/usage.md) ([web](https://php-arazzo.github.io/packages/expression/usage)): [how-to] How to resolve values, parse expressions statically, run selectors, evaluate criteria, and patch payloads
+- [Expression Syntax](https://php-arazzo.github.io/md/packages/expression/expression-syntax.md) ([web](https://php-arazzo.github.io/packages/expression/expression-syntax)): [reference] Exhaustive reference for Arazzo runtime expression roots, selectors, criteria, and AST nodes
+- [OpenAPI Interop](https://php-arazzo.github.io/md/packages/expression/openapi-interop.md) ([web](https://php-arazzo.github.io/packages/expression/openapi-interop)): [explanation] How Arazzo runtime expressions chain OpenAPI operations and patch JSON request payloads
+- [Examples](https://php-arazzo.github.io/md/packages/expression/examples.md) ([web](https://php-arazzo.github.io/packages/expression/examples)): [how-to] Cookbook recipes for JSONPath filtering, namespaced XPath extraction, and multi-criteria assertions
+
+## sources — fetch & normalize specs
+
+- [Installation](https://php-arazzo.github.io/md/packages/sources/installation.md) ([web](https://php-arazzo.github.io/packages/sources/installation)): [reference] Installation requirements, dependencies, and entry points for php-arazzo/arazzo-sources
+- [Quickstart](https://php-arazzo.github.io/md/packages/sources/quickstart.md) ([web](https://php-arazzo.github.io/packages/sources/quickstart)): [tutorial] Resolve a SourceDescription and normalize operations from an Arazzo document in PHP 8.4
+- [Usage](https://php-arazzo.github.io/md/packages/sources/usage.md) ([web](https://php-arazzo.github.io/packages/sources/usage)): [how-to] How to validate OpenAPI 3.1 sources, index KnownOperations, inspect source health, and harden FetchPolicy
+- [Supported Formats](https://php-arazzo.github.io/md/packages/sources/supported-formats.md) ([web](https://php-arazzo.github.io/packages/sources/supported-formats)): [reference] Reference for normalized specification formats, protocol normalizers, and FetchPolicy defaults
+- [Operation Resolution](https://php-arazzo.github.io/md/packages/sources/operation-resolution.md) ([web](https://php-arazzo.github.io/packages/sources/operation-resolution)): [explanation] How arazzo-sources normalizes heterogeneous API specs into ResolvedOperationCollection
+- [HTTP Client Setup](https://php-arazzo.github.io/md/packages/sources/http-client-setup.md) ([web](https://php-arazzo.github.io/packages/sources/http-client-setup)): [how-to] How to configure PSR-18 HTTP clients, offline file fixtures, and custom scheme fetchers
+
+## engine — state machine & runtime
+
+- [Engine Architecture](https://php-arazzo.github.io/md/packages/engine/architecture.md) ([web](https://php-arazzo.github.io/packages/engine/architecture)): [explanation] How arazzo-engine decouples the step state machine, request compilation, locking, and telemetry
+- [State Stores & Locks](https://php-arazzo.github.io/md/packages/engine/state-stores-and-locks.md) ([web](https://php-arazzo.github.io/packages/engine/state-stores-and-locks)): [how-to] How to configure FileStateStore, FileLockStrategy, or implement a custom StateStoreInterface
+- [Policies & Telemetry Reference](https://php-arazzo.github.io/md/packages/engine/policies-and-telemetry.md) ([web](https://php-arazzo.github.io/packages/engine/policies-and-telemetry)): [reference] Authoritative reference for RetryPolicy, IdempotencyKeyInjector, state stores, lock strategies, and OpenTelemetry classes in arazzo-engine
+
+## runner — execute workflows
+
+- [Installation](https://php-arazzo.github.io/md/packages/runner/installation.md) ([web](https://php-arazzo.github.io/packages/runner/installation)): [reference] Installation requirements, dependencies, and entry points for php-arazzo/arazzo-runner
+- [Quickstart](https://php-arazzo.github.io/md/packages/runner/quickstart.md) ([web](https://php-arazzo.github.io/packages/runner/quickstart)): [tutorial] Execute an Arazzo workflow step by step in PHP 8.4 using Arazzo::make() or Runner::make()
+- [Usage](https://php-arazzo.github.io/md/packages/runner/usage.md) ([web](https://php-arazzo.github.io/packages/runner/usage)): [how-to] How to run preflight validation, target single steps, enforce budgets, redact credentials, and inject idempotency keys
+- [Durable Workflows](https://php-arazzo.github.io/md/packages/runner/durable-workflows.md) ([web](https://php-arazzo.github.io/packages/runner/durable-workflows)): [how-to] How to run durable, queue-driven, and correlation-resumed workflows with AsyncRunner
+- [Protocol Setup](https://php-arazzo.github.io/md/packages/runner/protocol-setup.md) ([web](https://php-arazzo.github.io/packages/runner/protocol-setup)): [how-to] How to wire HTTP/OpenAPI, AsyncAPI, SOAP/WSDL, and Protobuf RPC plugins into Arazzo::make()
+- [Step Lifecycle](https://php-arazzo.github.io/md/packages/runner/step-lifecycle.md) ([web](https://php-arazzo.github.io/packages/runner/step-lifecycle)): [explanation] How StepStateMachineEngine transitions steps, evaluates criteria, and applies onSuccess and onFailure actions
+- [Events & Exceptions Reference](https://php-arazzo.github.io/md/packages/runner/events-and-exceptions.md) ([web](https://php-arazzo.github.io/packages/runner/events-and-exceptions)): [reference] Authoritative catalog of all 10 PSR-14 events and the php-arazzo exception hierarchy
+- [Execution Examples](https://php-arazzo.github.io/md/packages/runner/execution-examples.md) ([web](https://php-arazzo.github.io/packages/runner/execution-examples)): [how-to] Cookbook recipes for chaining OAuth2 tokens, conditional retries, and sub-workflows with arazzo-runner
+
+## protocols — transport plugins / protocol-http (HTTP & AsyncAPI)
+
+- [HTTP & AsyncAPI How-To](https://php-arazzo.github.io/md/packages/protocols/http-how-to.md) ([web](https://php-arazzo.github.io/packages/protocols/http-how-to)): [how-to] How to configure outbound safety, SSRF blocking, rate limits, idempotency, and per-source HTTP overrides
+- [HTTP & AsyncAPI Reference](https://php-arazzo.github.io/md/packages/protocols/http-reference.md) ([web](https://php-arazzo.github.io/packages/protocols/http-reference)): [reference] Exhaustive reference for all 7 immutable policy classes and executors in php-arazzo/arazzo-protocol-http
+
+## protocols — transport plugins / protocol-soap (SOAP / WSDL)
+
+- [SOAP / WSDL How-To](https://php-arazzo.github.io/md/packages/protocols/soap-how-to.md) ([web](https://php-arazzo.github.io/packages/protocols/soap-how-to)): [how-to] How to install arazzo-protocol-soap, normalize WSDL sources, build SOAP envelopes, and run XPath assertions
+- [SOAP / WSDL Reference](https://php-arazzo.github.io/md/packages/protocols/soap-reference.md) ([web](https://php-arazzo.github.io/packages/protocols/soap-reference)): [reference] Authoritative reference for php-arazzo/arazzo-protocol-soap classes, validation rule, and exceptions
+
+## protocols — transport plugins / protocol-rpc (gRPC / Twirp / Connect)
+
+- [Protobuf RPC How-To](https://php-arazzo.github.io/md/packages/protocols/rpc-how-to.md) ([web](https://php-arazzo.github.io/packages/protocols/rpc-how-to)): [how-to] How to install arazzo-protocol-rpc, parse .proto sources, and invoke gRPC, gRPC-Web, Twirp, or Connect steps
+- [Protobuf RPC Reference](https://php-arazzo.github.io/md/packages/protocols/rpc-reference.md) ([web](https://php-arazzo.github.io/packages/protocols/rpc-reference)): [reference] Authoritative reference for php-arazzo/arazzo-protocol-rpc wire profiles, classes, validation rule, and exceptions
+
+## contracts — DTOs & plugin SPI
+
+- [DTOs & Ports Reference](https://php-arazzo.github.io/md/packages/contracts/dto-and-ports-reference.md) ([web](https://php-arazzo.github.io/packages/contracts/dto-and-ports-reference)): [reference] Authoritative reference for shared DTOs, port interfaces, composition contexts, and plugin attributes in php-arazzo/arazzo-contracts
+- [Writing Custom Plugins](https://php-arazzo.github.io/md/packages/contracts/custom-plugins.md) ([web](https://php-arazzo.github.io/packages/contracts/custom-plugins)): [how-to] How to write and register custom #[AsValidationRulePlugin] rules and #[AsProtocolPlugin] protocol extensions
+- [Plugin Discovery](https://php-arazzo.github.io/md/packages/contracts/plugin-discovery.md) ([web](https://php-arazzo.github.io/packages/contracts/plugin-discovery)): [explanation] How PluginDiscovery and PluginManifestScanner auto-discover protocol, validation, expression, and selector plugins
+
+## cli — command-line tool
+
+- [Installation](https://php-arazzo.github.io/md/packages/cli/installation.md) ([web](https://php-arazzo.github.io/packages/cli/installation)): [reference] Installation requirements, binary path, and bundled plugins for php-arazzo/arazzo-cli
+- [Quickstart](https://php-arazzo.github.io/md/packages/cli/quickstart.md) ([web](https://php-arazzo.github.io/packages/cli/quickstart)): [tutorial] Validate, inspect, render, and execute an Arazzo workflow with vendor/bin/arazzo in under 5 minutes
+- [Commands Reference](https://php-arazzo.github.io/md/packages/cli/commands.md) ([web](https://php-arazzo.github.io/packages/cli/commands)): [reference] Exhaustive live-introspected reference for all vendor/bin/arazzo commands, flags, defaults, and exit codes
+
+## laravel-arazzo — Laravel bridge
+
+- [Installation & Configuration Reference](https://php-arazzo.github.io/md/packages/laravel/installation-and-config.md) ([web](https://php-arazzo.github.io/packages/laravel/installation-and-config)): [reference] Authoritative reference for alama/laravel-arazzo installation, service providers, config/arazzo.php keys, tables, and routes
+- [Quickstart](https://php-arazzo.github.io/md/packages/laravel/quickstart.md) ([web](https://php-arazzo.github.io/packages/laravel/quickstart)): [tutorial] Install alama/laravel-arazzo, publish config, run migrations, and execute your first workflow in Laravel
+- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/packages/laravel/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/packages/laravel/durable-queues-and-webhooks)): [how-to] How to configure Redis hot state, distributed Redis locks, Laravel queue workers, and webhook correlation resume
+- [Laravel Bridge Architecture](https://php-arazzo.github.io/md/packages/laravel/architecture.md) ([web](https://php-arazzo.github.io/packages/laravel/architecture)): [explanation] How alama/laravel-arazzo maps php-arazzo contracts onto Laravel queues, Redis locks, hot/cold state, and Eloquent

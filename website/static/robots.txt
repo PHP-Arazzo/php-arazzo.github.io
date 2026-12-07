@@ -1,0 +1,48 @@
+# robots.txt for https://php-arazzo.github.io/
+# Search engines and AI/LLM search crawlers are explicitly welcome on canonical release docs.
+# Pre-release /next/ mirror routes are disallowed to prevent duplicate-content indexing.
+
+User-agent: *
+Allow: /
+Disallow: /next/
+Disallow: /next
+
+User-agent: GPTBot
+Allow: /
+Disallow: /next/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /next/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /next/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /next/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /next/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /next/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /next/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /next/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /next/
+
+Sitemap: https://php-arazzo.github.io/sitemap.xml
+# LLMs.txt AI documentation index: https://php-arazzo.github.io/llms.txt
+# Complete Markdown corpus: https://php-arazzo.github.io/llms-full.txt

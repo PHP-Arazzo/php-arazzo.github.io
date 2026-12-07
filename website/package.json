@@ -12,6 +12,7 @@
     "serve": "docusaurus serve",
     "demos:generate": "node scripts/generate-demos.mjs",
     "docs:extract": "php scripts/extract-reference.php",
+    "docs:geo": "node scripts/generate-geo.mjs",
     "docs:lint": "node scripts/docs-lint.mjs",
     "test:e2e": "playwright test",
     "write-translations": "docusaurus write-translations",
