@@ -416,7 +416,7 @@ const config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo · Created by <a href="${AUTHOR_URL}" rel="author">Mohammed Alama</a> (<a href="${AUTHOR_LINKEDIN}" rel="noopener noreferrer">LinkedIn</a>).`,
+      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo · Crafted by <a href="${AUTHOR_URL}" rel="author">Mohammed Alama</a> (<a href="${AUTHOR_LINKEDIN}" rel="noopener noreferrer">LinkedIn</a>).`,
     },
     prism: {
       theme: prismThemes.github,
