@@ -2,9 +2,16 @@ const { test, expect } = require('@playwright/test');
 
 const ALL_DOC_PAGES = [
   '/',
+  // Overview
   '/overview',
+  '/getting-started',
+  '/architecture-and-execution',
   '/versioning',
   '/contributing',
+  // Core
+  '/packages/core/quickstart',
+  '/packages/core/reference',
+  // Document
   '/packages/document/installation',
   '/packages/document/quickstart',
   '/packages/document/usage',
@@ -13,36 +20,64 @@ const ALL_DOC_PAGES = [
   '/packages/document/ci-integration',
   '/packages/document/examples',
   '/packages/document/playground',
+  // Expression
   '/packages/expression/installation',
   '/packages/expression/quickstart',
   '/packages/expression/usage',
   '/packages/expression/expression-syntax',
   '/packages/expression/openapi-interop',
   '/packages/expression/examples',
+  // Sources
   '/packages/sources/installation',
   '/packages/sources/quickstart',
   '/packages/sources/usage',
   '/packages/sources/supported-formats',
   '/packages/sources/operation-resolution',
   '/packages/sources/http-client-setup',
+  // Engine
+  '/packages/engine/architecture',
+  '/packages/engine/state-stores-and-locks',
+  '/packages/engine/policies-and-telemetry',
+  // Runner
   '/packages/runner/installation',
   '/packages/runner/quickstart',
   '/packages/runner/usage',
+  '/packages/runner/durable-workflows',
   '/packages/runner/protocol-setup',
   '/packages/runner/step-lifecycle',
+  '/packages/runner/events-and-exceptions',
   '/packages/runner/execution-examples',
+  // Protocols
+  '/packages/protocols/http-how-to',
+  '/packages/protocols/http-reference',
+  '/packages/protocols/soap-how-to',
+  '/packages/protocols/soap-reference',
+  '/packages/protocols/rpc-how-to',
+  '/packages/protocols/rpc-reference',
+  // Contracts
+  '/packages/contracts/dto-and-ports-reference',
+  '/packages/contracts/custom-plugins',
+  '/packages/contracts/plugin-discovery',
+  // CLI
   '/packages/cli/installation',
   '/packages/cli/quickstart',
   '/packages/cli/commands',
+  // Laravel
+  '/packages/laravel/installation-and-config',
+  '/packages/laravel/quickstart',
+  '/packages/laravel/durable-queues-and-webhooks',
+  '/packages/laravel/architecture',
 ];
 
 const MERMAID_PAGES = [
-  { path: '/overview', name: 'Overview architecture flowchart' },
-  { path: '/packages/document/usage', name: 'Document parsing pipeline' },
-  { path: '/packages/sources/usage', name: 'Sources fetch pipeline' },
-  { path: '/packages/runner/quickstart', name: 'Runner execution flow' },
+  { path: '/overview', name: 'Overview C4 architecture flowchart' },
+  { path: '/architecture-and-execution', name: 'C4 component pipeline' },
+  { path: '/packages/expression/openapi-interop', name: 'OpenAPI interop data flow' },
+  { path: '/packages/sources/operation-resolution', name: 'Sources normalization pipeline' },
+  { path: '/packages/engine/architecture', name: 'Engine component topology' },
   { path: '/packages/runner/step-lifecycle', name: 'Runner step state machine' },
-  { path: '/packages/cli/commands', name: 'CLI commands diagram' },
+  { path: '/packages/contracts/plugin-discovery', name: 'Plugin discovery flow' },
+  { path: '/packages/laravel/architecture', name: 'Laravel bridge container topology' },
 ];
 
 const FORBIDDEN_HREF_PATTERNS = [
@@ -55,13 +90,18 @@ const FORBIDDEN_HREF_PATTERNS = [
   'github.com/PHP-Arazzo/arazzo-expression',
 ];
 
-test.describe('Docs Site — Pages & Links', () => {
+test.describe('Docs Site — Pages, Diátaxis Badges & Links', () => {
   for (const path of ALL_DOC_PAGES) {
     test(`page loads cleanly with valid links: ${path}`, async ({ page }) => {
       const response = await page.goto(path, { waitUntil: 'networkidle' });
       expect(response.status()).toBe(200);
       await expect(page.locator('h1').first()).toBeVisible();
       await expect(page.locator('.navbar__title')).toContainText('php-arazzo');
+
+      if (path !== '/') {
+        const badge = page.locator('[data-diataxis]');
+        await expect(badge, `Missing Diátaxis badge on ${path}`).toBeVisible();
+      }
 
       const hrefs = await page
         .locator('a[href]')
@@ -96,7 +136,6 @@ test.describe('Docs Site — Mermaid Diagrams', () => {
       const mermaidSvg = page.locator('.docusaurus-mermaid-container svg').first();
       await expect(mermaidSvg).toBeVisible({ timeout: 10_000 });
 
-      // Hover and move off a Mermaid node to verify d3-transition tooltips do not throw
       const nodes = mermaidSvg.locator('g.node');
       const nodeCount = await nodes.count();
       if (!path.endsWith('/step-lifecycle')) {
@@ -120,11 +159,11 @@ test.describe('Docs Site — Mermaid Diagrams', () => {
 });
 
 test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
-  test('landing page renders 2x2 library cards, CLI card, and valid links', async ({ page }) => {
+  test('landing page renders 2x2 library cards, CLI card, ecosystem pills, and valid links', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1')).toHaveText('php-arazzo');
-    await expect(page.locator('.hero__subtitle')).toContainText('Arazzo workflow descriptions for PHP');
+    await expect(page.locator('.hero__subtitle')).toContainText('Arazzo 1.0–1.2 workflow descriptions');
 
     const cards = page.locator('.package-card');
     await expect(cards).toHaveCount(5);
@@ -134,23 +173,29 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     }
     await expect(page.locator('.hero__cli')).toContainText('composer require php-arazzo/arazzo-cli');
 
-    const issueLink = page.locator('.hero__links a', { hasText: 'Report an issue' });
-    await expect(issueLink).toHaveAttribute('href', 'https://github.com/PHP-Arazzo/php-arazzo/issues');
+    const ecosystemPills = page.locator('.hero__ecosystem .ecosystem-pill');
+    await expect(ecosystemPills).toHaveCount(5);
+    for (const item of ['core', 'engine', 'protocols', 'contracts', 'laravel-arazzo']) {
+      await expect(page.locator('.hero__ecosystem')).toContainText(item);
+    }
+
+    const startCta = page.locator('.hero__links a', { hasText: 'Get started in 5 minutes' });
+    await expect(startCta).toHaveAttribute('href', '/getting-started');
   });
 
-  test('navbar Packages dropdown includes all 5 packages including cli', async ({ page }) => {
+  test('navbar Packages dropdown includes all 10 package categories', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const dropdown = page.locator('.navbar__item.dropdown', { hasText: 'Packages' });
     await dropdown.hover();
 
-    for (const pkg of ['document', 'expression', 'sources', 'runner', 'cli']) {
-      await expect(dropdown.locator('.dropdown__menu a', { hasText: pkg })).toBeVisible();
+    for (const pkg of ['core', 'document', 'expression', 'sources', 'engine', 'runner', 'protocols', 'contracts', 'cli', 'laravel-arazzo']) {
+      await expect(dropdown.locator('.dropdown__menu a', { hasText: pkg }).first()).toBeVisible();
     }
 
-    await dropdown.locator('.dropdown__menu a', { hasText: 'cli' }).click();
+    await dropdown.locator('.dropdown__menu a', { hasText: 'cli' }).first().click();
     await page.waitForURL(/\/packages\/cli\/installation/);
-    await expect(page.locator('h1')).toContainText('arazzo-cli');
+    await expect(page.locator('h1')).toContainText('Installation');
   });
 
   test('navbar Issues and GitHub links point to valid repos', async ({ page }) => {
@@ -186,10 +231,15 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(output).toContainText('Workflows: 1');
   });
 
-  test('embedded live execution demo GIFs load cleanly', async ({ page }) => {
+  test('all 51 embedded live execution demo GIFs load cleanly', async ({ page }) => {
     const gifPages = [
       // Overview
       { path: '/overview', id: 'overview-arazzo-core' },
+      { path: '/getting-started', id: 'getting-started' },
+      { path: '/architecture-and-execution', id: 'architecture-and-execution' },
+      // Core
+      { path: '/packages/core/quickstart', id: 'core-quickstart' },
+      { path: '/packages/core/reference', id: 'core-reference' },
       // Document
       { path: '/packages/document/quickstart', id: 'document-validate' },
       { path: '/packages/document/quickstart', id: 'document-validate-inputs' },
@@ -212,19 +262,41 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
       { path: '/packages/sources/supported-formats', id: 'sources-formats-normalize' },
       { path: '/packages/sources/operation-resolution', id: 'sources-operation-resolution' },
       { path: '/packages/sources/http-client-setup', id: 'sources-http-client' },
+      // Engine
+      { path: '/packages/engine/architecture', id: 'engine-architecture' },
+      { path: '/packages/engine/state-stores-and-locks', id: 'engine-state-stores-and-locks' },
+      { path: '/packages/engine/policies-and-telemetry', id: 'engine-policies-and-telemetry' },
       // Runner
       { path: '/packages/runner/quickstart', id: 'runner-execute-workflow' },
       { path: '/packages/runner/usage', id: 'runner-step-and-preflight' },
       { path: '/packages/runner/usage', id: 'runner-error-recovery' },
       { path: '/packages/runner/usage', id: 'runner-idempotency-key' },
+      { path: '/packages/runner/durable-workflows', id: 'runner-durable-workflows' },
       { path: '/packages/runner/protocol-setup', id: 'runner-protocols-soap-rpc' },
       { path: '/packages/runner/step-lifecycle', id: 'runner-step-lifecycle' },
+      { path: '/packages/runner/events-and-exceptions', id: 'runner-events-and-exceptions' },
+      // Protocols
+      { path: '/packages/protocols/http-how-to', id: 'protocol-http-how-to' },
+      { path: '/packages/protocols/http-reference', id: 'protocol-http-reference' },
+      { path: '/packages/protocols/soap-how-to', id: 'protocol-soap-how-to' },
+      { path: '/packages/protocols/soap-reference', id: 'protocol-soap-reference' },
+      { path: '/packages/protocols/rpc-how-to', id: 'protocol-rpc-how-to' },
+      { path: '/packages/protocols/rpc-reference', id: 'protocol-rpc-reference' },
+      // Contracts
+      { path: '/packages/contracts/dto-and-ports-reference', id: 'contracts-dto-and-ports' },
+      { path: '/packages/contracts/custom-plugins', id: 'contracts-custom-plugins' },
+      { path: '/packages/contracts/plugin-discovery', id: 'contracts-plugin-discovery' },
       // CLI
       { path: '/packages/cli/quickstart', id: 'cli-workflow' },
       { path: '/packages/cli/quickstart', id: 'cli-run' },
       { path: '/packages/cli/commands', id: 'cli-render-mermaid' },
       { path: '/packages/cli/commands', id: 'cli-validate-errors-and-protocols' },
       { path: '/packages/cli/commands', id: 'cli-render-markdown' },
+      // Laravel
+      { path: '/packages/laravel/installation-and-config', id: 'laravel-installation-and-config' },
+      { path: '/packages/laravel/quickstart', id: 'laravel-quickstart' },
+      { path: '/packages/laravel/durable-queues-and-webhooks', id: 'laravel-durable-queues-and-webhooks' },
+      { path: '/packages/laravel/architecture', id: 'laravel-architecture' },
     ];
 
     for (const { path, id } of gifPages) {
