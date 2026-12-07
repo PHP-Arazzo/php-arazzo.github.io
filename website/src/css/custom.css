@@ -226,6 +226,35 @@ body {
   font-size: 0.8rem;
 }
 
+/* Subtle, reader-friendly GitHub source links on inline PHP class names */
+a.class-source-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.class-source-link code {
+  color: inherit;
+  border-bottom: 1px dotted rgba(75, 78, 138, 0.32);
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+a.class-source-link:hover,
+a.class-source-link:focus-visible {
+  text-decoration: none;
+}
+a.class-source-link:hover code,
+a.class-source-link:focus-visible code {
+  color: var(--ifm-link-color);
+  border-bottom-color: var(--ifm-link-color);
+  border-bottom-style: solid;
+}
+[data-theme='dark'] a.class-source-link code {
+  border-bottom-color: rgba(185, 190, 242, 0.28);
+}
+[data-theme='dark'] a.class-source-link:hover code,
+[data-theme='dark'] a.class-source-link:focus-visible code {
+  color: var(--ifm-link-color);
+  border-bottom-color: var(--ifm-link-color);
+}
+
 /* Code blocks: JetBrains Mono */
 code[class*='language-'],
 pre[class*='language-'] {

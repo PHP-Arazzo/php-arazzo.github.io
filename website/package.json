@@ -11,6 +11,7 @@
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "demos:generate": "node scripts/generate-demos.mjs",
+    "docs:class-map": "node scripts/generate-class-map.mjs",
     "docs:extract": "php scripts/extract-reference.php",
     "docs:geo": "node scripts/generate-geo.mjs",
     "docs:lint": "node scripts/docs-lint.mjs",

@@ -187,6 +187,7 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(footer).toContainText('Mohammed Alama');
     await expect(footer.locator('a[href="https://alama.dev/"]').first()).toBeVisible();
     await expect(footer.locator('a[href="https://www.linkedin.com/in/mohammed-alama/"]').first()).toBeVisible();
+    await expect(footer.locator('a[href="https://www.linkedin.com/company/php-arazzo/"]').first()).toBeVisible();
 
     const footerPackagesCol = footer.locator('.footer__col', { hasText: 'Packages' });
     const footerPkgLinks = await footerPackagesCol.locator('.footer__link-item').allInnerTexts();
@@ -492,6 +493,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(llmsTxt).toContain('Mohammed Alama');
     expect(llmsTxt).toContain('https://alama.dev/');
     expect(llmsTxt).toContain('https://www.linkedin.com/in/mohammed-alama/');
+    expect(llmsTxt).toContain('https://www.linkedin.com/company/php-arazzo/');
     expect(llmsTxt).toContain('https://php-arazzo.github.io/llms-full.txt');
 
     const mdUrls = [...llmsTxt.matchAll(/https:\/\/php-arazzo\.github\.io(\/md\/[^\s)]+\.md)/g)].map((m) => m[1]);
@@ -550,6 +552,9 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(personSchema.url).toBe('https://alama.dev/');
     expect(personSchema.sameAs).toContain('https://www.linkedin.com/in/mohammed-alama/');
 
+    const orgSchema = graphNodes.find((n) => n['@type'] === 'Organization');
+    expect(orgSchema.sameAs).toContain('https://www.linkedin.com/company/php-arazzo/');
+
     const faqSchema = jsonLdScripts.find((doc) => doc['@type'] === 'FAQPage');
     expect(faqSchema.mainEntity).toHaveLength(6);
   });
@@ -592,11 +597,31 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0);
   });
 
-  test('right-hand TOC uses concise names instead of full PHP namespaces', async ({ page }) => {
+  test('right-hand TOC uses concise names and inline PHP classes link subtly to GitHub main', async ({ page }) => {
     await page.goto('/packages/engine/policies-and-telemetry', { waitUntil: 'networkidle' });
     const tocText = await page.locator('.table-of-contents').innerText();
     expect(tocText).toContain('Runtime::RetryPolicy');
     expect(tocText).toContain('Engine::IdempotencyKeyInjector');
     expect(tocText).not.toContain('Alama\\Arazzo\\');
+
+    const retryLink = page.locator('a.class-source-link', { hasText: 'Alama\\Arazzo\\Runtime\\Policy\\RetryPolicy' }).first();
+    await expect(retryLink).toBeVisible();
+    await expect(retryLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/engine/src/Runtime/Policy/RetryPolicy.php',
+    );
+    const shortHeadingLink = page.locator('h2 a.class-source-link', { hasText: 'Runtime::RetryPolicy' }).first();
+    await expect(shortHeadingLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/engine/src/Runtime/Policy/RetryPolicy.php',
+    );
+    const dirLink = page.locator('a.class-source-link', { hasText: 'Alama\\Arazzo\\Runtime\\Telemetry\\*' }).first();
+    await expect(dirLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/tree/main/packages/engine/src/Runtime/Telemetry',
+    );
+
+    const nestedAnchors = await page.locator('a a').count();
+    expect(nestedAnchors).toBe(0);
   });
 });
