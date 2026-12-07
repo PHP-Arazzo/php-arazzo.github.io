@@ -194,6 +194,14 @@ body {
 .footer__link-item:hover {
   color: #f5a524;
 }
+/* Subtler footer external-link icons (opened-in-new-tab) */
+.footer__link-item svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 0.12rem;
+  display: inline-block;
+  vertical-align: middle;
+}
 .footer__copyright {
   color: #c5c9f5;
 }
