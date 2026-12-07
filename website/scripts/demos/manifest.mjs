@@ -1232,4 +1232,923 @@ echo "✔ GET injected:  " . ($get->request->hasHeader('Idempotency-Key') ? 'yes
       },
     ],
   },
+
+  // =========================================================================
+  // 8. OVERVIEW TUTORIAL & ARCHITECTURE (2)
+  // =========================================================================
+  {
+    id: 'getting-started',
+    title: 'Getting Started — 5-minute multi-step workflow via Arazzo::make()',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php run.php',
+        codePreview: [
+          '$arazzo = Arazzo::make()->withTransport(TransportContext::fromPsrClient($client, $factory));',
+          '$result = $arazzo->runner()->run($doc, "lookupOrder", ["apiKey" => "sk_test_123", "orderId" => "ord_7"]);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+use Alama\\Arazzo\\Contracts\\Composition\\TransportContext;
+use GuzzleHttp\\Client;
+use GuzzleHttp\\Handler\\MockHandler;
+use GuzzleHttp\\HandlerStack;
+use GuzzleHttp\\Psr7\\HttpFactory;
+use GuzzleHttp\\Psr7\\Response;
+
+$tmpDir = sys_get_temp_dir() . '/arazzo-gs-' . uniqid();
+mkdir($tmpDir, 0777, true);
+chdir($tmpDir);
+file_put_contents($tmpDir . '/api.yaml', <<<'YAML'
+openapi: 3.1.0
+info: { title: Demo Store API, version: 1.0.0 }
+servers: [{ url: https://api.example.com }]
+paths:
+  /sessions:
+    post:
+      operationId: createSession
+      responses: { '200': { description: OK } }
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      parameters: [{ name: orderId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK } }
+YAML);
+file_put_contents($tmpDir . '/workflow.arazzo.yaml', <<<'YAML'
+arazzo: 1.0.0
+info: { title: Session and Order Lookup, version: 1.0.0 }
+sourceDescriptions:
+  - { name: storeApi, url: ./api.yaml, type: openapi }
+workflows:
+  - workflowId: lookupOrder
+    inputs:
+      type: object
+      required: [apiKey, orderId]
+      properties:
+        apiKey: { type: string }
+        orderId: { type: string }
+    steps:
+      - stepId: authenticate
+        operationId: createSession
+        parameters: [{ name: X-API-Key, in: header, value: $inputs.apiKey }]
+        successCriteria: [{ condition: $statusCode == 200 }]
+        outputs: { token: $response.body#/token }
+      - stepId: fetchOrder
+        operationId: getOrder
+        dependsOn: [authenticate]
+        parameters:
+          - { name: Authorization, in: header, value: 'Bearer {$steps.authenticate.outputs.token}' }
+          - { name: orderId, in: path, value: $inputs.orderId }
+        successCriteria: [{ condition: $statusCode == 200 }]
+        outputs: { orderStatus: $response.body#/status }
+    outputs: { orderStatus: $steps.fetchOrder.outputs.orderStatus }
+YAML);
+
+$mock = new MockHandler([
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['token' => 'tok_live_99'])),
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['id' => 'ord_7', 'status' => 'shipped'])),
+]);
+$arazzo = Arazzo::make()->withTransport(
+    TransportContext::fromPsrClient(new Client(['handler' => HandlerStack::create($mock)]), new HttpFactory())
+);
+$doc = $arazzo->document()->load($tmpDir . '/workflow.arazzo.yaml');
+$result = $arazzo->runner()->run($doc, 'lookupOrder', ['apiKey' => 'sk_test_123', 'orderId' => 'ord_7']);
+
+echo "✔ Status:       {$result->status->value}\\n";
+echo "✔ Steps spent:  {$result->stepsSpent}\\n";
+echo "✔ Order status: " . ($result->outputs['orderStatus'] ?? 'unknown') . "\\n";
+@unlink($tmpDir . '/api.yaml');
+@unlink($tmpDir . '/workflow.arazzo.yaml');
+@rmdir($tmpDir);
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'architecture-and-execution',
+    title: 'php-arazzo — Sync Runner vs Durable AsyncRunner & trust boundaries',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/execution-models.php',
+        codePreview: [
+          'DecodePolicy::default(); FetchPolicy::default();',
+          'ExecutionPolicy::default(); OutboundSafetyPolicy::default();',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+use Alama\\Arazzo\\Document\\Parser\\DecodePolicy;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\OutboundSafetyPolicy;
+use Alama\\Arazzo\\Runner\\Policy\\ExecutionPolicy;
+use Alama\\Arazzo\\Sources\\Policy\\FetchPolicy;
+
+$decode = DecodePolicy::default();
+$fetch  = FetchPolicy::default();
+$exec   = ExecutionPolicy::default();
+$safety = OutboundSafetyPolicy::default();
+
+echo "1. Decode boundary:  maxBytes={$decode->maxBytes}, maxDepth={$decode->maxDepth}, maxNodes={$decode->maxNodes}\\n";
+echo "2. Fetch boundary:   timeout={$fetch->timeout}s, schemes=" . implode(',', $fetch->allowedSchemes) . "\\n";
+echo "3. Outbound safety:  blockLinkLocal=" . ($safety->network->blockLinkLocal ? 'true' : 'false') . ", maxRedirects={$safety->redirects->maxRedirects}\\n";
+echo "4. Execution budget: maxSteps={$exec->maxSteps()}, maxDepth={$exec->maxWorkflowDepth()}, timeout={$exec->executionTimeout()}s\\n";
+echo "5. Runners ready:    " . Arazzo::make()->runner()::class . " & " . Arazzo::make()->asyncRunner()::class . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 9. ARAZZO-CORE (2)
+  // =========================================================================
+  {
+    id: 'core-quickstart',
+    title: 'php-arazzo/arazzo-core — zero-config composition root',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/core-quickstart.php',
+        codePreview: [
+          '$arazzo = Arazzo::make();',
+          '$doc = $arazzo->document()->load("petstore-workflow.arazzo.yaml");',
+          '$preflight = $arazzo->runner()->preflight($doc, $first->workflowId);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+require_once ${JSON.stringify(`${repo}/packages/core/src/functions.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+
+$factory = Arazzo::make();
+$doc = $factory->document()->load(${JSON.stringify(`${repo}/petstore-workflow.arazzo.yaml`)});
+$validation = $factory->document()->validate($doc);
+$first = $doc->workflows->firstWorkflow();
+$preflight = $factory->runner()->preflight($doc, $first->workflowId);
+
+echo "✔ Valid:       " . ($validation->isValid() ? 'yes' : 'no') . "\\n";
+echo "✔ Workflows:   " . count($doc->workflows) . " (first: {$first->workflowId})\\n";
+echo "✔ Preflight:   " . ($preflight->isValid() ? 'passed' : 'failed') . "\\n";
+echo "✔ arazzo():    " . \\arazzo()::class . "\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+  {
+    id: 'core-reference',
+    title: 'php-arazzo/arazzo-core — ArazzoFactory builders & subsystem accessors',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/core-reference.php',
+        codePreview: [
+          '$f = Arazzo::make()->withObservability(ObservabilityContext::make());',
+          '[$f->document(), $f->expression(), $f->sources(), $f->runner(), $f->asyncRunner()];',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+use Alama\\Arazzo\\Contracts\\Composition\\ObservabilityContext;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\HttpPolicy;
+
+$f1 = Arazzo::make();
+$f2 = $f1
+    ->withObservability(ObservabilityContext::make())
+    ->withProtocolPolicy(HttpPolicy::default()->withStrictValidation(true));
+
+echo "Immutable builder: " . ($f1 !== $f2 ? '✔ returns new ArazzoFactory' : '✖ mutated') . "\\n";
+echo "  document()    => " . $f2->document()::class . "\\n";
+echo "  expression()  => " . $f2->expression()::class . "\\n";
+echo "  sources()     => " . $f2->sources()::class . "\\n";
+echo "  runner()      => " . $f2->runner()::class . "\\n";
+echo "  asyncRunner() => " . $f2->asyncRunner()::class . "\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 10. ARAZZO-ENGINE (3)
+  // =========================================================================
+  {
+    id: 'engine-architecture',
+    title: 'php-arazzo/arazzo-engine — Budget, Backoff & State Machine',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/engine-architecture.php',
+        codePreview: [
+          '$budget = new Budget(maxSteps: 50, stepsSpent: 3, maxWorkflowDepth: 8, workflowCallStack: ["main"]);',
+          '$calc   = new ExponentialBackoffCalculator();',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Contracts\\Spec\\Enum\\StepState;
+use Alama\\Arazzo\\Runtime\\Policy\\ExponentialBackoffCalculator;
+use Alama\\Arazzo\\Runtime\\State\\Data\\Budget;
+
+$budget = new Budget(maxSteps: 50, stepsSpent: 3, maxWorkflowDepth: 8, workflowCallStack: ['checkout']);
+$calc = new ExponentialBackoffCalculator();
+
+echo "✔ Remaining steps: " . $budget->remainingSteps() . " (depth " . $budget->currentDepth() . "/8)\\n";
+echo "✔ Can enter 'pay': " . ($budget->canEnterWorkflow('pay') ? 'yes' : 'no') . "\\n";
+echo "✔ StepState cases: " . implode(', ', array_map(fn($c) => $c->name, StepState::cases())) . "\\n";
+echo "✔ Backoff (base 2s, x2): attempt 1=" . $calc->calculate(2, 1, 2.0) . "s, attempt 2=" . $calc->calculate(2, 2, 2.0) . "s, attempt 3=" . $calc->calculate(2, 3, 2.0) . "s\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'engine-state-stores-and-locks',
+    title: 'php-arazzo/arazzo-engine — FileStateStore & FileLockStrategy',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/state-and-locks.php',
+        codePreview: [
+          '$repo = new StoredWorkflowStateRepository(new FileStateStore($dir), 3600);',
+          '$token = (new FileLockStrategy($lockDir))->acquire("exec_001", 30);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Runtime\\Infrastructure\\FileLockStrategy;
+use Alama\\Arazzo\\Runtime\\State\\Data\\ExecutionContext;
+use Alama\\Arazzo\\Runtime\\State\\FileStateStore;
+use Alama\\Arazzo\\Runtime\\State\\StoredWorkflowStateRepository;
+
+$stateDir = sys_get_temp_dir() . '/arazzo-state-' . uniqid();
+$lockDir  = sys_get_temp_dir() . '/arazzo-lock-' . uniqid();
+
+$store = new FileStateStore($stateDir);
+$repository = new StoredWorkflowStateRepository($store, stateTtlSeconds: 3600);
+$ctx = ExecutionContext::start('exec_001', 'checkout-v1', 'placeOrder', ['orderId' => 'ord_55']);
+
+$repository->save('exec_001', $ctx->toWorkflowContext());
+$loaded = $repository->load('exec_001');
+
+$locks = new FileLockStrategy($lockDir);
+$lockResult = $locks->acquire('exec_001', 30, static fn (): string => 'critical-section-ok');
+$repository->delete('exec_001');
+
+echo "✔ Saved & reloaded: definition=" . ($loaded?->getDefinitionId() ?? 'null') . " inputs=" . json_encode($loaded?->getInputs()) . "\\n";
+echo "✔ Lock callback:    {$lockResult}\\n";
+echo "✔ Deleted state:    " . ($repository->load('exec_001') === null ? 'cleanly removed' : 'still present') . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'engine-policies-and-telemetry',
+    title: 'php-arazzo/arazzo-engine — RetryPolicy & OpenTelemetry TraceContextPropagator',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/engine-policies-telemetry.php',
+        codePreview: [
+          '$retry = RetryPolicy::default()->withMaxAttempts(5)->withBackoffMultiplier(2.0);',
+          '$propagator = new TraceContextPropagator();',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Runtime\\Telemetry\\OtelSetup;
+use Alama\\Arazzo\\Runtime\\Telemetry\\OtelTracer;
+use Alama\\Arazzo\\Runtime\\Telemetry\\TraceContextPropagator;
+use Alama\\Arazzo\\Runtime\\Policy\\RetryPolicy;
+
+$default = RetryPolicy::default();
+$custom  = $default->withMaxAttempts(5)->withBackoffMultiplier(2.0);
+$tracer  = new OtelTracer();
+$prop    = new TraceContextPropagator();
+
+echo "✔ RetryPolicy default: maxAttempts=" . RetryPolicy::DEFAULT_MAX_ATTEMPTS . ", multiplier=" . RetryPolicy::DEFAULT_BACKOFF_MULTIPLIER . "\\n";
+echo "✔ RetryPolicy custom:  exhausted(5, 5)=" . ($custom->isExhausted(5, 5) ? 'true' : 'false') . ", exhausted(2, 5)=" . ($custom->isExhausted(2, 5) ? 'true' : 'false') . "\\n";
+echo "✔ OtelSetup ready:     initialized=" . (OtelSetup::isInitialized() ? 'yes' : 'no (lazy)') . "\\n";
+echo "✔ OtelTracer & Prop:   " . $tracer::class . " + " . $prop::class . "\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 11. ARAZZO-RUNNER NEW PAGES (2)
+  // =========================================================================
+  {
+    id: 'runner-durable-workflows',
+    title: 'php-arazzo/arazzo-runner — AsyncRunner durable ports & execution start',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/durable-workflow.php',
+        codePreview: [
+          '$async = Arazzo::make()->asyncRunner()->withStore($store)->withDefinitions($defs)->withQueueDriver($queue)->withLockManager($locks);',
+          '$executionId = $async->start($doc, $workflowId, $inputs);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+use Alama\\Arazzo\\Contracts\\Composition\\TransportContext;
+use Alama\\Arazzo\\Runner\\Execution\\Defaults\\InMemoryLockManager;
+use Alama\\Arazzo\\Runner\\Queue\\SyncQueueDriver;
+use Alama\\Arazzo\\Runner\\Store\\InMemoryDefinitionStore;
+use Alama\\Arazzo\\Runner\\Store\\InMemoryExecutionStore;
+use GuzzleHttp\\Client;
+use GuzzleHttp\\Handler\\MockHandler;
+use GuzzleHttp\\HandlerStack;
+use GuzzleHttp\\Psr7\\HttpFactory;
+use GuzzleHttp\\Psr7\\Response;
+
+$mock = new MockHandler([
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['token' => 't_1'])),
+    new Response(200, ['Content-Type' => 'application/json'], json_encode([['id' => 1, 'name' => 'Fido', 'status' => 'available']])),
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['id' => 1, 'name' => 'Fido', 'status' => 'available'])),
+]);
+$arazzo = Arazzo::make()->withTransport(
+    TransportContext::fromPsrClient(new Client(['handler' => HandlerStack::create($mock)]), new HttpFactory())
+);
+$doc = $arazzo->document()->load(${JSON.stringify(`${repo}/petstore-workflow.arazzo.yaml`)});
+$store = new InMemoryExecutionStore();
+$defs  = new InMemoryDefinitionStore();
+
+$executionId = $arazzo->asyncRunner()
+    ->withStore($store)
+    ->withDefinitions($defs)
+    ->withQueueDriver(new SyncQueueDriver())
+    ->withLockManager(new InMemoryLockManager())
+    ->start($doc, $doc->workflows->firstWorkflow()->workflowId, ['username' => 'alice', 'password' => 'secret']);
+
+echo "✔ Durable executionId: {$executionId}\\n";
+echo "✔ Store adapter:       " . $store::class . "\\n";
+echo "✔ Queue driver:        " . SyncQueueDriver::class . "\\n";
+echo "✔ Lock manager:        " . InMemoryLockManager::class . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'runner-events-and-exceptions',
+    title: 'php-arazzo/arazzo-runner — 10 PSR-14 lifecycle events & typed exceptions',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/events-and-exceptions.php',
+        codePreview: [
+          '$runner->withEventDispatcher($dispatcher)->run($doc, ...);',
+          'catch (UnknownWorkflowException $e) { ... }',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Arazzo;
+use Alama\\Arazzo\\Contracts\\Composition\\ObservabilityContext;
+use Alama\\Arazzo\\Contracts\\Composition\\TransportContext;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\HttpPolicy;
+use Alama\\Arazzo\\Runner\\Exceptions\\UnknownWorkflowException;
+use GuzzleHttp\\Client;
+use GuzzleHttp\\Handler\\MockHandler;
+use GuzzleHttp\\HandlerStack;
+use GuzzleHttp\\Psr7\\HttpFactory;
+use GuzzleHttp\\Psr7\\Response;
+use Psr\\EventDispatcher\\EventDispatcherInterface;
+
+$seen = [];
+$dispatcher = new class($seen) implements EventDispatcherInterface {
+    public function __construct(public array &$seen) {}
+    public function dispatch(object $event): object {
+        $this->seen[] = basename(str_replace('\\\\', '/', $event::class));
+        return $event;
+    }
+};
+$mock = new MockHandler([
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['token' => 't_1'])),
+    new Response(200, ['Content-Type' => 'application/json'], json_encode([['id' => 1, 'name' => 'Fido', 'status' => 'available']])),
+    new Response(200, ['Content-Type' => 'application/json'], json_encode(['id' => 1, 'name' => 'Fido', 'status' => 'available'])),
+]);
+$arazzo = Arazzo::make()
+    ->withProtocolPolicy(HttpPolicy::default()->withStrictValidation(false))
+    ->withTransport(TransportContext::fromPsrClient(new Client(['handler' => HandlerStack::create($mock)]), new HttpFactory()))
+    ->withObservability(ObservabilityContext::make()->withEventDispatcher($dispatcher));
+
+$doc = $arazzo->document()->load(${JSON.stringify(`${repo}/petstore-workflow.arazzo.yaml`)});
+$arazzo->runner()->run($doc, $doc->workflows->firstWorkflow()->workflowId, ['username' => 'alice', 'password' => 'secret']);
+echo "✔ Captured " . count($seen) . " PSR-14 events: " . implode(', ', array_unique($seen)) . "\\n";
+
+try {
+    $arazzo->runner()->run($doc, 'nonExistentWorkflow');
+} catch (UnknownWorkflowException $e) {
+    echo "✔ Caught UnknownWorkflowException: " . $e->getMessage() . "\\n";
+}
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 12. PROTOCOL PACKAGES (6)
+  // =========================================================================
+  {
+    id: 'protocol-http-how-to',
+    title: 'php-arazzo/arazzo-protocol-http — SSRF safety & per-source overrides',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/http-safety.php',
+        codePreview: [
+          '$net = NetworkPolicy::default()->withAllowedHosts(["api.example.com"])->withBlockPrivateNetworks(true);',
+          '$http = HttpPolicy::default()->withSourceOverride("paymentsApi", $override);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\HttpPolicy;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\IdempotencyPolicy;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\NetworkPolicy;
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\RedirectPolicy;
+use GuzzleHttp\\Psr7\\Uri;
+
+$net = NetworkPolicy::default()
+    ->withAllowedSchemes(['https'])
+    ->withAllowedHosts(['api.example.com'])
+    ->withBlockLinkLocal(true)
+    ->withBlockPrivateNetworks(true);
+
+$redir = RedirectPolicy::default()->withMaxRedirects(3)->withAllowDowngrade(false);
+$http = HttpPolicy::default()->withSourceOverride(
+    'paymentsApi',
+    HttpPolicy::default()->withIdempotency(IdempotencyPolicy::enabled('Idempotency-Key')),
+);
+
+echo "✔ allowsHost(api.example.com):   " . ($net->allowsHost('api.example.com') ? 'allowed' : 'blocked') . "\\n";
+echo "✔ allowsIp(169.254.169.254):     " . ($net->allowsIp('169.254.169.254') ? 'allowed' : 'blocked (SSRF safe)') . "\\n";
+echo "✔ refusesDowngrade(https->http): " . ($redir->refusesDowngrade(new Uri('https://a.test'), new Uri('http://a.test')) ? 'refused' : 'allowed') . "\\n";
+echo "✔ paymentsApi idempotency:       " . ($http->forSource('paymentsApi')->idempotency->enabled ? 'enabled' : 'disabled') . "\\n";
+echo "✔ catalogApi idempotency:        " . ($http->forSource('catalogApi')->idempotency->enabled ? 'enabled' : 'disabled (default)') . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'protocol-http-reference',
+    title: 'php-arazzo/arazzo-protocol-http — all 7 policy defaults',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/http-policy-defaults.php',
+        codePreview: [
+          '$p = HttpPolicy::default();',
+          '// Inspect Idempotency, RateLimit, Network, Redirect, and Transfer defaults',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Protocol\\Http\\Policy\\HttpPolicy;
+
+$p = HttpPolicy::default();
+echo "HttpPolicy:        strictValidation=" . ($p->strictValidation ? 'true' : 'false') . "\\n";
+echo "IdempotencyPolicy: enabled=" . ($p->idempotency->enabled ? 'true' : 'false') . ", header={$p->idempotency->headerName}\\n";
+echo "RateLimitPolicy:   burst={$p->rateLimit->burst}, maxConcurrent={$p->rateLimit->maxConcurrent}, scope={$p->rateLimit->scope->value}\\n";
+echo "NetworkPolicy:     schemes=" . implode(',', $p->safety->network->allowedSchemes) . ", blockLinkLocal=" . ($p->safety->network->blockLinkLocal ? 'true' : 'false') . "\\n";
+echo "RedirectPolicy:    maxRedirects={$p->safety->redirects->maxRedirects}, allowDowngrade=" . ($p->safety->redirects->allowDowngrade ? 'true' : 'false') . "\\n";
+echo "TransferPolicy:    maxResponseBytes={$p->safety->transfer->maxResponseBytes}, connectTimeout={$p->safety->transfer->connectTimeout}s\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+  {
+    id: 'protocol-soap-how-to',
+    title: 'php-arazzo/arazzo-protocol-soap — WSDL normalization & SoapEnvelope',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/soap-envelope.php',
+        codePreview: [
+          '$envelope = SoapEnvelope::build("GetStock", "urn:inv", ["Sku" => "A1"]);',
+          '$normalizer = new WsdlSourceNormalizer();',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Protocol\\Soap\\Execution\\SoapEnvelope;
+use Alama\\Arazzo\\Protocol\\Soap\\Normalizer\\WsdlSourceNormalizer;
+use Alama\\Arazzo\\Protocol\\Soap\\Plugins\\ValidationRule\\WsdlStepRule;
+
+$rule = new WsdlStepRule();
+$norm = new WsdlSourceNormalizer();
+$envelope = (string) SoapEnvelope::build('GetStock', 'urn:inv', ['Sku' => 'A1']);
+
+echo "✔ WSDL normalizer:   " . $norm::class . "\\n";
+echo "✔ Validation rule:   " . $rule->code() . "\\n";
+echo "✔ SOAP envelope len: " . strlen($envelope) . " bytes\\n";
+echo "✔ Envelope preview:  " . substr(str_replace("\\n", ' ', $envelope), 0, 74) . "...\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+  {
+    id: 'protocol-soap-reference',
+    title: 'php-arazzo/arazzo-protocol-soap — SoapProtocolExtension & bindings',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/soap-reference.php',
+        codePreview: [
+          '$ext = new SoapProtocolExtension();',
+          '$bindings = $ext->register($ctx, new ProtocolBindings());',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Contracts\\Attributes\\AsProtocolPlugin;
+use Alama\\Arazzo\\Protocol\\Soap\\Plugins\\Protocol\\SoapProtocolExtension;
+use Alama\\Arazzo\\Protocol\\Soap\\Plugins\\ValidationRule\\WsdlStepRule;
+
+$rc = new ReflectionClass(SoapProtocolExtension::class);
+$attr = $rc->getAttributes(AsProtocolPlugin::class)[0]->newInstance();
+$rule = new WsdlStepRule();
+
+echo "✔ Plugin class:    " . $rc->getName() . "\\n";
+echo "✔ Protocol attr:   " . ($attr->protocol instanceof BackedEnum ? $attr->protocol->value : (string) $attr->protocol) . "\\n";
+echo "✔ Rule code:       " . $rule->code() . "\\n";
+echo "✔ Public methods:  " . implode(', ', array_map(fn($m) => $m->getName(), $rc->getMethods(ReflectionMethod::IS_PUBLIC))) . "\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+  {
+    id: 'protocol-rpc-how-to',
+    title: 'php-arazzo/arazzo-protocol-rpc — ProtoParser & wire profiles',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/rpc-proto-parse.php',
+        codePreview: [
+          '$doc = (new ProtoParser())->parse($protoSource);',
+          'foreach (RpcWireProfile::cases() as $profile) { ... }',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Protocol\\Rpc\\Normalizer\\ProtoParser;
+use Alama\\Arazzo\\Protocol\\Rpc\\Protocol\\RpcWireProfile;
+
+$proto = <<<'PROTO'
+syntax = "proto3";
+package demo;
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply);
+}
+message HelloRequest { string name = 1; }
+message HelloReply { string message = 1; }
+PROTO;
+
+$doc = (new ProtoParser())->parse($proto);
+echo "✔ Parsed package: {$doc->package}, services=" . count($doc->services) . "\\n";
+foreach (RpcWireProfile::cases() as $profile) {
+    echo "  • {$profile->value}: {$profile->requestContentType()} (framed=" . ($profile->framesMessages() ? 'yes' : 'no') . ")\\n";
+}
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'protocol-rpc-reference',
+    title: 'php-arazzo/arazzo-protocol-rpc — RpcProtocolExtension & RpcWireProfile',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/rpc-reference.php',
+        codePreview: [
+          'RpcWireProfile::Grpc->statusHeaders();',
+          '(new RpcStepRule())->code();',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Protocol\\Rpc\\Plugins\\Protocol\\RpcProtocolExtension;
+use Alama\\Arazzo\\Protocol\\Rpc\\Plugins\\ValidationRule\\RpcStepRule;
+use Alama\\Arazzo\\Protocol\\Rpc\\Protocol\\RpcWireProfile;
+
+echo "✔ Extension: " . RpcProtocolExtension::class . "\\n";
+echo "✔ Rule code: " . (new RpcStepRule())->code() . "\\n";
+foreach (RpcWireProfile::cases() as $p) {
+    echo "✔ {$p->name} => contentType={$p->requestContentType()}, statusHeaders=[" . implode(', ', $p->statusHeaders()) . "]\\n";
+}
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 13. ARAZZO-CONTRACTS (3)
+  // =========================================================================
+  {
+    id: 'contracts-dto-and-ports',
+    title: 'php-arazzo/arazzo-contracts — DTOs, Composition Contexts & Attributes',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/contracts-overview.php',
+        codePreview: [
+          'ObservabilityContext::make(); ProtocolBindings::class;',
+          'WorkflowContext & EvaluationContext',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Contracts\\Attributes\\AsCriterionPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsExpressionPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsProtocolPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsSelectorPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsValidationRulePlugin;
+use Alama\\Arazzo\\Contracts\\Composition\\ObservabilityContext;
+use Alama\\Arazzo\\Contracts\\Composition\\ProtocolBindings;
+use Alama\\Arazzo\\Contracts\\Data\\EvaluationContext;
+use Alama\\Arazzo\\Contracts\\State\\WorkflowContext;
+
+$attrs = [AsProtocolPlugin::class, AsValidationRulePlugin::class, AsExpressionPlugin::class, AsCriterionPlugin::class, AsSelectorPlugin::class];
+$ctx = new EvaluationContext(new WorkflowContext('doc-1', inputs: ['id' => 7]));
+$obs = ObservabilityContext::make();
+$bindings = new ProtocolBindings();
+
+echo "✔ Plugin attributes (" . count($attrs) . "): " . implode(', ', array_map(fn($c) => basename(str_replace('\\\\', '/', $c)), $attrs)) . "\\n";
+echo "✔ EvaluationContext workflow inputs: " . json_encode($ctx->workflowContext->getInputs()) . "\\n";
+echo "✔ ObservabilityContext & ProtocolBindings initialized cleanly.\\n";
+`,
+        holdMs: 2500,
+      },
+    ],
+  },
+  {
+    id: 'contracts-custom-plugins',
+    title: 'php-arazzo/arazzo-contracts — custom #[AsValidationRulePlugin] rule',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/custom-rule-plugin.php',
+        codePreview: [
+          'ValidationRuleRegistry::make()->register($httpsOnlyRule);',
+          '$result = Document::make()->validate($doc);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Contracts\\Interfaces\\ValidationRuleInterface;
+use Alama\\Arazzo\\Contracts\\Spec\\ArazzoDocument;
+use Alama\\Arazzo\\Contracts\\Validation\\ErrorCollector;
+use Alama\\Arazzo\\Contracts\\Validation\\SymbolTable;
+use Alama\\Arazzo\\Document\\Document;
+use Alama\\Arazzo\\Document\\Registries\\ValidationRuleRegistry;
+
+$rule = new class implements ValidationRuleInterface {
+    public function code(): string { return 'acme.https_sources_only'; }
+    public function check(ArazzoDocument $doc, SymbolTable $symbols, ErrorCollector $errors): void {
+        foreach ($doc->sourceDescriptions as $i => $src) {
+            if (str_starts_with($src->url, 'http://')) {
+                $errors->error($this->code(), "Source '{$src->name}' must use https://.", "/sourceDescriptions/{$i}/url");
+            }
+        }
+    }
+};
+
+$yaml = <<<'YAML'
+arazzo: 1.0.0
+info: { title: Insecure Demo, version: 1.0.0 }
+sourceDescriptions:
+  - { name: legacyApi, url: http://insecure.example.com/openapi.yaml, type: openapi }
+workflows:
+  - workflowId: ping
+    steps:
+      - { stepId: s1, operationId: legacyApi.ping, successCriteria: [{ condition: $statusCode == 200 }] }
+YAML;
+
+ValidationRuleRegistry::make()->register($rule);
+$doc = Document::make()->loadFromYaml($yaml);
+$res = Document::make()->validate($doc);
+foreach ($res->errors as $err) {
+    echo "✔ Caught [{$err->code}] {$err->path}: {$err->message}\\n";
+}
+ValidationRuleRegistry::reset();
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'contracts-plugin-discovery',
+    title: 'php-arazzo/arazzo-contracts — PluginDiscovery across all 5 attributes',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/plugin-discovery.php',
+        codePreview: [
+          'PluginDiscovery::classesWith(AsProtocolPlugin::class);',
+          'PluginDiscovery::classesWith(AsValidationRulePlugin::class);',
+        ],
+        phpCode: ({ repo }) => `<?php
+require ${JSON.stringify(`${repo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Contracts\\Attributes\\AsCriterionPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsExpressionPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsProtocolPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsSelectorPlugin;
+use Alama\\Arazzo\\Contracts\\Attributes\\AsValidationRulePlugin;
+use Alama\\Arazzo\\Contracts\\Discovery\\PluginDiscovery;
+
+$map = [
+    'AsProtocolPlugin'       => AsProtocolPlugin::class,
+    'AsValidationRulePlugin' => AsValidationRulePlugin::class,
+    'AsExpressionPlugin'     => AsExpressionPlugin::class,
+    'AsCriterionPlugin'      => AsCriterionPlugin::class,
+    'AsSelectorPlugin'       => AsSelectorPlugin::class,
+];
+foreach ($map as $label => $attr) {
+    $found = PluginDiscovery::classesWith($attr);
+    echo sprintf("✔ %-24s => %2d plugin(s)\\n", $label, count($found));
+}
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 14. LARAVEL-ARAZZO (4)
+  // =========================================================================
+  {
+    id: 'laravel-installation-and-config',
+    title: 'alama/laravel-arazzo — config/arazzo.php, providers & migrations',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/laravel-config-check.php',
+        useLaravelCwd: true,
+        codePreview: [
+          '$config = require "config/arazzo.php";',
+          '// Inspect providers, tables, TTL, retry_ceiling, and webhook_prefix',
+        ],
+        phpCode: ({ laravelRepo }) => `<?php
+require ${JSON.stringify(`${laravelRepo}/vendor/autoload.php`)};
+
+$composer = json_decode((string) file_get_contents(${JSON.stringify(`${laravelRepo}/composer.json`)}), true);
+$config   = require ${JSON.stringify(`${laravelRepo}/config/arazzo.php`)};
+$migs     = array_map('basename', glob(${JSON.stringify(`${laravelRepo}/database/migrations/*.php`)}) ?: []);
+
+echo "✔ Package:        {$composer['name']} ({$composer['version']})\\n";
+echo "✔ Providers:      " . count($composer['extra']['laravel']['providers']) . " auto-discovered\\n";
+echo "✔ Migrations:     " . count($migs) . " (" . implode(', ', array_slice($migs, 0, 3)) . ", ...)\\n";
+echo "✔ Tables:         {$config['definitions_table']}, {$config['executions_table']}, {$config['events_table']}, {$config['pending_correlations_table']}\\n";
+echo "✔ Runtime config: retry_ceiling={$config['retry_ceiling']}, state_ttl={$config['state_ttl']}s, webhook_prefix={$config['webhook_prefix']}\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'laravel-quickstart',
+    title: 'alama/laravel-arazzo — ServiceProvider package configuration & routes',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/laravel-provider-inspect.php',
+        useLaravelCwd: true,
+        codePreview: [
+          '$provider = new LaravelArazzoServiceProvider($app);',
+          '$provider->configurePackage($package);',
+        ],
+        phpCode: ({ laravelRepo }) => `<?php
+require ${JSON.stringify(`${laravelRepo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Laravel\\LaravelArazzoServiceProvider;
+use Alama\\Arazzo\\Laravel\\ProtocolHttpServiceProvider;
+use Alama\\Arazzo\\Laravel\\RpcServiceProvider;
+use Alama\\Arazzo\\Laravel\\SoapServiceProvider;
+use Spatie\\LaravelPackageTools\\Package;
+
+$pkg = new Package();
+$rc = new ReflectionClass(LaravelArazzoServiceProvider::class);
+$provider = $rc->newInstanceWithoutConstructor();
+$provider->configurePackage($pkg);
+
+echo "✔ Package name:  {$pkg->name}\\n";
+echo "✔ Config files:  " . implode(', ', $pkg->configFileNames) . "\\n";
+echo "✔ Migrations:    " . count($pkg->migrationFileNames) . " (" . implode(', ', $pkg->migrationFileNames) . ")\\n";
+echo "✔ Protocol SPs:  HTTP, SOAP, RPC (" . count([ProtocolHttpServiceProvider::class, SoapServiceProvider::class, RpcServiceProvider::class]) . " providers)\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'laravel-durable-queues-and-webhooks',
+    title: 'alama/laravel-arazzo — WebhookResumeController & LaravelQueueDriver',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/laravel-webhook-resume.php',
+        useLaravelCwd: true,
+        codePreview: [
+          'POST /api/arazzo/webhooks/{correlationId} -> 404 (missing) | 202 (RunResumeCorrelationJob)',
+        ],
+        phpCode: ({ laravelRepo }) => `<?php
+require ${JSON.stringify(`${laravelRepo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Laravel\\Http\\Controllers\\WebhookResumeController;
+use Alama\\Arazzo\\Laravel\\Queue\\Jobs\\RunExecuteStepJob;
+use Alama\\Arazzo\\Laravel\\Queue\\Jobs\\RunResumeCorrelationJob;
+use Alama\\Arazzo\\Laravel\\Queue\\LaravelQueueDriver;
+use Alama\\Arazzo\\Laravel\\Support\\Payload;
+
+$payload = Payload::record(['approved' => true, 'reviewer' => 'ops']);
+$job = new RunResumeCorrelationJob('corr_98765', $payload);
+
+echo "✔ Controller:      " . WebhookResumeController::class . "::resume()\\n";
+echo "✔ Queue driver:    " . LaravelQueueDriver::class . "\\n";
+echo "✔ Queued jobs:     " . basename(str_replace('\\\\', '/', RunExecuteStepJob::class)) . ", " . basename(str_replace('\\\\', '/', RunResumeCorrelationJob::class)) . "\\n";
+echo "✔ Resume job:      correlationId={$job->correlationId}, payload=" . json_encode($job->response) . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
+  {
+    id: 'laravel-architecture',
+    title: 'alama/laravel-arazzo — 6 Binding Registrars & Hot/Cold State Models',
+    width: 900,
+    height: 480,
+    steps: [
+      {
+        displayCommand: 'php examples/laravel-architecture.php',
+        useLaravelCwd: true,
+        codePreview: [
+          'HttpBindings, EventBindings, PersistenceBindings, GeneratorBindings, ExecutionBindings, FacadeBindings',
+        ],
+        phpCode: ({ laravelRepo }) => `<?php
+require ${JSON.stringify(`${laravelRepo}/vendor/autoload.php`)};
+
+use Alama\\Arazzo\\Laravel\\Bindings\\EventBindings;
+use Alama\\Arazzo\\Laravel\\Bindings\\ExecutionBindings;
+use Alama\\Arazzo\\Laravel\\Bindings\\FacadeBindings;
+use Alama\\Arazzo\\Laravel\\Bindings\\GeneratorBindings;
+use Alama\\Arazzo\\Laravel\\Bindings\\HttpBindings;
+use Alama\\Arazzo\\Laravel\\Bindings\\PersistenceBindings;
+use Alama\\Arazzo\\Laravel\\Lock\\LaravelRedisLockManager;
+use Alama\\Arazzo\\Laravel\\Models\\ArazzoDefinition;
+use Alama\\Arazzo\\Laravel\\Models\\ArazzoEvent;
+use Alama\\Arazzo\\Laravel\\Models\\ArazzoExecution;
+use Alama\\Arazzo\\Laravel\\Models\\ArazzoPendingCorrelation;
+use Alama\\Arazzo\\Laravel\\State\\RedisHotStateStore;
+
+$registrars = [HttpBindings::class, EventBindings::class, PersistenceBindings::class, GeneratorBindings::class, ExecutionBindings::class, FacadeBindings::class];
+$models = [ArazzoDefinition::class, ArazzoExecution::class, ArazzoEvent::class, ArazzoPendingCorrelation::class];
+
+echo "✔ Binding registrars (" . count($registrars) . "): " . implode(', ', array_map(fn($c) => basename(str_replace('\\\\', '/', $c)), $registrars)) . "\\n";
+echo "✔ Eloquent models (" . count($models) . "):    " . implode(', ', array_map(fn($c) => basename(str_replace('\\\\', '/', $c)), $models)) . "\\n";
+echo "✔ Hot state & lock:       " . basename(str_replace('\\\\', '/', RedisHotStateStore::class)) . " + " . basename(str_replace('\\\\', '/', LaravelRedisLockManager::class)) . "\\n";
+`,
+        holdMs: 2600,
+      },
+    ],
+  },
 ];

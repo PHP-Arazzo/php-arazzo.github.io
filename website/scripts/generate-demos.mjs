@@ -24,6 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEBSITE_DIR = path.resolve(__dirname, '..');
 const OUTPUT_DIR = path.join(WEBSITE_DIR, 'static', 'img', 'demos');
 const DEFAULT_REPO = path.join(os.homedir(), 'Code/Me/php-arazzo');
+const DEFAULT_LARAVEL_REPO = path.join(os.homedir(), 'Code/PHPArazzo/laravel-arazzo');
 
 const FPS = 15;
 const CONCURRENCY = 3;
@@ -32,12 +33,14 @@ function parseArgs(argv) {
   const opts = {
     only: null,
     repo: process.env.PHP_ARAZZO_REPO || DEFAULT_REPO,
+    laravelRepo: process.env.LARAVEL_ARAZZO_REPO || DEFAULT_LARAVEL_REPO,
     php: process.env.PHP_BIN || 'php',
     ffmpeg: process.env.FFMPEG_BIN || 'ffmpeg',
   };
   for (const arg of argv) {
     if (arg.startsWith('--only=')) opts.only = arg.slice('--only='.length);
     else if (arg.startsWith('--repo=')) opts.repo = arg.slice('--repo='.length);
+    else if (arg.startsWith('--laravel=')) opts.laravelRepo = arg.slice('--laravel='.length);
     else if (arg.startsWith('--php=')) opts.php = arg.slice('--php='.length);
   }
   return opts;
@@ -58,9 +61,10 @@ function sanitizeOutput(raw, repoPath) {
 function executeStep(step, opts) {
   if (step.phpCode) {
     const tmpFile = path.join(os.tmpdir(), `arazzo-demo-${Date.now()}-${Math.random().toString(36).slice(2)}.php`);
-    fs.writeFileSync(tmpFile, step.phpCode({ repo: opts.repo }), 'utf8');
+    const baseDir = step.useLaravelCwd ? opts.laravelRepo : opts.repo;
+    fs.writeFileSync(tmpFile, step.phpCode({ repo: opts.repo, laravelRepo: opts.laravelRepo }), 'utf8');
     try {
-      const res = spawnSync(opts.php, [tmpFile], { encoding: 'utf8', timeout: 30_000, cwd: opts.repo });
+      const res = spawnSync(opts.php, [tmpFile], { encoding: 'utf8', timeout: 30_000, cwd: baseDir });
       const combined = (res.stdout || '') + (res.stderr || '');
       if (
         (!step.allowNonZeroExit && res.status !== 0) ||
@@ -68,7 +72,7 @@ function executeStep(step, opts) {
       ) {
         throw new Error(`PHP demo step "${step.displayCommand}" failed (exit ${res.status}):\n${res.stderr || res.stdout}`);
       }
-      return { output: sanitizeOutput(res.stdout || res.stderr, opts.repo), exitCode: res.status ?? 0 };
+      return { output: sanitizeOutput(res.stdout || res.stderr, baseDir), exitCode: res.status ?? 0 };
     } finally {
       fs.rmSync(tmpFile, { force: true });
     }
@@ -388,7 +392,8 @@ async function main() {
     process.exit(1);
   }
 
-  const selected = opts.only ? DEMOS.filter((d) => d.id === opts.only) : DEMOS;
+  const onlyList = opts.only ? opts.only.split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const selected = onlyList ? DEMOS.filter((d) => onlyList.includes(d.id)) : DEMOS;
   if (selected.length === 0) {
     console.error(`Unknown demo id "${opts.only}". Available:\n  ${DEMOS.map((d) => d.id).join('\n  ')}`);
     process.exit(1);
