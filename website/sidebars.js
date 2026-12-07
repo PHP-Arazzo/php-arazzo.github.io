@@ -46,6 +46,7 @@ const sidebars = {
         'packages/expression/expression-syntax',
         'packages/expression/openapi-interop',
         'packages/expression/examples',
+        'packages/expression/reference',
       ],
     },
     {

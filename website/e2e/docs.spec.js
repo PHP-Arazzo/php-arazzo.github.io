@@ -27,6 +27,7 @@ const ALL_DOC_PAGES = [
   '/packages/expression/expression-syntax',
   '/packages/expression/openapi-interop',
   '/packages/expression/examples',
+  '/packages/expression/reference',
   // Sources
   '/packages/sources/installation',
   '/packages/sources/quickstart',
@@ -505,7 +506,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(fullRes.status()).toBe(200);
     const fullTxt = await fullRes.text();
     expect(fullTxt).toContain('Author: Mohammed Alama (https://alama.dev/');
-    expect(fullTxt).toContain('Pages: 54');
+    expect(fullTxt).toContain('Pages: 55');
     expect(fullTxt.length).toBeGreaterThan(100_000);
 
     for (const sampleMd of ['/md/overview.md', '/md/getting-started.md', '/md/packages/document/playground.md']) {

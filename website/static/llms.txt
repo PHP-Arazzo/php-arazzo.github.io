@@ -43,6 +43,7 @@
 - [Expression Syntax](https://php-arazzo.github.io/md/packages/expression/expression-syntax.md) ([web](https://php-arazzo.github.io/packages/expression/expression-syntax)): [reference] Exhaustive reference for Arazzo runtime expression roots, selectors, criteria, and AST nodes
 - [OpenAPI Interop](https://php-arazzo.github.io/md/packages/expression/openapi-interop.md) ([web](https://php-arazzo.github.io/packages/expression/openapi-interop)): [explanation] How Arazzo runtime expressions chain OpenAPI operations and patch JSON request payloads
 - [Examples](https://php-arazzo.github.io/md/packages/expression/examples.md) ([web](https://php-arazzo.github.io/packages/expression/examples)): [how-to] Cookbook recipes for JSONPath filtering, namespaced XPath extraction, and multi-criteria assertions
+- [Reference](https://php-arazzo.github.io/md/packages/expression/reference.md) ([web](https://php-arazzo.github.io/packages/expression/reference)): [reference] Complete API reference for Alama\Arazzo\Expression\Expression and the expression contracts
 
 ## sources — fetch & normalize specs
 

@@ -42,7 +42,8 @@
         "packages/expression/usage",
         "packages/expression/expression-syntax",
         "packages/expression/openapi-interop",
-        "packages/expression/examples"
+        "packages/expression/examples",
+        "packages/expression/reference"
       ]
     },
     {
