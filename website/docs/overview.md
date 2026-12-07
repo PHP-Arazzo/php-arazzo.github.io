@@ -69,18 +69,18 @@ Every monorepo package requires **PHP `^8.4`** and uses Composer vendor `php-ara
 
 | Package | Namespace | Role | Documentation |
 |---|---|---|---|
-| `php-arazzo/arazzo-core` | `Alama\Arazzo\` | Composition root (`Arazzo::make()`, `ArazzoFactory`, `arazzo()`) with automatic plugin discovery | [core docs](/packages/core/quickstart) |
-| `php-arazzo/arazzo-document` | `Alama\Arazzo\Document\` | Parse and validate Arazzo 1.0–1.2 YAML/JSON documents (55 core rules + plugin rules) | [document docs](/packages/document/installation) |
-| `php-arazzo/arazzo-expression` | `Alama\Arazzo\Expression\` | Evaluate runtime expressions, JSON Pointer, JSONPath (RFC 9535), XPath, templates, and criteria | [expression docs](/packages/expression/installation) |
-| `php-arazzo/arazzo-sources` | `Alama\Arazzo\Sources\` | Fetch, cache, and normalize OpenAPI 3.x, AsyncAPI 2.x/3.x, Arazzo, WSDL, and Protobuf specs | [sources docs](/packages/sources/installation) |
-| `php-arazzo/arazzo-engine` | `Alama\Arazzo\Engine\` / `Runtime\` | Step state machine, request compiler, backoff policies, state stores, locks, and OpenTelemetry | [engine docs](/packages/engine/architecture) |
-| `php-arazzo/arazzo-runner` | `Alama\Arazzo\Runner\` | Execute workflows synchronously (`Runner`) or durably (`AsyncRunner`) with preflight and PSR-14 events | [runner docs](/packages/runner/installation) |
-| `php-arazzo/arazzo-protocol-http` | `Alama\Arazzo\Protocol\Http\` | HTTP/OpenAPI and AsyncAPI executors, schema validation, rate limiting, outbound safety, and idempotency | [protocol-http docs](/packages/protocols/http-how-to) |
-| `php-arazzo/arazzo-protocol-soap` | `Alama\Arazzo\Protocol\Soap\` | WSDL normalizer, SOAP envelope executor, XSD response validator, and `step.wsdl_step` rule | [protocol-soap docs](/packages/protocols/soap-how-to) |
-| `php-arazzo/arazzo-protocol-rpc` | `Alama\Arazzo\Protocol\Rpc\` | Protobuf normalizer, gRPC/gRPC-Web/Twirp/Connect executor, and `step.rpc_step` rule | [protocol-rpc docs](/packages/protocols/rpc-how-to) |
-| `php-arazzo/arazzo-contracts` | `Alama\Arazzo\Contracts\` | Shared DTOs (`ArazzoDocument`, `Workflow`, `Step`), port interfaces, policies, and plugin attributes | [contracts docs](/packages/contracts/dto-and-ports-reference) |
-| `php-arazzo/arazzo-cli` | `Alama\Arazzo\Cli\` | Console binary (`vendor/bin/arazzo`) with `validate`, `run`, `list-workflows`, `explain`, and `render` | [cli docs](/packages/cli/installation) |
-| `alama/laravel-arazzo` | `Alama\Arazzo\Laravel\` | Laravel service providers, Eloquent stores, Redis hot state and locks, queue driver, and webhook resume | [laravel-arazzo docs](/packages/laravel/quickstart) |
+| [php-arazzo/arazzo-core](/packages/core/quickstart) | `Alama\Arazzo\` | Composition root (`Arazzo::make()`, `ArazzoFactory`, `arazzo()`) with automatic plugin discovery | [core docs](/packages/core/quickstart) |
+| [php-arazzo/arazzo-document](/packages/document/installation) | `Alama\Arazzo\Document\` | Parse and validate Arazzo 1.0–1.2 YAML/JSON documents (55 core rules + plugin rules) | [document docs](/packages/document/installation) |
+| [php-arazzo/arazzo-expression](/packages/expression/installation) | `Alama\Arazzo\Expression\` | Evaluate runtime expressions, JSON Pointer, JSONPath (RFC 9535), XPath, templates, and criteria | [expression docs](/packages/expression/installation) |
+| [php-arazzo/arazzo-sources](/packages/sources/installation) | `Alama\Arazzo\Sources\` | Fetch, cache, and normalize OpenAPI 3.x, AsyncAPI 2.x/3.x, Arazzo, WSDL, and Protobuf specs | [sources docs](/packages/sources/installation) |
+| [php-arazzo/arazzo-engine](/packages/engine/architecture) | `Alama\Arazzo\Engine\` / `Runtime\` | Step state machine, request compiler, backoff policies, state stores, locks, and OpenTelemetry | [engine docs](/packages/engine/architecture) |
+| [php-arazzo/arazzo-runner](/packages/runner/installation) | `Alama\Arazzo\Runner\` | Execute workflows synchronously (`Runner`) or durably (`AsyncRunner`) with preflight and PSR-14 events | [runner docs](/packages/runner/installation) |
+| [php-arazzo/arazzo-protocol-http](/packages/protocols/http-how-to) | `Alama\Arazzo\Protocol\Http\` | HTTP/OpenAPI and AsyncAPI executors, schema validation, rate limiting, outbound safety, and idempotency | [protocol-http docs](/packages/protocols/http-how-to) |
+| [php-arazzo/arazzo-protocol-soap](/packages/protocols/soap-how-to) | `Alama\Arazzo\Protocol\Soap\` | WSDL normalizer, SOAP envelope executor, XSD response validator, and `step.wsdl_step` rule | [protocol-soap docs](/packages/protocols/soap-how-to) |
+| [php-arazzo/arazzo-protocol-rpc](/packages/protocols/rpc-how-to) | `Alama\Arazzo\Protocol\Rpc\` | Protobuf normalizer, gRPC/gRPC-Web/Twirp/Connect executor, and `step.rpc_step` rule | [protocol-rpc docs](/packages/protocols/rpc-how-to) |
+| [php-arazzo/arazzo-contracts](/packages/contracts/dto-and-ports-reference) | `Alama\Arazzo\Contracts\` | Shared DTOs (`ArazzoDocument`, `Workflow`, `Step`), port interfaces, policies, and plugin attributes | [contracts docs](/packages/contracts/dto-and-ports-reference) |
+| [php-arazzo/arazzo-cli](/packages/cli/installation) | `Alama\Arazzo\Cli\` | Console binary (`vendor/bin/arazzo`) with `validate`, `run`, `list-workflows`, `explain`, and `render` | [cli docs](/packages/cli/installation) |
+| [alama/laravel-arazzo](/packages/laravel/quickstart) | `Alama\Arazzo\Laravel\` | Laravel service providers, Eloquent stores, Redis hot state and locks, queue driver, and webhook resume | [laravel-arazzo docs](/packages/laravel/quickstart) |
 
 ## Why Decouple Parsing from Execution?
 
