@@ -4,7 +4,7 @@ import Link from '@docusaurus/Link';
 
 export default function Home() {
   return (
-    <Layout title="php-arazzo" description="Arazzo workflow descriptions for PHP">
+    <Layout title="php-arazzo" description="Arazzo workflow descriptions for PHP 8.4+">
       <header className="hero hero--primary home-hero">
         <div className="container">
           <picture className="hero__logo">
@@ -19,11 +19,11 @@ export default function Home() {
             />
           </picture>
           <h1 className="hero__title">php-arazzo</h1>
-          <p className="hero__subtitle">Arazzo workflow descriptions for PHP 8.4+</p>
+          <p className="hero__subtitle">Arazzo 1.0–1.2 workflow descriptions and execution for PHP 8.4+</p>
           <div className="hero__packages">
             <Link to="/packages/document/installation" className="package-card">
               <h3>document</h3>
-              <p>Arazzo 1.0–1.2 parser and validator — 72 modular validation rules</p>
+              <p>Arazzo 1.0–1.2 parser and validator with 72 modular validation rules</p>
               <code>composer require php-arazzo/arazzo-document</code>
             </Link>
             <Link to="/packages/expression/installation" className="package-card">
@@ -52,12 +52,30 @@ export default function Home() {
               <code>composer require php-arazzo/arazzo-cli &amp;&amp; vendor/bin/arazzo validate workflow.arazzo.yaml</code>
             </Link>
           </div>
-          <div className="hero__links">
-            <Link href="https://github.com/PHP-Arazzo/php-arazzo/issues" className="button button--primary button--lg">
-              Report an issue
+          <div className="hero__ecosystem" aria-label="Ecosystem and integrations">
+            <span className="hero__ecosystem-label">Ecosystem &amp; Integrations:</span>
+            <Link to="/packages/core/quickstart" className="ecosystem-pill">
+              <code>core</code>
             </Link>
-            <Link href="https://github.com/PHP-Arazzo" className="button button--secondary button--lg">
-              GitHub organisation
+            <Link to="/packages/engine/architecture" className="ecosystem-pill">
+              <code>engine</code>
+            </Link>
+            <Link to="/packages/protocols/http-how-to" className="ecosystem-pill">
+              <code>protocols</code>
+            </Link>
+            <Link to="/packages/contracts/dto-and-ports-reference" className="ecosystem-pill">
+              <code>contracts</code>
+            </Link>
+            <Link to="/packages/laravel/quickstart" className="ecosystem-pill">
+              <code>laravel-arazzo</code>
+            </Link>
+          </div>
+          <div className="hero__links">
+            <Link to="/getting-started" className="button button--primary button--lg">
+              Get started in 5 minutes
+            </Link>
+            <Link href="https://github.com/PHP-Arazzo/php-arazzo" className="button button--secondary button--lg">
+              GitHub monorepo
             </Link>
           </div>
         </div>
@@ -68,18 +86,18 @@ export default function Home() {
           <p className="paragraph--lead">
             Arazzo is an OpenAPI Initiative specification for describing API workflows — sequences
             of calls with inputs, outputs, dependencies, and conditional control flow.{' '}
-            <code>php-arazzo</code> is an independent PHP 8.4 implementation: parse, validate,
-            render, and execute Arazzo 1.0–1.2 workflows from PHP or the CLI.
+            <code>php-arazzo</code> is an independent PHP 8.4+ implementation: parse, validate,
+            render, and execute Arazzo 1.0–1.2 workflows from PHP, Laravel, or the CLI.
           </p>
           <div className="margin-vert--l home-cta-row">
-            <Link to="/packages/document/installation" className="button button--primary button--lg">
-              Start with document → validate Arazzo files
+            <Link to="/getting-started" className="button button--primary button--lg">
+              5-minute tutorial → run a workflow
             </Link>
             <Link to="/packages/cli/quickstart" className="button button--secondary button--lg">
               Try the CLI → validate &amp; run
             </Link>
-            <Link to="/packages/runner/installation" className="button button--secondary button--lg">
-              Or runner → execute workflows in PHP
+            <Link to="/packages/laravel/quickstart" className="button button--secondary button--lg">
+              Laravel bridge → durable queues
             </Link>
           </div>
         </section>

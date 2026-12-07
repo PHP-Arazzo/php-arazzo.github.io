@@ -379,3 +379,126 @@ pre[class*='language-'] {
 
 /* Light mode buttons use Infima defaults (Violet primary, Amber secondary) */
 
+/* Diátaxis mode badge bar */
+.diataxis-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--ifm-color-border);
+  background: var(--ifm-background-surface-color);
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+.diataxis-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--ifm-font-family-heading);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  background: #1b1942;
+  color: #f4f3fa;
+}
+.diataxis-bar--tutorial .diataxis-pill {
+  background: #1b1942;
+  color: #f5a524;
+}
+.diataxis-bar--how-to .diataxis-pill {
+  background: #4d507f;
+  color: #f4f3fa;
+}
+.diataxis-bar--reference .diataxis-pill {
+  background: #1b1942;
+  color: #b9bef2;
+}
+.diataxis-bar--explanation .diataxis-pill {
+  background: #3a375e;
+  color: #f4f3fa;
+}
+.diataxis-bar--tool .diataxis-pill {
+  background: #1b1942;
+  color: #f5a524;
+}
+.diataxis-summary {
+  color: var(--ifm-color-content);
+  opacity: 0.85;
+  font-weight: 500;
+}
+[data-theme='dark'] .diataxis-bar {
+  background: #27245c;
+  border-color: #4d507f;
+}
+[data-theme='dark'] .diataxis-bar--tutorial .diataxis-pill {
+  background: #f5a524;
+  color: #1b1942;
+}
+[data-theme='dark'] .diataxis-bar--how-to .diataxis-pill {
+  background: #b9bef2;
+  color: #1b1942;
+}
+[data-theme='dark'] .diataxis-bar--reference .diataxis-pill {
+  background: #f4f3fa;
+  color: #1b1942;
+}
+[data-theme='dark'] .diataxis-bar--explanation .diataxis-pill {
+  background: #777bb4;
+  color: #f4f3fa;
+}
+[data-theme='dark'] .diataxis-bar--tool .diataxis-pill {
+  background: #f5a524;
+  color: #1b1942;
+}
+[data-theme='dark'] .diataxis-summary {
+  color: #f4f3fa;
+}
+
+/* Landing page ecosystem strip */
+.hero__ecosystem {
+  max-width: 900px;
+  margin: 0 auto 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.hero__ecosystem-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ifm-color-content-secondary);
+  margin-right: 0.25rem;
+}
+.ecosystem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--ifm-color-border);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-content);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.ecosystem-pill:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-content);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.ecosystem-pill code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.84rem;
+  color: inherit;
+}
+
+

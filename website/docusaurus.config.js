@@ -101,11 +101,16 @@ const config = {
           label: 'Packages',
           position: 'left',
           items: [
-            {label: 'document', to: '/packages/document/installation'},
-            {label: 'expression', to: '/packages/expression/installation'},
-            {label: 'sources', to: '/packages/sources/installation'},
-            {label: 'runner', to: '/packages/runner/installation'},
-            {label: 'cli', to: '/packages/cli/installation'},
+            {label: 'core (composition root)', to: '/packages/core/quickstart'},
+            {label: 'document (parser & linter)', to: '/packages/document/installation'},
+            {label: 'expression (runtime expressions)', to: '/packages/expression/installation'},
+            {label: 'sources (spec normalization)', to: '/packages/sources/installation'},
+            {label: 'engine (state machine & stores)', to: '/packages/engine/architecture'},
+            {label: 'runner (sync & durable execution)', to: '/packages/runner/installation'},
+            {label: 'protocols (HTTP, SOAP, RPC)', to: '/packages/protocols/http-how-to'},
+            {label: 'contracts (DTOs & plugins)', to: '/packages/contracts/dto-and-ports-reference'},
+            {label: 'cli (vendor/bin/arazzo)', to: '/packages/cli/installation'},
+            {label: 'laravel-arazzo (Laravel bridge)', to: '/packages/laravel/quickstart'},
           ],
         },
         {
@@ -135,6 +140,14 @@ const config = {
               to: '/overview',
             },
             {
+              label: 'Getting Started',
+              to: '/getting-started',
+            },
+            {
+              label: 'Architecture',
+              to: '/architecture-and-execution',
+            },
+            {
               label: 'Versioning',
               to: '/versioning',
             },
@@ -152,6 +165,10 @@ const config = {
           title: 'Packages',
           items: [
             {
+              label: 'core',
+              to: '/packages/core/quickstart',
+            },
+            {
               label: 'document',
               to: '/packages/document/installation',
             },
@@ -164,12 +181,28 @@ const config = {
               to: '/packages/sources/installation',
             },
             {
+              label: 'engine',
+              to: '/packages/engine/architecture',
+            },
+            {
               label: 'runner',
               to: '/packages/runner/installation',
             },
             {
+              label: 'protocols',
+              to: '/packages/protocols/http-how-to',
+            },
+            {
+              label: 'contracts',
+              to: '/packages/contracts/dto-and-ports-reference',
+            },
+            {
               label: 'cli',
               to: '/packages/cli/installation',
+            },
+            {
+              label: 'laravel-arazzo',
+              to: '/packages/laravel/quickstart',
             },
           ],
         },
