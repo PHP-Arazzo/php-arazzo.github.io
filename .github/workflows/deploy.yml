@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref (branch, tag, or commit SHA) to deploy — use for rollback'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -11,38 +17,104 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-and-verify:
+    name: Build, Test & Package Pages Artifact
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: website/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-        working-directory: website
 
-      - name: Build site
+      - name: Build production site
         run: npm run build
-        working-directory: website
         env:
           NODE_OPTIONS: --max-old-space-size=4096
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E gate
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./website/build
+          name: playwright-report-deploy-${{ github.run_id }}
+          path: |
+            website/playwright-report/
+            website/test-results/
+          retention-days: 7
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  smoke-test:
+    name: Post-Deploy Smoke Test
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live routes return HTTP 200
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          BASE="${BASE_URL%/}"
+          ROUTES=("/" "/overview" "/packages/document/installation" "/packages/cli/installation" "/packages/document/playground" "/img/favicon.svg")
+          for route in "${ROUTES[@]}"; do
+            url="${BASE}${route}"
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              code=$(curl -sS -o /dev/null -w "%{http_code}" -L "$url" || echo "000")
+              if [ "$code" = "200" ]; then
+                echo "✔ ${code} ${url}"
+                ok=1
+                break
+              fi
+              echo "Attempt ${attempt}: got ${code} for ${url}, retrying in 5s..."
+              sleep 5
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "✖ Smoke test failed for ${url}"
+              exit 1
+            fi
+          done
