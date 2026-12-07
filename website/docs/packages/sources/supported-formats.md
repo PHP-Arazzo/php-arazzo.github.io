@@ -17,8 +17,8 @@ description: API specification formats and versions normalized by php-arazzo/ara
 | AsyncAPI 3.x | `asyncapi` | `3.x` | `AsyncApi30Normalizer` |
 | Nested Arazzo | `arazzo` | `1.0.x`, `1.1.x`, `1.2.x` | Decoded natively as YAML/JSON |
 
-:::warning Swagger 2.0 is rejected
-OpenAPI / Swagger `2.0` documents are detected and rejected with `Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException`. Convert Swagger 2.0 specs to OpenAPI 3.0+ before referencing them in an Arazzo document.
+:::warning Swagger 2.0 unsupported
+`arazzo-sources` detects and rejects OpenAPI / Swagger `2.0` documents with `Alama\Arazzo\Sources\Exceptions\UnsupportedSourceVersionException`. Convert Swagger 2.0 specs to OpenAPI 3.0+ before referencing them in an Arazzo document.
 :::
 
 ## Live Execution Output
@@ -27,7 +27,7 @@ OpenAPI / Swagger `2.0` documents are detected and rejected with `Alama\Arazzo\S
 
 ## Protocol Plugin Normalizers
 
-Additional specification formats are supplied by optional protocol packages and auto-registered by `Arazzo::make()` (or registered explicitly via `Sources::withNormalizer()`):
+Optional protocol packages supply additional format normalizers. `Arazzo::make()` registers them automatically, or you can register them explicitly via `Sources::withNormalizer()`:
 
 | Format | `sourceDescriptions[].type` | Package | Normalizer Class |
 |---|---|---|---|

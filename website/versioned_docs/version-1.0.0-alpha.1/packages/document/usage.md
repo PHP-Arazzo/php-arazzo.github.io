@@ -171,7 +171,7 @@ try {
 
 ## Validating Against Known Source Operations
 
-Combine `arazzo-document` with [`arazzo-sources`](/packages/sources/usage) to verify every `operationId` and `operationPath` against your real OpenAPI/AsyncAPI/WSDL/Protobuf definitions:
+Combine `arazzo-document` with [`arazzo-sources`](/packages/sources/usage) to validate every `operationId` and `operationPath` against your real OpenAPI, AsyncAPI, WSDL, or Protobuf definitions:
 
 ```php
 <?php

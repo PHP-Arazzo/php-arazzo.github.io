@@ -5,7 +5,7 @@ description: Using Arazzo runtime expressions to pass outputs between OpenAPI op
 
 # OpenAPI Interop
 
-Arazzo builds directly on [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions) and adds workflow-level roots (`$inputs`, `$steps`, `$workflows`, `$sourceDescriptions`, `$components`) so outputs from one OpenAPI operation flow cleanly into the next step's parameters and request body.
+Arazzo builds directly on [OpenAPI 3.1 Runtime Expressions](https://spec.openapis.org/oas/v3.1.0#runtime-expressions) and adds workflow-level roots (`$inputs`, `$steps`, `$workflows`, `$sourceDescriptions`, `$components`). Outputs from one OpenAPI operation flow directly into the next step's parameters and request body.
 
 ## Chaining Two OpenAPI Steps
 
@@ -73,7 +73,7 @@ requestBody:
       value: $steps.createUser.outputs.userId
 ```
 
-At execution time, `Expression::replacePayload()` applies each replacement target before the HTTP request is sent.
+At execution time, `Expression::replacePayload()` applies each replacement target before the runner sends the HTTP request.
 
 ![Live execution demo mutating a JSON request body via Expression::replacePayload()](/img/demos/expression-replace-payload.gif)
 

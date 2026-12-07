@@ -23,7 +23,7 @@ description: Configuring HTTP/OpenAPI, AsyncAPI, SOAP/WSDL, and Protobuf RPC pro
 
 When using `php-arazzo/arazzo-core` or `php-arazzo/arazzo-cli`, `Arazzo::make()` automatically scans Composer `extra.arazzo.plugins` for every installed `#[AsProtocolPlugin]` package.
 
-- `arazzo-protocol-http` (HTTP/OpenAPI + AsyncAPI) is bundled with `arazzo-core`.
+- `arazzo-core` bundles `arazzo-protocol-http` (HTTP/OpenAPI + AsyncAPI) by default.
 - Installing `php-arazzo/arazzo-protocol-soap` or `php-arazzo/arazzo-protocol-rpc` automatically wires their executors and source normalizers into `Arazzo::make()->sources()`, `Arazzo::make()->runner()`, `Arazzo::make()->asyncRunner()`, and `vendor/bin/arazzo`.
 
 ## Explicit Composition (`ArazzoFactory`)

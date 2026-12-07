@@ -5,9 +5,9 @@ description: Architecture and packages of the php-arazzo ecosystem for PHP 8.4+
 
 # Overview
 
-`php-arazzo` is an independent PHP 8.4+ implementation of the [Arazzo Specification](https://spec.openapis.org/arazzo/latest.html) (versions **1.0.x**, **1.1.x**, and **1.2.x**) — describing multi-step API workflows across OpenAPI, AsyncAPI, SOAP/WSDL, and Protobuf RPC services.
+`php-arazzo` is an independent PHP 8.4+ implementation of the [Arazzo Specification](https://spec.openapis.org/arazzo/latest.html) (versions **1.0.x**, **1.1.x**, and **1.2.x**). It describes multi-step API workflows across OpenAPI, AsyncAPI, SOAP/WSDL, and Protobuf RPC services.
 
-All packages are hosted in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo under the `Alama\Arazzo\` PSR-4 namespace. For Laravel integration, see [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo).
+All packages live in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo under the `Alama\Arazzo\` PSR-4 namespace. For Laravel integration, see [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo).
 
 ## Architecture
 
@@ -104,7 +104,7 @@ try {
 }
 ```
 
-`Arazzo::make()` automatically discovers every installed `#[AsProtocolPlugin]` package (HTTP/OpenAPI + AsyncAPI out of the box, plus SOAP and RPC whenever `arazzo-protocol-soap` or `arazzo-protocol-rpc` is installed).
+`Arazzo::make()` automatically discovers every installed `#[AsProtocolPlugin]` package. It includes HTTP/OpenAPI and AsyncAPI by default, and activates SOAP and RPC automatically when you install `arazzo-protocol-soap` or `arazzo-protocol-rpc`.
 
 ## Live Execution Output
 

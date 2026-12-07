@@ -62,7 +62,7 @@ try {
 
 ## Inspecting Source Health (`inspectSources`)
 
-`inspectSources()` checks reachability, parseability, and declared `type` compatibility across all `sourceDescriptions` without throwing on the first failure:
+`inspectSources()` inspects reachability, parseability, and declared `type` compatibility across all `sourceDescriptions` without throwing on the first failure:
 
 ```php
 <?php

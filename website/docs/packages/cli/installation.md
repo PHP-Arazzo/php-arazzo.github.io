@@ -18,7 +18,7 @@ description: Install php-arazzo/arazzo-cli for validating, inspecting, rendering
 composer require php-arazzo/arazzo-cli
 ```
 
-Verify the binary is available:
+Test the binary:
 
 ```bash
 vendor/bin/arazzo --version
@@ -42,7 +42,7 @@ composer require php-arazzo/arazzo-protocol-soap
 composer require php-arazzo/arazzo-protocol-rpc
 ```
 
-No extra configuration file is required to wire protocol plugins into the CLI.
+You do not need an extra configuration file to wire protocol plugins into the CLI.
 
 ## Global Options
 

@@ -19,7 +19,7 @@ description: Install php-arazzo/arazzo-document for parsing and validating Arazz
 composer require php-arazzo/arazzo-document
 ```
 
-Verify the installation:
+Test the installation:
 
 ```bash
 php -r "require 'vendor/autoload.php'; echo class_exists(\Alama\Arazzo\Document\Document::class) ? 'OK' : 'missing';"
@@ -29,7 +29,7 @@ php -r "require 'vendor/autoload.php'; echo class_exists(\Alama\Arazzo\Document\
 
 Installing `php-arazzo/arazzo-document` standalone enables **55 structural, schema, and referential validation rules**.
 
-Additional rule plugins are auto-discovered via Composer `extra.arazzo.plugins` (`#[AsValidationRulePlugin]`) whenever their packages are installed:
+Composer `extra.arazzo.plugins` (`#[AsValidationRulePlugin]`) auto-discovers additional rule plugins whenever you install their packages:
 
 | Optional Package | Extra Rules Auto-Discovered |
 |---|---|
@@ -37,7 +37,7 @@ Additional rule plugins are auto-discovered via Composer `extra.arazzo.plugins` 
 | `php-arazzo/arazzo-protocol-soap` | `step.wsdl_step` WSDL/SOAP step rule |
 | `php-arazzo/arazzo-protocol-rpc` | `step.rpc_step` Protobuf/RPC step rule |
 
-In full setups using `php-arazzo/arazzo-core`, `arazzo-document` and `arazzo-expression` are installed together automatically.
+In full setups using `php-arazzo/arazzo-core`, Composer installs `arazzo-document` and `arazzo-expression` together automatically.
 
 ## Next Steps
 

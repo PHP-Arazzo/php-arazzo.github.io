@@ -36,7 +36,7 @@ vendor/bin/arazzo validate [options] [--] <file>
 | `--no-strict` | Disable strict validation mode. |
 | `--conformance` | Enforce strict Arazzo specification conformance (rejects beyond-spec extensions). |
 | `-c, --config=PATH` | Path to a validator config file (`arazzo.validate.php` or `arazzo.json`). Auto-discovered in the document's directory if omitted. |
-| `--resolve-sources` | Fetch and validate reachability, parseability, and declared type of all `sourceDescriptions`. Without this flag, only offline `file://` sources are inspected for known operations. |
+| `--resolve-sources` | Fetch and validate reachability, parseability, and declared type of all `sourceDescriptions`. Without this flag, the validator inspects only offline `file://` sources for known operations. |
 
 ### Exit Codes
 
@@ -125,7 +125,7 @@ vendor/bin/arazzo explain [options] [--] <file>
 |---|---|---|
 | `-w, --workflow=ID` | First workflow | `workflowId` to explain. |
 
-- **Exit codes:** `0` on success, `1` if the file cannot be loaded, the workflow is not found, or a dependency cycle is detected.
+- **Exit codes:** `0` on success, `1` if the CLI cannot load the file, cannot find the workflow, or detects a dependency cycle.
 
 ---
 

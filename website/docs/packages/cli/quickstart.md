@@ -11,13 +11,13 @@ This walkthrough uses `vendor/bin/arazzo` to validate, inspect, visualize, and e
 
 ## 1. Validate a Workflow
 
-Check syntax, schema, referential integrity, and runtime expressions:
+Validate syntax, schema, referential integrity, and runtime expressions:
 
 ```bash
 vendor/bin/arazzo validate workflow.arazzo.yaml
 ```
 
-To also fetch and verify every declared `sourceDescriptions` entry (reachability, parseability, and declared type) and enforce strict spec conformance:
+To also fetch and validate every declared `sourceDescriptions` entry (reachability, parseability, and declared type) and enforce strict spec conformance:
 
 ```bash
 vendor/bin/arazzo validate --resolve-sources --conformance workflow.arazzo.yaml

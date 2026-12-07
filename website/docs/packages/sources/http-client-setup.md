@@ -67,7 +67,7 @@ function buildSources(ClientInterface $client, RequestFactoryInterface $requestF
 
 ## Offline & Local File Fixtures (`file://`)
 
-Local paths and `file://` URIs are resolved without making network requests. Pass `$basePath` to resolve relative paths consistently in tests and CI:
+`Sources` resolves local paths and `file://` URIs without making network requests. Pass `$basePath` to resolve relative paths consistently in tests and CI:
 
 ```php
 <?php

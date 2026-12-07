@@ -39,7 +39,7 @@ https://api.example.com/users/{$inputs.userId}
 ```
 
 :::note Version difference (`1.0.x` vs `1.1.x+`)
-In Arazzo `1.0.x`, `parseEmbedded()` accepts both `{$...}` and legacy `${...}`. Starting in Arazzo `1.1.0` and `1.2.0`, `${...}` is treated as literal text — always prefer `{$...}`.
+In Arazzo `1.0.x`, `parseEmbedded()` accepts both `{$...}` and legacy `${...}`. Starting in Arazzo `1.1.0` and `1.2.0`, `parseEmbedded()` treats `${...}` as literal text. Always prefer `{$...}`.
 :::
 
 ## Selectors (`ExpressionType`)

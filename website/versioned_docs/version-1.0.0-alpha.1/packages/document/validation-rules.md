@@ -18,7 +18,7 @@ Validation runs in two phases via `Alama\Arazzo\Document\Registries\ValidationRu
 
 ### Schema & Document
 
-| Rule Code | What It Checks |
+| Rule Code | What It Validates |
 |---|---|
 | `schema.invalid` | Structural JSON Schema validation against the Arazzo schema |
 | `document.arazzo_version` | `arazzo` field matches a supported version (`1.0.x`, `1.1.x`, `1.2.x`) |
@@ -31,18 +31,18 @@ Validation runs in two phases via `Alama\Arazzo\Document\Registries\ValidationRu
 
 ### Sources
 
-| Rule Code | What It Checks |
+| Rule Code | What It Validates |
 |---|---|
 | `source.unique_name` | Every `sourceDescriptions[].name` is unique |
 | `source.url_syntax` | Each source `url` is a valid URI or relative file path |
 | `source.unreadable` | Declared source cannot be fetched or read (`--resolve-sources`) |
 | `source.unparseable` | Declared source cannot be parsed (`--resolve-sources`) |
-| `source.type_inference_failed` | Source type cannot be inferred when `type` is omitted |
+| `source.type_inference_failed` | Source type inference fails when the document omits `type` |
 | `source.type_matches` | Declared `type` matches the fetched source content |
 
 ### Workflows
 
-| Rule Code | What It Checks |
+| Rule Code | What It Validates |
 |---|---|
 | `workflow.at_least_one` | At least one workflow exists in `workflows` |
 | `workflow.unique_id` | Every `workflowId` is unique |
@@ -53,14 +53,14 @@ Validation runs in two phases via `Alama\Arazzo\Document\Registries\ValidationRu
 
 ### Steps, Parameters & Actions
 
-| Rule Code | What It Checks |
+| Rule Code | What It Validates |
 |---|---|
 | `step.at_least_one` | Every workflow defines at least one step |
 | `step.unique_id` | Every `stepId` is unique within its workflow |
 | `step.id_pattern` | `stepId` matches `[A-Za-z0-9_\-]+` |
 | `step.operation_target_present` | Step declares a target (`operationId`, `operationPath`, `workflowId`, etc.) |
-| `step.operationid_resolves` | `operationId` exists in `KnownOperations` when sources are indexed |
-| `step.operationid_source_scoped` | `operationId` is source-scoped when multiple sources are declared |
+| `step.operationid_resolves` | `operationId` exists in `KnownOperations` when you index sources |
+| `step.operationid_source_scoped` | `operationId` uses `<source>.<id>` scoping when the document declares multiple sources |
 | `step.dependson_validation` | Step `dependsOn` references valid step IDs without cycles |
 | `step.nested_workflow_exists` | Sub-workflow `workflowId` exists |
 | `step.nested_workflow_no_cycle` | No circular sub-workflow invocation cycles |

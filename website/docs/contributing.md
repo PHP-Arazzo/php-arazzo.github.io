@@ -38,11 +38,11 @@ npx playwright test
 - **Verify every code snippet** against the real public API in [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) (`Alama\Arazzo\*`, PHP `^8.4`).
 - **Include complete `use` imports** and wrap runnable PHP snippets in `try/catch` blocks.
 - **Use valid Arazzo YAML** (`arazzo: 1.0.0`, `info`, `sourceDescriptions`, `workflows`).
-- **Follow brand voice and colour rules** in [BRANDING.md](https://github.com/PHP-Arazzo/.github/blob/main/BRANDING.md): plain, practical language; short sentences; consistent terms (`workflow`, `step`, `thread`).
+- **Follow brand voice and colour rules** in [BRANDING.md](https://github.com/PHP-Arazzo/.github/blob/main/BRANDING.md). Use plain, practical language, short sentences, and consistent terms (`workflow`, `step`, `thread`).
 
 ## Regenerating Live Execution Demo GIFs
 
-Demo GIFs in `website/static/img/demos/` are generated programmatically by executing real PHP / CLI commands against a local checkout of [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo), rendering a branded terminal in headless Chromium (Playwright), and encoding with `ffmpeg`:
+The generator script creates demo GIFs in `website/static/img/demos/` programmatically. It runs real PHP and CLI commands against a local [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) checkout, renders a branded terminal in headless Chromium, and encodes each GIF with `ffmpeg`:
 
 ```bash
 cd website
