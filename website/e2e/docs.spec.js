@@ -627,4 +627,47 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     const nestedAnchors = await page.locator('a a').count();
     expect(nestedAnchors).toBe(0);
   });
+
+  test('fenced PHP code blocks link use imports and class usages subtly to GitHub main', async ({ page }) => {
+    await page.goto('/packages/sources/quickstart', { waitUntil: 'networkidle' });
+
+    const docUseLink = page
+      .locator('.prism-code a.code-class-link', { hasText: 'Alama\\Arazzo\\Document\\Document' })
+      .first();
+    await expect(docUseLink).toBeVisible();
+    await expect(docUseLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/document/src/Document.php',
+    );
+
+    const srcUseLink = page
+      .locator('.prism-code a.code-class-link', { hasText: 'Alama\\Arazzo\\Sources\\Sources' })
+      .first();
+    await expect(srcUseLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/sources/src/Sources.php',
+    );
+
+    const docStaticLink = page
+      .locator('.prism-code a.code-class-link')
+      .filter({ hasText: /^Document$/ })
+      .first();
+    await expect(docStaticLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/document/src/Document.php',
+    );
+
+    const srcStaticLink = page
+      .locator('.prism-code a.code-class-link')
+      .filter({ hasText: /^Sources$/ })
+      .first();
+    await expect(srcStaticLink).toHaveAttribute(
+      'href',
+      'https://github.com/PHP-Arazzo/php-arazzo/blob/main/packages/sources/src/Sources.php',
+    );
+
+    // Non-class tokens like strings or variables must never be wrapped as class links
+    await expect(page.locator('.prism-code a.code-class-link', { hasText: 'petstore' })).toHaveCount(0);
+    await expect(page.locator('.prism-code a.code-class-link', { hasText: '$document' })).toHaveCount(0);
+  });
 });
