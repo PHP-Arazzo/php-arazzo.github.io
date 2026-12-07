@@ -310,3 +310,134 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     }
   });
 });
+
+test.describe('Docs Site — WCAG 2.1 AA Contrast (Light & Dark)', () => {
+  const CONTRAST_ROUTES = [
+    '/',
+    '/overview',
+    '/getting-started',
+    '/packages/document/validation-rules',
+    '/packages/document/playground',
+    '/packages/sources/supported-formats',
+    '/packages/cli/commands',
+    '/packages/laravel/quickstart',
+  ];
+
+  for (const theme of ['light', 'dark']) {
+    test(`all visible text passes WCAG AA contrast in ${theme} mode`, async ({ browser }) => {
+      const context = await browser.newContext({
+        colorScheme: theme,
+        viewport: { width: 1280, height: 900 },
+      });
+      const page = await context.newPage();
+      const violations = [];
+
+      try {
+        for (const route of CONTRAST_ROUTES) {
+          await page.goto(route, { waitUntil: 'networkidle' });
+          await page.evaluate((t) => {
+            document.documentElement.setAttribute('data-theme', t);
+            localStorage.setItem('theme', t);
+          }, theme);
+          await page.waitForTimeout(100);
+
+          if (route === '/') {
+            await page.locator('.navbar__item.dropdown', { hasText: 'Packages' }).hover();
+            await page.waitForTimeout(80);
+          }
+
+          const routeViolations = await page.evaluate(() => {
+            function parseRgba(str) {
+              if (!str || str === 'transparent') return [0, 0, 0, 0];
+              const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+              if (!m) return null;
+              return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+            }
+            function blend(fg, bg) {
+              const a = fg[3];
+              return [
+                fg[0] * a + bg[0] * (1 - a),
+                fg[1] * a + bg[1] * (1 - a),
+                fg[2] * a + bg[2] * (1 - a),
+                1,
+              ];
+            }
+            function getEffectiveBg(el) {
+              const layers = [];
+              let cur = el;
+              while (cur && cur.nodeType === 1) {
+                const style = getComputedStyle(cur);
+                const bg = parseRgba(style.backgroundColor);
+                if (bg && bg[3] > 0) {
+                  layers.push(bg);
+                  if (bg[3] >= 0.999) break;
+                }
+                cur = cur.parentElement;
+              }
+              let acc = [255, 255, 255, 1];
+              for (let i = layers.length - 1; i >= 0; i--) {
+                acc = blend(layers[i], acc);
+              }
+              return acc;
+            }
+            function relLum([r, g, b]) {
+              const [rs, gs, bs] = [r, g, b].map((c) => {
+                const s = c / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+              });
+              return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+            }
+            function contrast(c1, c2) {
+              const l1 = relLum(c1);
+              const l2 = relLum(c2);
+              return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            }
+            function rgbHex([r, g, b]) {
+              return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+            }
+
+            const found = [];
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              const text = node.textContent.trim();
+              if (!text) continue;
+              const el = node.parentElement;
+              if (!el || el.closest('svg, script, style, .prism-code, pre, [aria-hidden="true"]')) continue;
+              const style = getComputedStyle(el);
+              if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.05) continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width < 1 || rect.height < 1) continue;
+
+              const fgRaw = parseRgba(style.color);
+              if (!fgRaw) continue;
+              const bg = getEffectiveBg(el);
+              const fg = blend([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * parseFloat(style.opacity)], bg);
+              const ratio = contrast(fg, bg);
+
+              const fontSize = parseFloat(style.fontSize);
+              const fontWeight = parseInt(style.fontWeight, 10) || 400;
+              const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+              const threshold = isLarge ? 3.0 : 4.5;
+
+              if (ratio < threshold) {
+                found.push(
+                  `${el.tagName.toLowerCase()}.${(el.className || '').toString().trim().split(/\s+/).join('.')} ratio=${ratio.toFixed(2)} (<${threshold}) fg=${rgbHex(fg)} bg=${rgbHex(bg)} "${text.slice(0, 35)}"`,
+                );
+              }
+            }
+            return found;
+          });
+
+          for (const v of routeViolations) {
+            violations.push(`[${theme} ${route}] ${v}`);
+          }
+        }
+      } finally {
+        await context.close();
+      }
+
+      expect(violations, `WCAG AA contrast violations in ${theme} mode`).toEqual([]);
+    });
+  }
+});
