@@ -60,3 +60,7 @@ In Arazzo `1.0.x`, `parseEmbedded()` accepts both `{$...}` and legacy `${...}`. 
 | `regex` | Regular expression match against `context` | `context: $response.body#/email`, `condition: "^.+@example\\.com$"` |
 | `jsonpath` | RFC 9535 JSONPath assertion against `context` | `context: $response.body`, `condition: $.items[0].id` |
 | `xpath` | XPath 1.0 / 3.1 assertion against XML `context` | `context: $response.body`, `condition: //Status[.="OK"]` |
+
+## Live Criteria Evaluation
+
+![Live execution demo evaluating simple, regex, and jsonpath successCriteria](/img/demos/expression-criteria.gif)

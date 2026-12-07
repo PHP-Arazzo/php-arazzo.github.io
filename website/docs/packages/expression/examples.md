@@ -79,6 +79,8 @@ XML;
 }
 ```
 
+![Live execution demo running RFC 9535 JSONPath filters, JSON Pointer, and namespaced XPath](/img/demos/expression-selectors.gif)
+
 ## Example 3: Evaluating Workflow Expressions & Catching Syntax Errors
 
 ```php

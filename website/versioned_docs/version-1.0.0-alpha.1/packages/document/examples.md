@@ -89,6 +89,8 @@ try {
 }
 ```
 
+![Live execution demo inspecting workflows, steps, operations, and outputs from multi-step-bnpl.arazzo.yaml](/img/demos/document-inspect-model.gif)
+
 ## Example 3: Custom Validation Policy
 
 ```php

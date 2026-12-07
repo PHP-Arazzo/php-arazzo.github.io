@@ -75,4 +75,6 @@ requestBody:
 
 At execution time, `Expression::replacePayload()` applies each replacement target before the HTTP request is sent.
 
+![Live execution demo mutating a JSON request body via Expression::replacePayload()](/img/demos/expression-replace-payload.gif)
+
 Browse the full expression implementation in [`packages/expression`](https://github.com/PHP-Arazzo/php-arazzo/tree/main/packages/expression).
