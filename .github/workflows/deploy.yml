@@ -44,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint docs (Diátaxis frontmatter, version parity, demo GIFs, ASD-STE100)
+      - name: Lint docs (Diátaxis, version parity, GIFs, ASD-STE100, SEO/GEO)
         run: npm run docs:lint
 
       - name: Build production site
@@ -102,7 +102,7 @@ jobs:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}
         run: |
           BASE="${BASE_URL%/}"
-          ROUTES=("/" "/overview" "/getting-started" "/packages/core/quickstart" "/packages/document/installation" "/packages/engine/architecture" "/packages/cli/installation" "/packages/laravel/quickstart" "/packages/document/playground" "/img/favicon.svg")
+          ROUTES=("/" "/overview" "/getting-started" "/packages/core/quickstart" "/packages/document/installation" "/packages/engine/architecture" "/packages/cli/installation" "/packages/laravel/quickstart" "/packages/document/playground" "/img/favicon.svg" "/robots.txt" "/sitemap.xml" "/llms.txt" "/llms-full.txt" "/md/overview.md")
           for route in "${ROUTES[@]}"; do
             url="${BASE}${route}"
             ok=0

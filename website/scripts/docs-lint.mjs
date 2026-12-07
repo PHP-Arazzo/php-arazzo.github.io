@@ -197,7 +197,8 @@ for (const f of docsFiles) {
   }
 }
 
-// 2. Validate Diátaxis frontmatter, demo GIF paths, and STE100 clarity on every doc
+// 2. Validate Diátaxis frontmatter, SEO metadata, demo GIF paths, and STE100 clarity on every doc
+const expectedSlugs = [];
 for (const rel of docsFiles) {
   const abs = path.join(DOCS_DIR, rel);
   const content = fs.readFileSync(abs, 'utf8');
@@ -207,6 +208,17 @@ for (const rel of docsFiles) {
   if (!data.diataxis || !ALLOWED_MODES.has(data.diataxis.toLowerCase())) {
     errors.push(`[diataxis] docs/${rel}: missing or invalid 'diataxis' frontmatter (got ${JSON.stringify(data.diataxis ?? null)})`);
   }
+
+  // SEO frontmatter checks (title + 50..160 char description)
+  if (!data.title || data.title.trim().length < 2) {
+    errors.push(`[seo-meta] docs/${rel}: missing or empty 'title' frontmatter`);
+  }
+  const descLen = (data.description || '').trim().length;
+  if (descLen < 50 || descLen > 160) {
+    errors.push(`[seo-meta] docs/${rel}: 'description' must be 50–160 characters for optimal SEO/GEO snippets (got ${descLen})`);
+  }
+  const noExt = rel.replace(/\\/g, '/').replace(/\.(md|mdx)$/, '');
+  expectedSlugs.push((data.slug || `/${noExt}`).replace(/^\/+|\/+$/g, ''));
 
   // Embedded GIF existence check
   for (const match of body.matchAll(/\/img\/demos\/([A-Za-z0-9._-]+\.gif)/g)) {
@@ -253,4 +265,56 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`✔ docs:lint passed: ${docsFiles.length} docs pages verified (Diátaxis frontmatter, 1.0.0-alpha.1 parity, demo GIFs, ASD-STE100).`);
+// 3. Check required SEO & GEO static artifacts exist, stay non-empty, and match all doc slugs
+for (const asset of ['robots.txt', 'llms.txt', 'llms-full.txt']) {
+  const full = path.join(STATIC_DIR, asset);
+  if (!fs.existsSync(full) || fs.statSync(full).size < 100) {
+    errors.push(`[seo-geo] Missing or empty static/${asset} — run 'npm run docs:geo'.`);
+  }
+}
+const robotsPath = path.join(STATIC_DIR, 'robots.txt');
+if (fs.existsSync(robotsPath)) {
+  const robotsTxt = fs.readFileSync(robotsPath, 'utf8');
+  if (!robotsTxt.includes('Sitemap: https://php-arazzo.github.io/sitemap.xml')) {
+    errors.push('[seo-geo] static/robots.txt is missing the Sitemap directive.');
+  }
+  if (!robotsTxt.includes('Disallow: /next/')) {
+    errors.push('[seo-geo] static/robots.txt must disallow /next/ pre-release mirror routes.');
+  }
+}
+const llmsPath = path.join(STATIC_DIR, 'llms.txt');
+const llmsFullPath = path.join(STATIC_DIR, 'llms-full.txt');
+const llmsTxt = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : '';
+const llmsFullTxt = fs.existsSync(llmsFullPath) ? fs.readFileSync(llmsFullPath, 'utf8') : '';
+
+const mdDir = path.join(STATIC_DIR, 'md');
+if (!fs.existsSync(mdDir)) {
+  errors.push(`[seo-geo] Missing static/md/ directory — run 'npm run docs:geo'.`);
+} else {
+  const mdMirrors = walkDocs(mdDir);
+  if (mdMirrors.length !== docsFiles.length) {
+    errors.push(`[seo-geo] static/md/ has ${mdMirrors.length} mirrors but docs/ has ${docsFiles.length} pages — run 'npm run docs:geo'.`);
+  }
+  for (const slug of expectedSlugs) {
+    const mirrorFile = path.join(mdDir, `${slug}.md`);
+    if (!fs.existsSync(mirrorFile)) {
+      errors.push(`[seo-geo] Missing Markdown mirror static/md/${slug}.md — run 'npm run docs:geo'.`);
+    }
+    const expectedMdUrl = `https://php-arazzo.github.io/md/${slug}.md`;
+    if (llmsTxt && !llmsTxt.includes(expectedMdUrl)) {
+      errors.push(`[seo-geo] static/llms.txt does not list ${expectedMdUrl} — run 'npm run docs:geo'.`);
+    }
+    const expectedCanonLine = `URL: https://php-arazzo.github.io/${slug}`;
+    if (llmsFullTxt && !llmsFullTxt.includes(expectedCanonLine)) {
+      errors.push(`[seo-geo] static/llms-full.txt is missing ${expectedCanonLine} — run 'npm run docs:geo'.`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`docs:lint failed with ${errors.length} SEO/GEO issue(s):\n`);
+  for (const e of errors) console.error(`  ✖ ${e}`);
+  process.exit(1);
+}
+
+console.log(`✔ docs:lint passed: ${docsFiles.length} docs pages verified (Diátaxis frontmatter, 1.0.0-alpha.1 parity, demo GIFs, ASD-STE100, SEO/GEO assets).`);

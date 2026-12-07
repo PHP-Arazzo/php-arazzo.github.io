@@ -441,3 +441,137 @@ test.describe('Docs Site — WCAG 2.1 AA Contrast (Light & Dark)', () => {
     });
   }
 });
+
+test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.txt)', () => {
+  test('robots.txt welcomes search & AI crawlers on canonical routes and blocks /next/', async ({ request }) => {
+    const res = await request.get('/robots.txt');
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('Allow: /');
+    expect(body).toContain('Disallow: /next/');
+    expect(body).toContain('Sitemap: https://php-arazzo.github.io/sitemap.xml');
+    for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+      expect(body).toContain(`User-agent: ${bot}`);
+    }
+  });
+
+  test('sitemap.xml lists all 55 canonical URLs and excludes /next', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.length).toBe(ALL_DOC_PAGES.length);
+    expect(locs.filter((u) => u.includes('/next'))).toEqual([]);
+    expect(locs).toContain('https://php-arazzo.github.io/');
+    expect(locs).toContain('https://php-arazzo.github.io/overview');
+    expect(locs).toContain('https://php-arazzo.github.io/packages/laravel/quickstart');
+  });
+
+  test('llms.txt, llms-full.txt, and clean Markdown mirrors serve valid LLM-ready content', async ({ request }) => {
+    const llmsRes = await request.get('/llms.txt');
+    expect(llmsRes.status()).toBe(200);
+    const llmsTxt = await llmsRes.text();
+    expect(llmsTxt).toContain('# php-arazzo');
+    expect(llmsTxt).toContain('Mohammed Alama');
+    expect(llmsTxt).toContain('https://alama.dev/');
+    expect(llmsTxt).toContain('https://www.linkedin.com/in/mohammed-alama/');
+    expect(llmsTxt).toContain('https://php-arazzo.github.io/llms-full.txt');
+
+    const mdUrls = [...llmsTxt.matchAll(/https:\/\/php-arazzo\.github\.io(\/md\/[^\s)]+\.md)/g)].map((m) => m[1]);
+    expect(mdUrls.length).toBe(ALL_DOC_PAGES.length - 1);
+
+    const fullRes = await request.get('/llms-full.txt');
+    expect(fullRes.status()).toBe(200);
+    const fullTxt = await fullRes.text();
+    expect(fullTxt).toContain('Author: Mohammed Alama (https://alama.dev/');
+    expect(fullTxt).toContain('Pages: 54');
+    expect(fullTxt.length).toBeGreaterThan(100_000);
+
+    for (const sampleMd of ['/md/overview.md', '/md/getting-started.md', '/md/packages/document/playground.md']) {
+      const mdRes = await request.get(sampleMd);
+      expect(mdRes.status(), `Expected 200 for ${sampleMd}`).toBe(200);
+      const mdBody = await mdRes.text();
+      expect(mdBody).toContain('Canonical page: https://php-arazzo.github.io/');
+      expect(mdBody).toContain('Author: Mohammed Alama (https://alama.dev/)');
+      expect(mdBody).not.toContain('import Playground');
+      expect(mdBody).not.toContain('<Playground');
+    }
+  });
+
+  test('homepage emits Organization, WebSite, SoftwareSourceCode, and FAQPage JSON-LD without duplicate llms.txt links', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toBe('https://php-arazzo.github.io/');
+
+    expect(await page.locator('link[rel="author"]').getAttribute('href')).toBe('https://alama.dev/');
+    expect(await page.locator('meta[name="author"]').getAttribute('content')).toBe('Mohammed Alama');
+
+    const robots = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(robots).toContain('index, follow');
+
+    const llmsLinks = await page.locator('link[rel="alternate"][type="text/plain"]').count();
+    expect(llmsLinks).toBe(1);
+
+    const faqCards = page.locator('.home-faq__card');
+    await expect(faqCards).toHaveCount(6);
+
+    const jsonLdScripts = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((els) => els.map((el) => JSON.parse(el.textContent || '{}')));
+
+    const graphNodes = jsonLdScripts.flatMap((doc) => (Array.isArray(doc['@graph']) ? doc['@graph'] : [doc]));
+    const graphTypes = graphNodes.map((n) => n['@type']);
+    expect(graphTypes).toContain('Person');
+    expect(graphTypes).toContain('Organization');
+    expect(graphTypes).toContain('WebSite');
+    expect(graphTypes).toContain('SoftwareSourceCode');
+    expect(graphTypes).toContain('FAQPage');
+
+    const personSchema = graphNodes.find((n) => n['@type'] === 'Person');
+    expect(personSchema.name).toBe('Mohammed Alama');
+    expect(personSchema.url).toBe('https://alama.dev/');
+    expect(personSchema.sameAs).toContain('https://www.linkedin.com/in/mohammed-alama/');
+
+    const faqSchema = jsonLdScripts.find((doc) => doc['@type'] === 'FAQPage');
+    expect(faqSchema.mainEntity).toHaveLength(6);
+  });
+
+  test('doc pages emit TechArticle + BreadcrumbList JSON-LD and Markdown alternate link', async ({ page }) => {
+    await page.goto('/overview', { waitUntil: 'networkidle' });
+
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://php-arazzo.github.io/overview');
+    expect(await page.locator('meta[property="og:type"]').getAttribute('content')).toBe('article');
+    expect(await page.locator('meta[property="article:author"]').getAttribute('content')).toBe('https://alama.dev/');
+    expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('index, follow');
+    expect(await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href')).toBe(
+      'https://php-arazzo.github.io/md/overview.md',
+    );
+
+    const jsonLdScripts = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((els) => els.map((el) => JSON.parse(el.textContent || '{}')));
+
+    const types = jsonLdScripts.flatMap((doc) =>
+      Array.isArray(doc['@graph']) ? doc['@graph'].map((n) => n['@type']) : [doc['@type']],
+    );
+    expect(types).toContain('TechArticle');
+    expect(types).toContain('BreadcrumbList');
+
+    const article = jsonLdScripts.find((doc) => doc['@type'] === 'TechArticle');
+    expect(article.url).toBe('https://php-arazzo.github.io/overview');
+    expect(article.learningResourceType).toBe('Architectural Explanation');
+    expect(article.author['@type']).toBe('Person');
+    expect(article.author.name).toBe('Mohammed Alama');
+    expect(article.author.url).toBe('https://alama.dev/');
+    expect(article.author.sameAs).toContain('https://www.linkedin.com/in/mohammed-alama/');
+  });
+
+  test('pre-release /next/ pages set noindex and omit Markdown alternate links', async ({ page }) => {
+    await page.goto('/next/overview', { waitUntil: 'networkidle' });
+
+    const robots = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(robots).toContain('noindex');
+    await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0);
+  });
+});

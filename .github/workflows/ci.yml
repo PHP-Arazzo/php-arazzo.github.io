@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint docs (Diátaxis frontmatter, version parity, demo GIFs, ASD-STE100)
+      - name: Lint docs (Diátaxis, version parity, GIFs, ASD-STE100, SEO/GEO)
         run: npm run docs:lint
 
       - name: Build production site (enforces broken links & anchors)
