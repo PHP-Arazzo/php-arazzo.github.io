@@ -21,6 +21,7 @@ const DOCS_DIR = path.join(WEBSITE_DIR, 'docs');
 const STATIC_DIR = path.join(WEBSITE_DIR, 'static');
 const MD_OUT_DIR = path.join(STATIC_DIR, 'md');
 const SITE_URL = 'https://php-arazzo.github.io';
+const ORG_LINKEDIN = 'https://www.linkedin.com/company/php-arazzo/';
 const AUTHOR_NAME = 'Mohammed Alama';
 const AUTHOR_URL = 'https://alama.dev/';
 const AUTHOR_LINKEDIN = 'https://www.linkedin.com/in/mohammed-alama/';
@@ -178,6 +179,7 @@ const llmsLines = [
   `- Author: ${AUTHOR_NAME} (${AUTHOR_URL} · ${AUTHOR_LINKEDIN})`,
   '- Repository: https://github.com/PHP-Arazzo/php-arazzo',
   '- Laravel Bridge: https://github.com/PHP-Arazzo/laravel-arazzo',
+  `- LinkedIn: ${ORG_LINKEDIN}`,
   '- Specification: https://spec.openapis.org/arazzo/latest.html',
   `- Full Markdown Corpus: ${SITE_URL}/llms-full.txt`,
   `- Sitemap: ${SITE_URL}/sitemap.xml`,

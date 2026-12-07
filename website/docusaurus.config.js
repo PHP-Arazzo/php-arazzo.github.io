@@ -6,6 +6,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 
 const SITE_URL = 'https://php-arazzo.github.io';
+const ORG_LINKEDIN = 'https://www.linkedin.com/company/php-arazzo/';
 const AUTHOR_URL = 'https://alama.dev/';
 const AUTHOR_LINKEDIN = 'https://www.linkedin.com/in/mohammed-alama/';
 const AUTHOR_ID = 'https://alama.dev/#person';
@@ -44,6 +45,7 @@ const SITE_JSON_LD = {
         'https://github.com/PHP-Arazzo',
         'https://github.com/PHP-Arazzo/php-arazzo',
         'https://github.com/PHP-Arazzo/laravel-arazzo',
+        ORG_LINKEDIN,
       ],
     },
     {
@@ -380,6 +382,10 @@ const config = {
             {
               label: 'Organisation',
               href: 'https://github.com/PHP-Arazzo',
+            },
+            {
+              label: 'LinkedIn (PHP-Arazzo)',
+              href: ORG_LINKEDIN,
             },
             {
               label: 'llms-full.txt',

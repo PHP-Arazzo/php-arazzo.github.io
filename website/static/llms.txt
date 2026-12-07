@@ -5,6 +5,7 @@
 - Author: Mohammed Alama (https://alama.dev/ · https://www.linkedin.com/in/mohammed-alama/)
 - Repository: https://github.com/PHP-Arazzo/php-arazzo
 - Laravel Bridge: https://github.com/PHP-Arazzo/laravel-arazzo
+- LinkedIn: https://www.linkedin.com/company/php-arazzo/
 - Specification: https://spec.openapis.org/arazzo/latest.html
 - Full Markdown Corpus: https://php-arazzo.github.io/llms-full.txt
 - Sitemap: https://php-arazzo.github.io/sitemap.xml
