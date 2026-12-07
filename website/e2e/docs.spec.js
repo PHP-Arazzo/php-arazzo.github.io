@@ -181,6 +181,23 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
 
     const startCta = page.locator('.hero__links a', { hasText: 'Get started in 5 minutes' });
     await expect(startCta).toHaveAttribute('href', '/getting-started');
+
+    const footer = page.locator('footer.footer');
+    await expect(footer).not.toContainText('Built with Docusaurus');
+    await expect(footer).toContainText('Mohammed Alama');
+    await expect(footer.locator('a[href="https://alama.dev/"]').first()).toBeVisible();
+    await expect(footer.locator('a[href="https://www.linkedin.com/in/mohammed-alama/"]').first()).toBeVisible();
+
+    const footerPackagesCol = footer.locator('.footer__col', { hasText: 'Packages' });
+    const footerPkgLinks = await footerPackagesCol.locator('.footer__link-item').allInnerTexts();
+    expect(footerPkgLinks).toEqual([
+      'php-arazzo/arazzo-document',
+      'php-arazzo/arazzo-expression',
+      'php-arazzo/arazzo-sources',
+      'php-arazzo/arazzo-runner',
+      'php-arazzo/arazzo-cli',
+      'alama/laravel-arazzo',
+    ]);
   });
 
   test('navbar Packages dropdown includes all 10 package categories', async ({ page }) => {
@@ -573,5 +590,13 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     const robots = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robots).toContain('noindex');
     await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveCount(0);
+  });
+
+  test('right-hand TOC uses concise names instead of full PHP namespaces', async ({ page }) => {
+    await page.goto('/packages/engine/policies-and-telemetry', { waitUntil: 'networkidle' });
+    const tocText = await page.locator('.table-of-contents').innerText();
+    expect(tocText).toContain('Runtime::RetryPolicy');
+    expect(tocText).toContain('Engine::IdempotencyKeyInjector');
+    expect(tocText).not.toContain('Alama\\Arazzo\\');
   });
 });
