@@ -40,7 +40,9 @@ https://api.example.com/users/{$inputs.userId}
 | `1.0.x` | Evaluated as embedded expression | Evaluated as legacy embedded expression |
 | `1.1.x`, `1.2.x` | Evaluated as embedded expression | Treated as literal text |
 
-## Selectors (`Alama\Arazzo\Contracts\Spec\Enum\ExpressionType`)
+## Selectors (`Spec::ExpressionType`)
+
+Enum: `Alama\Arazzo\Contracts\Spec\Enum\ExpressionType`.
 
 | Selector Type | Enum Case | Supported Versions | Example |
 |---|---|---|---|
@@ -48,7 +50,9 @@ https://api.example.com/users/{$inputs.userId}
 | JSONPath (RFC 9535) | `ExpressionType::JsonPath` | `rfc9535` | `$.items[?@.price > 10].name` |
 | XPath | `ExpressionType::XPath` | `xpath-10` (default), `xpath-31` | `//order/item[@active="true"]/title` |
 
-## Criterion Types (`Alama\Arazzo\Contracts\Spec\Enum\CriterionType`)
+## Criteria (`Spec::CriterionType`)
+
+Enum: `Alama\Arazzo\Contracts\Spec\Enum\CriterionType`.
 
 | Type | Enum Case | Purpose | Example |
 |---|---|---|---|

@@ -8,7 +8,9 @@ diataxis: reference
 
 This reference lists the runtime policies, storage implementations, lock strategies, and OpenTelemetry instrumentation classes in `php-arazzo/arazzo-engine`.
 
-## `Alama\Arazzo\Runtime\Policy\RetryPolicy`
+## `Runtime::RetryPolicy`
+
+Class: `Alama\Arazzo\Runtime\Policy\RetryPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -22,7 +24,9 @@ This reference lists the runtime policies, storage implementations, lock strateg
 - `calculateDelay(RetryAction $action, Step $step, WorkflowContext $context, int $upcomingAttempt): int` — returns delay in seconds.
 - `isExhausted(int $attemptsSoFar, ?int $limit): bool` — compares attempt count against the lower of `$limit` and `$maxAttempts`.
 
-## `Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector`
+## `Engine::IdempotencyKeyInjector`
+
+Class: `Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector`.
 
 | Signature | Behavior |
 |---|---|
@@ -40,7 +44,9 @@ This reference lists the runtime policies, storage implementations, lock strateg
 | `Alama\Arazzo\Runtime\Infrastructure\FileLockStrategy` | `LockStrategyInterface` | `flock`-backed local file locks |
 | `Alama\Arazzo\Runtime\Infrastructure\PessimisticLockStrategy` | `LockStrategyInterface` | Delegates to a distributed `LockManagerInterface` |
 
-## OpenTelemetry Instrumentation (`Alama\Arazzo\Runtime\Telemetry\*`)
+## OpenTelemetry (`Runtime::Telemetry`)
+
+Namespace: `Alama\Arazzo\Runtime\Telemetry\*`.
 
 | Class | Responsibility |
 |---|---|

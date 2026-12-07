@@ -8,7 +8,9 @@ diataxis: reference
 
 `php-arazzo/arazzo-protocol-http` registers `HttpProtocolExtension` via `#[AsProtocolPlugin]` and executes both OpenAPI HTTP steps (`HttpStepExecutor`) and AsyncAPI steps (`AsyncApiStepExecutor`).
 
-## `HttpPolicy` (`Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`)
+## `Http::HttpPolicy`
+
+Class: `Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|

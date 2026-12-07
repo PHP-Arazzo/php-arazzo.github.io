@@ -15,7 +15,9 @@
 | Direct monorepo dependencies | `arazzo-contracts`, `arazzo-document`, `arazzo-engine`, `arazzo-expression`, `arazzo-protocol-http`, `arazzo-runner`, `arazzo-sources` |
 | Entry points | `Arazzo::make()`, `Arazzo::getFacadeRoot()`, global `arazzo()` |
 
-## `Alama\Arazzo\Arazzo` Static API
+## `Arazzo` Static API
+
+Class: `Alama\Arazzo\Arazzo`.
 
 | Method | Return Type | Behavior |
 |---|---|---|
@@ -24,7 +26,9 @@
 | `Arazzo::swap(ArazzoFactory $factory)` | `void` | Replaces the shared facade root (useful in tests and DI containers). |
 | `Arazzo::reset()` | `void` | Clears the cached facade root so the next call rebuilds defaults. |
 
-## `Alama\Arazzo\ArazzoFactory` Immutable Builders
+## `ArazzoFactory` Builders
+
+Class: `Alama\Arazzo\ArazzoFactory`.
 
 Every `with*()` method returns a new `ArazzoFactory` instance without mutating the original.
 
@@ -36,7 +40,7 @@ Every `with*()` method returns a new `ArazzoFactory` instance without mutating t
 | `withProtocolPolicy(object $policy)` | Typed policy object (for example, `HttpPolicy`) | Registers a protocol-specific policy in `ProtocolPolicies`. |
 | `withSources(SourcesInterface $sources)` | Custom `SourcesInterface` instance | Replaces the default source resolver and fetcher. |
 
-## `Alama\Arazzo\ArazzoFactory` Subsystem Accessors
+## `ArazzoFactory` Accessors
 
 | Method | Return Type | Subsystem |
 |---|---|---|

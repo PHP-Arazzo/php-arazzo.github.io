@@ -35,7 +35,9 @@ Optional protocol packages supply format normalizers that `Arazzo::make()` disco
 | WSDL / SOAP | `wsdl` | `php-arazzo/arazzo-protocol-soap` | `Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer` |
 | Protobuf `.proto` | `protobuf` | `php-arazzo/arazzo-protocol-rpc` | `Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer` |
 
-## `FetchPolicy` Reference (`Alama\Arazzo\Sources\Policy\FetchPolicy`)
+## `Sources::FetchPolicy`
+
+Class: `Alama\Arazzo\Sources\Policy\FetchPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|

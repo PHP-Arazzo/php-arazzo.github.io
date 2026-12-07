@@ -18,7 +18,9 @@ diataxis: reference
 | Auto-discovered validation rule | `step.rpc_step` (`RpcStepRule`) |
 | Supported source type | `SourceType::Protobuf` (`type: protobuf`) |
 
-## Wire Profiles (`Alama\Arazzo\Protocol\Rpc\Protocol\RpcWireProfile`)
+## Wire Profiles (`Rpc::RpcWireProfile`)
+
+Enum: `Alama\Arazzo\Protocol\Rpc\Protocol\RpcWireProfile`.
 
 | Enum Case | Backing Value | Framed Messages | Protocol Family |
 |---|---|---|---|

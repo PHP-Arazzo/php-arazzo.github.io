@@ -49,7 +49,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 
 ## Policy Defaults Reference
 
-### `Alama\Arazzo\Document\Parser\DecodePolicy`
+### `Document::DecodePolicy`
+
+Class: `Alama\Arazzo\Document\Parser\DecodePolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -58,7 +60,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 | `$maxNodes` | `int` | `100000` | `withMaxNodes(int $maxNodes)` |
 | `$yaml` | `YamlPolicy` | `new YamlPolicy()` | `withYamlPolicy(YamlPolicy $yaml)` |
 
-### `Alama\Arazzo\Document\Parser\YamlPolicy`
+### `Document::YamlPolicy`
+
+Class: `Alama\Arazzo\Document\Parser\YamlPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -66,7 +70,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 | `$allowCustomTags` | `bool` | `false` | `withAllowCustomTags(bool $allowCustomTags)` |
 | `$allowObjectDeserialization` | `bool` | `false` | `withAllowObjectDeserialization(bool $allowObjectDeserialization)` |
 
-### `Alama\Arazzo\Contracts\Validation\ValidatorPolicy`
+### `Contracts::ValidatorPolicy`
+
+Class: `Alama\Arazzo\Contracts\Validation\ValidatorPolicy`.
 
 | Option | Type | Default | Builder Method |
 |---|---|---|---|

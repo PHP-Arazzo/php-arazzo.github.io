@@ -14,7 +14,9 @@
 | PHP requirement | `^8.4` |
 | Monorepo dependencies | None (leaf contract package) |
 
-## Plugin Attributes (`Alama\Arazzo\Contracts\Attributes\*`)
+## Plugin Attributes (`Contracts::Attributes`)
+
+Namespace: `Alama\Arazzo\Contracts\Attributes\*`.
 
 | Attribute | Constructor | Target Interface |
 |---|---|---|
@@ -24,7 +26,9 @@
 | `#[AsCriterionPlugin]` | `CriterionType $type` | `CriterionEvaluatorPluginInterface` |
 | `#[AsSelectorPlugin]` | `ExpressionType $type` | `SelectorEvaluatorPluginInterface` |
 
-## Composition Contexts (`Alama\Arazzo\Contracts\Composition\*`)
+## Composition (`Contracts::Composition`)
+
+Namespace: `Alama\Arazzo\Contracts\Composition\*`.
 
 | Class | Key Builders / Methods |
 |---|---|
@@ -34,7 +38,9 @@
 | `TransportContext` | `TransportContext::fromPsrClient(...)`, `withHttpClient(ClientInterface $client)`, `withCorrelations(?PendingCorrelationRegistryInterface $correlations)` |
 | `ObservabilityContext` | `ObservabilityContext::make()`, `withLogger(...)`, `withTracer(...)`, `withEventDispatcher(...)`, `withClock(...)` |
 
-## Core Spec DTOs and Runtime Data (`Alama\Arazzo\Contracts\Spec\*`, `Data\*`, `State\*`)
+## Spec DTOs & State (`Contracts::Spec`)
+
+Namespaces: `Alama\Arazzo\Contracts\Spec\*`, `Data\*`, and `State\*`.
 
 | Class | Purpose |
 |---|---|
@@ -47,7 +53,9 @@
 | `State\WorkflowContext` | Immutable runtime state of workflow inputs, step outputs, and nested workflow results. |
 | `State\ExecutionState` | Serializable execution snapshot for durable `WorkflowStateRepositoryInterface` stores. |
 
-## Key Port Interfaces (`Alama\Arazzo\Contracts\Interfaces\*`)
+## Port Interfaces (`Contracts::Interfaces`)
+
+Namespace: `Alama\Arazzo\Contracts\Interfaces\*`.
 
 | Interface | Implemented By |
 |---|---|

@@ -602,7 +602,9 @@ Summary: Complete API reference for Alama\Arazzo\Arazzo, ArazzoFactory, and the 
 | Direct monorepo dependencies | `arazzo-contracts`, `arazzo-document`, `arazzo-engine`, `arazzo-expression`, `arazzo-protocol-http`, `arazzo-runner`, `arazzo-sources` |
 | Entry points | `Arazzo::make()`, `Arazzo::getFacadeRoot()`, global `arazzo()` |
 
-## `Alama\Arazzo\Arazzo` Static API
+## `Arazzo` Static API
+
+Class: `Alama\Arazzo\Arazzo`.
 
 | Method | Return Type | Behavior |
 |---|---|---|
@@ -611,7 +613,9 @@ Summary: Complete API reference for Alama\Arazzo\Arazzo, ArazzoFactory, and the 
 | `Arazzo::swap(ArazzoFactory $factory)` | `void` | Replaces the shared facade root (useful in tests and DI containers). |
 | `Arazzo::reset()` | `void` | Clears the cached facade root so the next call rebuilds defaults. |
 
-## `Alama\Arazzo\ArazzoFactory` Immutable Builders
+## `ArazzoFactory` Builders
+
+Class: `Alama\Arazzo\ArazzoFactory`.
 
 Every `with*()` method returns a new `ArazzoFactory` instance without mutating the original.
 
@@ -623,7 +627,7 @@ Every `with*()` method returns a new `ArazzoFactory` instance without mutating t
 | `withProtocolPolicy(object $policy)` | Typed policy object (for example, `HttpPolicy`) | Registers a protocol-specific policy in `ProtocolPolicies`. |
 | `withSources(SourcesInterface $sources)` | Custom `SourcesInterface` instance | Replaces the default source resolver and fetcher. |
 
-## `Alama\Arazzo\ArazzoFactory` Subsystem Accessors
+## `ArazzoFactory` Accessors
 
 | Method | Return Type | Subsystem |
 |---|---|---|
@@ -1049,7 +1053,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 
 ## Policy Defaults Reference
 
-### `Alama\Arazzo\Document\Parser\DecodePolicy`
+### `Document::DecodePolicy`
+
+Class: `Alama\Arazzo\Document\Parser\DecodePolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -1058,7 +1064,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 | `$maxNodes` | `int` | `100000` | `withMaxNodes(int $maxNodes)` |
 | `$yaml` | `YamlPolicy` | `new YamlPolicy()` | `withYamlPolicy(YamlPolicy $yaml)` |
 
-### `Alama\Arazzo\Document\Parser\YamlPolicy`
+### `Document::YamlPolicy`
+
+Class: `Alama\Arazzo\Document\Parser\YamlPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -1066,7 +1074,9 @@ _Verified live terminal demo: Live execution of loading and validating Arazzo 1.
 | `$allowCustomTags` | `bool` | `false` | `withAllowCustomTags(bool $allowCustomTags)` |
 | `$allowObjectDeserialization` | `bool` | `false` | `withAllowObjectDeserialization(bool $allowObjectDeserialization)` |
 
-### `Alama\Arazzo\Contracts\Validation\ValidatorPolicy`
+### `Contracts::ValidatorPolicy`
+
+Class: `Alama\Arazzo\Contracts\Validation\ValidatorPolicy`.
 
 | Option | Type | Default | Builder Method |
 |---|---|---|---|
@@ -1854,7 +1864,9 @@ https://api.example.com/users/{$inputs.userId}
 | `1.0.x` | Evaluated as embedded expression | Evaluated as legacy embedded expression |
 | `1.1.x`, `1.2.x` | Evaluated as embedded expression | Treated as literal text |
 
-## Selectors (`Alama\Arazzo\Contracts\Spec\Enum\ExpressionType`)
+## Selectors (`Spec::ExpressionType`)
+
+Enum: `Alama\Arazzo\Contracts\Spec\Enum\ExpressionType`.
 
 | Selector Type | Enum Case | Supported Versions | Example |
 |---|---|---|---|
@@ -1862,7 +1874,9 @@ https://api.example.com/users/{$inputs.userId}
 | JSONPath (RFC 9535) | `ExpressionType::JsonPath` | `rfc9535` | `$.items[?@.price > 10].name` |
 | XPath | `ExpressionType::XPath` | `xpath-10` (default), `xpath-31` | `//order/item[@active="true"]/title` |
 
-## Criterion Types (`Alama\Arazzo\Contracts\Spec\Enum\CriterionType`)
+## Criteria (`Spec::CriterionType`)
+
+Enum: `Alama\Arazzo\Contracts\Spec\Enum\CriterionType`.
 
 | Type | Enum Case | Purpose | Example |
 |---|---|---|---|
@@ -2341,7 +2355,9 @@ Optional protocol packages supply format normalizers that `Arazzo::make()` disco
 | WSDL / SOAP | `wsdl` | `php-arazzo/arazzo-protocol-soap` | `Alama\Arazzo\Protocol\Soap\Normalizer\WsdlSourceNormalizer` |
 | Protobuf `.proto` | `protobuf` | `php-arazzo/arazzo-protocol-rpc` | `Alama\Arazzo\Protocol\Rpc\Normalizer\ProtoSourceNormalizer` |
 
-## `FetchPolicy` Reference (`Alama\Arazzo\Sources\Policy\FetchPolicy`)
+## `Sources::FetchPolicy`
+
+Class: `Alama\Arazzo\Sources\Policy\FetchPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -2714,7 +2730,9 @@ Summary: Authoritative reference for RetryPolicy, IdempotencyKeyInjector, state 
 
 This reference lists the runtime policies, storage implementations, lock strategies, and OpenTelemetry instrumentation classes in `php-arazzo/arazzo-engine`.
 
-## `Alama\Arazzo\Runtime\Policy\RetryPolicy`
+## `Runtime::RetryPolicy`
+
+Class: `Alama\Arazzo\Runtime\Policy\RetryPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -2728,7 +2746,9 @@ This reference lists the runtime policies, storage implementations, lock strateg
 - `calculateDelay(RetryAction $action, Step $step, WorkflowContext $context, int $upcomingAttempt): int` — returns delay in seconds.
 - `isExhausted(int $attemptsSoFar, ?int $limit): bool` — compares attempt count against the lower of `$limit` and `$maxAttempts`.
 
-## `Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector`
+## `Engine::IdempotencyKeyInjector`
+
+Class: `Alama\Arazzo\Engine\Execution\IdempotencyKeyInjector`.
 
 | Signature | Behavior |
 |---|---|
@@ -2746,7 +2766,9 @@ This reference lists the runtime policies, storage implementations, lock strateg
 | `Alama\Arazzo\Runtime\Infrastructure\FileLockStrategy` | `LockStrategyInterface` | `flock`-backed local file locks |
 | `Alama\Arazzo\Runtime\Infrastructure\PessimisticLockStrategy` | `LockStrategyInterface` | Delegates to a distributed `LockManagerInterface` |
 
-## OpenTelemetry Instrumentation (`Alama\Arazzo\Runtime\Telemetry\*`)
+## OpenTelemetry (`Runtime::Telemetry`)
+
+Namespace: `Alama\Arazzo\Runtime\Telemetry\*`.
 
 | Class | Responsibility |
 |---|---|
@@ -3687,7 +3709,9 @@ Summary: Exhaustive reference for all 7 immutable policy classes and executors i
 
 `php-arazzo/arazzo-protocol-http` registers `HttpProtocolExtension` via `#[AsProtocolPlugin]` and executes both OpenAPI HTTP steps (`HttpStepExecutor`) and AsyncAPI steps (`AsyncApiStepExecutor`).
 
-## `HttpPolicy` (`Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`)
+## `Http::HttpPolicy`
+
+Class: `Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`.
 
 | Parameter | Type | Default | Builder Method |
 |---|---|---|---|
@@ -4007,7 +4031,9 @@ Summary: Authoritative reference for php-arazzo/arazzo-protocol-rpc wire profile
 | Auto-discovered validation rule | `step.rpc_step` (`RpcStepRule`) |
 | Supported source type | `SourceType::Protobuf` (`type: protobuf`) |
 
-## Wire Profiles (`Alama\Arazzo\Protocol\Rpc\Protocol\RpcWireProfile`)
+## Wire Profiles (`Rpc::RpcWireProfile`)
+
+Enum: `Alama\Arazzo\Protocol\Rpc\Protocol\RpcWireProfile`.
 
 | Enum Case | Backing Value | Framed Messages | Protocol Family |
 |---|---|---|---|
@@ -4064,7 +4090,9 @@ Summary: Authoritative reference for shared DTOs, port interfaces, composition c
 | PHP requirement | `^8.4` |
 | Monorepo dependencies | None (leaf contract package) |
 
-## Plugin Attributes (`Alama\Arazzo\Contracts\Attributes\*`)
+## Plugin Attributes (`Contracts::Attributes`)
+
+Namespace: `Alama\Arazzo\Contracts\Attributes\*`.
 
 | Attribute | Constructor | Target Interface |
 |---|---|---|
@@ -4074,7 +4102,9 @@ Summary: Authoritative reference for shared DTOs, port interfaces, composition c
 | `#[AsCriterionPlugin]` | `CriterionType $type` | `CriterionEvaluatorPluginInterface` |
 | `#[AsSelectorPlugin]` | `ExpressionType $type` | `SelectorEvaluatorPluginInterface` |
 
-## Composition Contexts (`Alama\Arazzo\Contracts\Composition\*`)
+## Composition (`Contracts::Composition`)
+
+Namespace: `Alama\Arazzo\Contracts\Composition\*`.
 
 | Class | Key Builders / Methods |
 |---|---|
@@ -4084,7 +4114,9 @@ Summary: Authoritative reference for shared DTOs, port interfaces, composition c
 | `TransportContext` | `TransportContext::fromPsrClient(...)`, `withHttpClient(ClientInterface $client)`, `withCorrelations(?PendingCorrelationRegistryInterface $correlations)` |
 | `ObservabilityContext` | `ObservabilityContext::make()`, `withLogger(...)`, `withTracer(...)`, `withEventDispatcher(...)`, `withClock(...)` |
 
-## Core Spec DTOs and Runtime Data (`Alama\Arazzo\Contracts\Spec\*`, `Data\*`, `State\*`)
+## Spec DTOs & State (`Contracts::Spec`)
+
+Namespaces: `Alama\Arazzo\Contracts\Spec\*`, `Data\*`, and `State\*`.
 
 | Class | Purpose |
 |---|---|
@@ -4097,7 +4129,9 @@ Summary: Authoritative reference for shared DTOs, port interfaces, composition c
 | `State\WorkflowContext` | Immutable runtime state of workflow inputs, step outputs, and nested workflow results. |
 | `State\ExecutionState` | Serializable execution snapshot for durable `WorkflowStateRepositoryInterface` stores. |
 
-## Key Port Interfaces (`Alama\Arazzo\Contracts\Interfaces\*`)
+## Port Interfaces (`Contracts::Interfaces`)
+
+Namespace: `Alama\Arazzo\Contracts\Interfaces\*`.
 
 | Interface | Implemented By |
 |---|---|
