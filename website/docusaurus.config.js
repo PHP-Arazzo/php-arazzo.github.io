@@ -5,13 +5,105 @@
 
 import {themes as prismThemes} from 'prism-react-renderer';
 
+const SITE_URL = 'https://php-arazzo.github.io';
+const AUTHOR_URL = 'https://alama.dev/';
+const AUTHOR_LINKEDIN = 'https://www.linkedin.com/in/mohammed-alama/';
+const AUTHOR_ID = 'https://alama.dev/#person';
+
+const SITE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': AUTHOR_ID,
+      name: 'Mohammed Alama',
+      url: AUTHOR_URL,
+      sameAs: [AUTHOR_URL, AUTHOR_LINKEDIN],
+      knowsAbout: [
+        'PHP',
+        'Arazzo Specification',
+        'OpenAPI',
+        'AsyncAPI',
+        'API Workflow Orchestration',
+        'Laravel',
+      ],
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'PHP-Arazzo',
+      url: SITE_URL,
+      founder: {'@id': AUTHOR_ID},
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/img/apple-touch-icon.png`,
+        width: 180,
+        height: 180,
+      },
+      sameAs: [
+        'https://github.com/PHP-Arazzo',
+        'https://github.com/PHP-Arazzo/php-arazzo',
+        'https://github.com/PHP-Arazzo/laravel-arazzo',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: 'php-arazzo Documentation',
+      description:
+        'Official documentation for php-arazzo — an independent PHP 8.4+ implementation of the OpenAPI Initiative Arazzo 1.0–1.2 Specification with 72 validation rules, sync/durable runners, CLI, and Laravel bridge.',
+      inLanguage: 'en',
+      author: {'@id': AUTHOR_ID},
+      publisher: {'@id': `${SITE_URL}/#organization`},
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${SITE_URL}/#software`,
+      name: 'php-arazzo',
+      description:
+        'Modular PHP 8.4+ parser, 72-rule validator, expression engine, spec normalizer, sync/durable workflow runner, protocol plugins (HTTP/OpenAPI, AsyncAPI, SOAP/WSDL, Protobuf RPC), and CLI for the Arazzo 1.0–1.2 Specification.',
+      url: SITE_URL,
+      codeRepository: 'https://github.com/PHP-Arazzo/php-arazzo',
+      license: 'https://opensource.org/licenses/MIT',
+      programmingLanguage: {
+        '@type': 'ComputerLanguage',
+        name: 'PHP',
+      },
+      runtimePlatform: 'PHP 8.4+',
+      version: '1.0.0-alpha.1',
+      author: {'@id': AUTHOR_ID},
+      creator: {'@id': AUTHOR_ID},
+      maintainer: {'@id': `${SITE_URL}/#organization`},
+      keywords: [
+        'Arazzo Specification',
+        'PHP 8.4',
+        'OpenAPI',
+        'AsyncAPI',
+        'API workflow orchestration',
+        'JSONPath RFC 9535',
+        'SOAP WSDL',
+        'Protobuf gRPC',
+        'Laravel workflows',
+      ],
+    },
+  ],
+};
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'php-arazzo',
-  tagline: 'Arazzo workflow descriptions for PHP',
+  tagline: 'Arazzo 1.0–1.2 workflow descriptions, validation, and execution for PHP 8.4+',
   favicon: 'img/favicon.ico',
 
   headTags: [
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'theme-color',
+        content: '#1B1942',
+      },
+    },
     {
       tagName: 'link',
       attributes: {
@@ -28,14 +120,38 @@ const config = {
         href: '/img/apple-touch-icon.png',
       },
     },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'author',
+        href: AUTHOR_URL,
+      },
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'alternate',
+        type: 'text/plain',
+        href: `${SITE_URL}/llms.txt`,
+        title: 'LLMs.txt documentation index for AI assistants',
+      },
+    },
+    {
+      tagName: 'script',
+      attributes: {
+        type: 'application/ld+json',
+      },
+      innerHTML: JSON.stringify(SITE_JSON_LD),
+    },
   ],
 
   future: {
     v4: true,
   },
 
-  url: 'https://PHP-Arazzo.github.io',
+  url: SITE_URL,
   baseUrl: '/',
+  trailingSlash: false,
 
   organizationName: 'PHP-Arazzo',
   projectName: 'php-arazzo.github.io',
@@ -61,8 +177,42 @@ const config = {
           sidebarPath: './sidebars.js',
           routeBasePath: '/',
           editUrl: 'https://github.com/PHP-Arazzo/php-arazzo.github.io/tree/main/website/',
+          versions: {
+            current: {
+              noIndex: true,
+            },
+          },
         },
         blog: false,
+        sitemap: {
+          lastmod: 'date',
+          changefreq: 'weekly',
+          priority: 0.7,
+          ignorePatterns: ['/next/**', '/next'],
+          createSitemapItems: async (params) => {
+            const {defaultCreateSitemapItems, ...rest} = params;
+            const items = await defaultCreateSitemapItems(rest);
+            return items
+              .filter((item) => !item.url.includes('/next/') && !item.url.endsWith('/next'))
+              .map((item) => {
+                const pathname = new URL(item.url).pathname;
+                if (pathname === '/') {
+                  return {...item, priority: 1.0, changefreq: 'weekly'};
+                }
+                if (
+                  pathname === '/overview' ||
+                  pathname === '/getting-started' ||
+                  pathname === '/architecture-and-execution'
+                ) {
+                  return {...item, priority: 0.9, changefreq: 'weekly'};
+                }
+                if (pathname === '/versioning' || pathname === '/contributing') {
+                  return {...item, priority: 0.5, changefreq: 'monthly'};
+                }
+                return {...item, priority: 0.8, changefreq: 'weekly'};
+              });
+          },
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -76,6 +226,24 @@ const config = {
 
   themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ ({
     image: 'img/social-preview.png',
+    metadata: [
+      {
+        name: 'keywords',
+        content:
+          'php-arazzo, Arazzo Specification, Arazzo 1.0, Arazzo 1.1, Arazzo 1.2, PHP 8.4, OpenAPI workflows, AsyncAPI, SOAP WSDL, Protobuf gRPC, API workflow runner, JSONPath RFC 9535, Laravel workflows, PSR-18',
+      },
+      {name: 'author', content: 'Mohammed Alama'},
+      {name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1'},
+      {property: 'og:site_name', content: 'php-arazzo'},
+      {property: 'og:type', content: 'website'},
+      {property: 'og:image:width', content: '1280'},
+      {property: 'og:image:height', content: '640'},
+      {
+        property: 'og:image:alt',
+        content: 'php-arazzo — Modular Arazzo 1.0–1.2 workflow engine, parser, and CLI for PHP 8.4+',
+      },
+      {name: 'twitter:card', content: 'summary_large_image'},
+    ],
     colorMode: {
       respectPrefersColorScheme: true,
     },
@@ -159,6 +327,10 @@ const config = {
               label: 'Playground',
               to: '/packages/document/playground',
             },
+            {
+              label: 'LLMs.txt (AI Index)',
+              href: `${SITE_URL}/llms.txt`,
+            },
           ],
         },
         {
@@ -225,10 +397,22 @@ const config = {
               label: 'Organisation',
               href: 'https://github.com/PHP-Arazzo',
             },
+            {
+              label: 'Mohammed Alama (alama.dev)',
+              href: AUTHOR_URL,
+            },
+            {
+              label: 'LinkedIn',
+              href: AUTHOR_LINKEDIN,
+            },
+            {
+              label: 'llms-full.txt',
+              href: `${SITE_URL}/llms-full.txt`,
+            },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} PHP-Arazzo · Created by <a href="${AUTHOR_URL}" rel="author">Mohammed Alama</a> (<a href="${AUTHOR_LINKEDIN}" rel="noopener noreferrer">LinkedIn</a>). Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,
