@@ -6,7 +6,7 @@
 if (typeof window !== 'undefined' && document.body) {
   const noscript = document.createElement('noscript');
   noscript.innerHTML =
-    '<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TXLQZWLK" ' +
+    '<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K76V55J6" ' +
     'height="0" width="0" style="display:none;visibility:hidden"></iframe>';
   document.body.insertAdjacentElement('afterbegin', noscript);
 }

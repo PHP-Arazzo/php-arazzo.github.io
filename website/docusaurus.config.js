@@ -158,7 +158,7 @@ const config = {
       tagName: 'script',
       attributes: {
         async: true,
-        src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TXLQZWLK',
+        src: 'https://www.googletagmanager.com/gtm.js?id=GTM-K76V55J6',
       },
     },
   ],
