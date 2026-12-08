@@ -487,6 +487,26 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(locs).toContain('https://php-arazzo.github.io/packages/laravel/quickstart');
   });
 
+  test('Google Tag Manager container + dataLayer present on every page', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    // Container script present in head
+    const gtmScript = page.locator('head script[src*="googletagmanager.com/gtm.js"]');
+    await expect(gtmScript).toHaveCount(1);
+    const gtmSrc = await gtmScript.getAttribute('src');
+    expect(gtmSrc).toContain('GTM-TXLQZWLK');
+    expect(await gtmScript.getAttribute('async')).toBe('');
+
+    // dataLayer initialized before container loads
+    const dataLayer = await page.evaluate(() => window.dataLayer);
+    expect(Array.isArray(dataLayer)).toBe(true);
+
+    // GTM noscript iframe present in page HTML (for non-JS visitors;
+    // not queryable as DOM when scripts are enabled, so check HTML source)
+    const html = await page.content();
+    expect(html).toContain('googletagmanager.com/ns.html?id=GTM-TXLQZWLK');
+  });
+
   test('llms.txt, llms-full.txt, and clean Markdown mirrors serve valid LLM-ready content', async ({ request }) => {
     const llmsRes = await request.get('/llms.txt');
     expect(llmsRes.status()).toBe(200);

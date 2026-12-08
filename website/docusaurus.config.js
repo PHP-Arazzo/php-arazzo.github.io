@@ -147,6 +147,20 @@ const config = {
       },
       innerHTML: JSON.stringify(SITE_JSON_LD),
     },
+    // Google Tag Manager — dataLayer must be defined before the container script loads
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        'window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag(\'js\', new Date());',
+    },
+    {
+      tagName: 'script',
+      attributes: {
+        async: true,
+        src: 'https://www.googletagmanager.com/gtm.js?id=GTM-TXLQZWLK',
+      },
+    },
   ],
 
   future: {
@@ -226,7 +240,7 @@ const config = {
 
   themes: ['@docusaurus/theme-mermaid'],
 
-  clientModules: ['./src/clientModules/d3-transition.js'],
+  clientModules: ['./src/clientModules/d3-transition.js', './src/clientModules/gtm-noscript.js'],
 
   themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ ({
     image: 'img/social-preview.png',
