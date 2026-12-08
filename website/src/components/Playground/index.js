@@ -134,7 +134,7 @@ export default function Playground() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             spellCheck={false}
-            wrap="off"
+            wrap="soft"
           />
 
           <div className="playground__output-panel">

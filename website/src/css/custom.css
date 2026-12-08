@@ -727,3 +727,128 @@ a code {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Mobile / tablet responsive fixes ===== */
+
+/* Hero: scale title & padding down on phones */
+@media (max-width: 480px) {
+  .hero__title {
+    font-size: 1.85rem;
+    margin: 0 0 0.6rem;
+  }
+  .hero__subtitle {
+    font-size: 1.1rem;
+    margin: 0 0 1.5rem;
+  }
+  .home-hero.hero--primary {
+    padding: 3rem 0 2rem;
+  }
+}
+
+/* Hero package cards: full-width stack on phones, tighter padding, wrapping code */
+@media (max-width: 640px) {
+  .hero__packages,
+  .hero__cli {
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .package-card,
+  .package-card--cli {
+    padding: 1rem 1.15rem;
+  }
+  .package-card h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.55rem;
+  }
+  .package-card p {
+    font-size: 0.88rem;
+    margin: 0 0 0.9rem;
+  }
+  .package-card code {
+    font-size: 0.72rem;
+    padding: 0.55rem 0.65rem;
+    /* composer require ... must wrap on narrow screens */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+}
+
+/* Hero CTA buttons: full width on phones so they never overflow the container */
+@media (max-width: 480px) {
+  .hero__links,
+  .home-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .hero__links .button,
+  .home-cta-row .button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* Ecosystem pills: smaller tap targets on phones */
+@media (max-width: 480px) {
+  .hero__ecosystem {
+    gap: 0.4rem;
+  }
+  .ecosystem-pill {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  .ecosystem-pill code {
+    font-size: 0.78rem;
+  }
+}
+
+/* Code blocks: horizontal scroll on mobile, line numbers stay readable */
+@media (max-width: 768px) {
+  .theme-code-block,
+  pre[class*='language-'] {
+    overflow-x: auto;
+  }
+  /* Sticky line numbers collide with narrow viewports — pin them static */
+  .codeLineNumber {
+    position: static !important;
+  }
+}
+
+/* Tables: horizontal scroll on mobile so wide tables never break layout */
+@media (max-width: 768px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Playground: wrap long lines on mobile, stack toolbar vertically */
+@media (max-width: 640px) {
+  .playground {
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  .playground__editor {
+    font-size: 0.82rem;
+    height: 200px;
+    padding: 0.85rem;
+  }
+  .playground__output {
+    font-size: 0.82rem;
+    padding: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .playground__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+  .playground__toolbar .button {
+    width: 100%;
+  }
+}
