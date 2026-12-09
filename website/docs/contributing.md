@@ -39,6 +39,13 @@ npm start
 4. Keep every page in one Diátaxis mode, use active voice, keep sentences at 25 words or fewer, and avoid semicolons in prose.
 5. Sync current-release changes to `website/versioned_docs/version-1.0.0-alpha.1/`.
 
+The `playground:bundle` script generates the package bundle. Do not commit the output file. Run the script before the package playground tests:
+
+```bash
+npm run playground:bundle
+```
+
+
 ## Regenerate Live Execution Demo GIFs
 
 The generator script executes real PHP and CLI commands against local checkouts, renders a branded terminal in Chromium, and encodes GIFs with `ffmpeg`.

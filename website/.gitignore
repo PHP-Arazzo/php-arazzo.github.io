@@ -22,3 +22,6 @@ yarn-error.log*
 # Test artifacts
 test-results/
 playwright-report/
+
+# Generated playwright package bundle (npm run playground:bundle)
+static/playground/arazzo-vendor.json

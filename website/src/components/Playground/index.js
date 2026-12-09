@@ -1,9 +1,10 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { runPhp } from './php-wasm-loader';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import { runPhp, runCli } from './php-wasm-loader';
 
 /**
  * Live PHP playground — client-side PHP 8.4 via php.wasm.
- * Editor + run button + output panel.
+ * Runs standalone PHP snippets or the `arazzo` CLI against an edited document.
  *
  * Accepts ?code=<url-encoded-php> to prefill the editor from docs links.
  */
@@ -34,8 +35,28 @@ try {
 }
 `;
 
+const DEFAULT_DOCUMENT = `arazzo: 1.0.0
+info:
+  title: User Lookup
+  version: 1.0.0
+sourceDescriptions:
+  - name: usersApi
+    url: https://api.example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+        successCriteria:
+          - condition: $statusCode == 200
+`;
+
 export default function Playground() {
+  const [mode, setMode] = useState('php');
   const [code, setCode] = useState(DEFAULT_CODE);
+  const [document, setDocument] = useState(DEFAULT_DOCUMENT);
+  const [cliCommand, setCliCommand] = useState('validate');
   const [output, setOutput] = useState('');
   const [error, setError] = useState(null);
   const [running, setRunning] = useState(false);
@@ -43,6 +64,7 @@ export default function Playground() {
   const [loadError, setLoadError] = useState(null);
   const [initializing, setInitializing] = useState(false);
   const textareaRef = useRef(null);
+  const bundleUrl = useBaseUrl('/playground/arazzo-vendor.json');
 
   const handleRun = useCallback(async (codeToRun = code) => {
     setRunning(true);
@@ -51,10 +73,14 @@ export default function Playground() {
     setOutput('');
 
     try {
-      const result = await runPhp(codeToRun);
+      const result =
+        mode === 'cli'
+          ? await runCli({ command: cliCommand, document, bundleUrl })
+          : await runPhp(codeToRun, { bundleUrl });
       setOutput(result.stdout || result.stderr || '(no output)');
       if (result.error) {
         setError(result.error);
+        setOutput((current) => `${current}\n${result.error}`);
       }
       setLoaded(true);
     } catch (thrown) {
@@ -65,7 +91,13 @@ export default function Playground() {
     } finally {
       setRunning(false);
     }
-  }, [code]);
+  }, [mode, code, document, cliCommand, bundleUrl]);
+
+  const selectMode = useCallback((next) => {
+    setMode(next);
+    setOutput('');
+    setError(null);
+  }, []);
 
   // Prefill editor from ?code= URL param when docs link to an example.
   // URLSearchParams.get() already decodes percent-encoding once.
@@ -91,7 +123,8 @@ export default function Playground() {
         Live PHP playground (PHP 8.4)
       </h2>
       <p className="playground__intro">
-        Run standalone PHP 8.4 snippets directly in the browser via{' '}
+        Run PHP 8.4 snippets or the <code>arazzo</code> CLI directly in the
+        browser via{' '}
         <a
           href="https://github.com/seanmorris/php-wasm"
           target="_blank"
@@ -99,8 +132,8 @@ export default function Playground() {
         >
           php-wasm
         </a>
-        — nothing is sent to a server. (Composer packages like{' '}
-        <code>php-arazzo/arazzo-document</code> run locally in your PHP 8.4 environment.)
+        — nothing is sent to a server. Package examples that make HTTP requests
+        cannot run here: the browser sandbox has no network access.
       </p>
 
       {!loaded && !loadError && initializing && (
@@ -117,15 +150,54 @@ export default function Playground() {
 
       {loaded && (
         <>
+          <div className="playground__modes" role="group" aria-label="Playground mode">
+            <button
+              type="button"
+              className={`button button--sm ${
+                mode === 'php' ? 'button--primary' : 'button--secondary'
+              }`}
+              aria-pressed={mode === 'php'}
+              onClick={() => selectMode('php')}
+            >
+              PHP
+            </button>
+            <button
+              type="button"
+              className={`button button--sm ${
+                mode === 'cli' ? 'button--primary' : 'button--secondary'
+              }`}
+              aria-pressed={mode === 'cli'}
+              onClick={() => selectMode('cli')}
+            >
+              arazzo CLI
+            </button>
+          </div>
+
+          {mode === 'cli' && (
+            <div className="playground__toolbar">
+              <label htmlFor="playground-cli-command" className="playground__label">
+                Command
+              </label>
+              <input
+                id="playground-cli-command"
+                className="playground__command"
+                value={cliCommand}
+                onChange={(e) => setCliCommand(e.target.value)}
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </div>
+          )}
+
           <div className="playground__toolbar">
             <label htmlFor="playground-code" className="playground__label">
-              PHP code
+              {mode === 'php' ? 'PHP code' : 'Arazzo document'}
             </label>
             <button
               className="button button--secondary playground__run-btn"
               onClick={() => handleRun()}
               disabled={running}
-              aria-label="Run PHP code"
+              aria-label={mode === 'php' ? 'Run PHP code' : 'Run arazzo CLI'}
             >
               {running ? 'Running…' : 'Run'}
             </button>
@@ -135,8 +207,12 @@ export default function Playground() {
             ref={textareaRef}
             id="playground-code"
             className="playground__editor"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
+            value={mode === 'php' ? code : document}
+            onChange={(e) =>
+              mode === 'php'
+                ? setCode(e.target.value)
+                : setDocument(e.target.value)
+            }
             spellCheck={false}
             wrap="soft"
           />

@@ -10,6 +10,10 @@ import Playground from '@site/src/components/Playground'
 
 # Live PHP Playground
 
-Experiment with PHP 8.4 directly in your browser using [php-wasm](https://github.com/seanmorris/php-wasm). Everything runs locally in WebAssembly, and the browser sends no data to a server.
+Run PHP 8.4 snippets in your browser with [php-wasm](https://github.com/seanmorris/php-wasm). Everything runs in WebAssembly, and the browser sends no data to a server.
+
+Choose **PHP** to run a PHP snippet. Choose **arazzo CLI** to edit an Arazzo document and run `validate`, `list-workflows`, `explain`, `render`, or `run` against it.
+
+Package examples load their Composer dependencies on first use. Examples that make HTTP requests cannot run in the browser sandbox. Run those examples in a local PHP 8.4 environment.
 
 <Playground />

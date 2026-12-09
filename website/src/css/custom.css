@@ -465,6 +465,29 @@ a code {
 .playground__intro a:hover {
   color: var(--ifm-link-hover-color);
 }
+.playground__modes {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.playground__command {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.9rem;
+  background: var(--ifm-code-background);
+  color: var(--ifm-color-content);
+  border: 1px solid var(--ifm-color-border);
+  border-radius: 6px;
+}
+.playground__command:focus {
+  outline: none;
+  border-color: var(--ifm-color-primary);
+}
+.playground__run-btn {
+  margin-left: auto;
+}
 .playground__error {
   color: var(--arazzo-accent-text);
   background: #fff4e0;
