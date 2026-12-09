@@ -691,4 +691,27 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     await expect(page.locator('.prism-code a.code-class-link', { hasText: 'petstore' })).toHaveCount(0);
     await expect(page.locator('.prism-code a.code-class-link', { hasText: '$document' })).toHaveCount(0);
   });
+
+  test('animated GIF demos can be paused and resumed by clicking', async ({ page }) => {
+    await page.goto('/packages/cli/quickstart', { waitUntil: 'networkidle' });
+
+    const firstGif = page.locator('img[data-gif-marked="true"]').first();
+    await expect(firstGif).toBeVisible();
+    const gifSrc = await firstGif.getAttribute('src');
+    expect(gifSrc).toContain('.gif');
+
+    // Click to pause.
+    await firstGif.click();
+    await expect(firstGif).toHaveAttribute('data-gif-paused', 'true');
+    const pausedSrc = await firstGif.getAttribute('src');
+    expect(pausedSrc).not.toBe(gifSrc);
+    expect(pausedSrc).toMatch(/^data:image/);
+
+    // Click again to resume.
+    await firstGif.click();
+    await expect(firstGif).toHaveAttribute('data-gif-paused', 'false');
+    const resumedSrc = await firstGif.getAttribute('src');
+    expect(resumedSrc).not.toMatch(/^data:image/);
+    expect(resumedSrc).toMatch(/\.gif$/);
+  });
 });

@@ -852,3 +852,20 @@ a code {
     width: 100%;
   }
 }
+
+/* ===== Click-to-pause animated GIF demos ===== */
+img[data-gif-paused="true"] {
+  opacity: 0.6;
+  filter: grayscale(0.5);
+  cursor: pointer;
+}
+img[data-gif-paused="true"]:hover {
+  opacity: 0.75;
+}
+
+/* Reduce motion for users who prefer no animation */
+@media (prefers-reduced-motion: reduce) {
+  img[src*=".gif"] {
+    animation: none !important;
+  }
+}

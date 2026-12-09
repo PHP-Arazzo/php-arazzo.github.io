@@ -240,7 +240,11 @@ const config = {
 
   themes: ['@docusaurus/theme-mermaid'],
 
-  clientModules: ['./src/clientModules/d3-transition.js', './src/clientModules/gtm-noscript.js'],
+  clientModules: [
+    './src/clientModules/d3-transition.js',
+    './src/clientModules/gtm-noscript.js',
+    './src/clientModules/gif-controller.js',
+  ],
 
   themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ ({
     image: 'img/social-preview.png',
