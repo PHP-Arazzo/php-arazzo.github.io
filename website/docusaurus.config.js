@@ -244,7 +244,6 @@ const config = {
     './src/clientModules/d3-transition.js',
     './src/clientModules/gtm-noscript.js',
     './src/clientModules/gif-controller.js',
-    './src/clientModules/code-block-actions.js',
   ],
 
   themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ ({

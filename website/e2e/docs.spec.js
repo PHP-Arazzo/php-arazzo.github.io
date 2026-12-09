@@ -70,8 +70,6 @@ const ALL_DOC_PAGES = [
   '/packages/laravel/architecture',
 ];
 
-const PLAYGROUND_PATH = '/packages/document/playground';
-
 const MERMAID_PAGES = [
   { path: '/overview', name: 'Overview C4 architecture flowchart' },
   { path: '/architecture-and-execution', name: 'C4 component pipeline' },
@@ -699,7 +697,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     await expect(page.locator('.prism-code a.code-class-link', { hasText: '$document' })).toHaveCount(0);
   });
 
-  test('animated GIF demos can be paused and resumed by clicking', async ({ page }) => {
+  test('animated GIF demos freeze on the paused frame and resume', async ({ page }) => {
     await page.goto('/packages/cli/quickstart', { waitUntil: 'networkidle' });
 
     const firstGif = page.locator('img[data-gif-marked="true"]').first();
@@ -707,77 +705,105 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     const gifSrc = await firstGif.getAttribute('src');
     expect(gifSrc).toContain('.gif');
 
-    // Click to pause.
+    // Frame 0 (what canvas.drawImage always returns) — used to prove the frozen
+    // frame is NOT simply the first frame.
+    const frame0 = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await new Promise((r) => (img.complete ? r() : (img.onload = r)));
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/png');
+    }, gifSrc);
+
+    // Let the animation advance so the paused frame is not frame 0.
+    await page.waitForTimeout(1500);
+
     await firstGif.click();
     await expect(firstGif).toHaveAttribute('data-gif-paused', 'true');
-    const pausedSrc = await firstGif.getAttribute('src');
-    expect(pausedSrc).not.toBe(gifSrc);
-    expect(pausedSrc).toMatch(/^data:image/);
+    await expect
+      .poll(async () => (await firstGif.getAttribute('src')) || '')
+      .toMatch(/^data:image/);
 
-    // Click again to resume.
+    const pausedSrc = await firstGif.getAttribute('src');
+    expect(pausedSrc).toMatch(/^data:image/);
+    // The frozen frame must differ from frame 0 — this is the actual fix.
+    expect(pausedSrc).not.toBe(frame0);
+
+    // Click again to resume the animated GIF.
     await firstGif.click();
     await expect(firstGif).toHaveAttribute('data-gif-paused', 'false');
     const resumedSrc = await firstGif.getAttribute('src');
     expect(resumedSrc).not.toMatch(/^data:image/);
     expect(resumedSrc).toMatch(/\.gif$/);
+    expect(new URL(resumedSrc).pathname).toBe(new URL(gifSrc, page.url()).pathname);
   });
 
-  test('code blocks show copy + try-in-playground buttons on hover', async ({ page }) => {
+  test('code blocks have native copy/wrap plus a try-in-playground button', async ({
+    page,
+  }) => {
     await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
 
     const codeBlock = page.locator('.theme-code-block').first();
     await expect(codeBlock).toBeVisible();
 
-    // Buttons hidden by default, visible on hover
-    await expect(codeBlock.locator('.code-actions')).toHaveCSS('opacity', '0');
-    await codeBlock.hover();
-    await expect(codeBlock.locator('.code-actions')).toHaveCSS('opacity', '1');
+    // Native Docusaurus buttons are preserved; ours is added to the same group.
+    await expect(
+      codeBlock.getByRole('button', { name: 'Copy code to clipboard' }),
+    ).toHaveCount(1);
+    const playBtn = codeBlock.getByRole('button', { name: 'Try in playground' });
+    await expect(playBtn).toHaveCount(1);
 
-    const copyBtn = codeBlock.locator('.code-actions button').first();
-    await expect(copyBtn).toHaveAttribute('aria-label', 'Copy code to clipboard');
-
-    const playBtn = codeBlock.locator('.code-actions button').nth(1);
-    await expect(playBtn).toHaveAttribute('aria-label', 'Try in playground');
+    // Revealed on hover.
+    await playBtn.hover();
+    await expect(playBtn).toHaveCSS('opacity', '1');
   });
 
-  test('copy button copies code to clipboard', async ({ page }) => {
+  test('copy button preserves code newlines', async ({ page }) => {
     await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
 
     // Grant clipboard permissions (required in headless Chrome)
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    const codeBlock = page.locator('.theme-code-block').first();
-    await codeBlock.hover();
-    const copyBtn = codeBlock.locator('.code-actions button').first();
+    // Pick a multi-line PHP block so newline preservation is actually tested.
+    const codeBlock = page.locator('.theme-code-block', { hasText: '<?php' }).first();
+    const source = await codeBlock
+      .locator('.token-line')
+      .evaluateAll((els) => els.map((e) => e.textContent).join('\n'));
 
-    const codeText = await codeBlock.locator('code').textContent();
-    await copyBtn.click();
+    await codeBlock.hover();
+    await codeBlock.getByRole('button', { name: 'Copy code to clipboard' }).click();
 
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard).toBe(codeText);
+    expect(clipboard.trim()).toBe(source.trim());
+    expect(clipboard).toContain('\n'); // not flattened into one line
   });
 
-  test('try-in-playground button navigates to playground with code', async ({ page }) => {
+  test('try-in-playground button sends formatted code to the playground', async ({
+    page,
+  }) => {
     await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
 
-    const codeBlock = page.locator('.theme-code-block').first();
+    const codeBlock = page.locator('.theme-code-block', { hasText: '<?php' }).first();
+    const source = await codeBlock
+      .locator('.token-line')
+      .evaluateAll((els) => els.map((e) => e.textContent).join('\n'));
+
     await codeBlock.hover();
-    const playBtn = codeBlock.locator('.code-actions button').nth(1);
+    await codeBlock.getByRole('button', { name: 'Try in playground' }).click();
 
-    const codeText = await codeBlock.locator('code').textContent();
-    const expectedUrl = new URL(
-      PLAYGROUND_PATH + '?code=' + encodeURIComponent(codeText),
-      page.url(),
-    ).href;
+    await page.waitForURL(/\/packages\/document\/playground\?code=/);
 
-    await playBtn.click();
-    await expect(page).toHaveURL(expectedUrl);
-
-    // Client-side navigation renders the playground and prefills the editor,
-    // keeping the already-loaded php.wasm runtime warm (no full reload).
+    // Client-side navigation renders the playground and prefills the editor
+    // with correctly formatted (multi-line) code, keeping the runtime warm.
     const editor = page.locator('#playground-code');
     await expect(editor).toBeVisible({ timeout: 30_000 });
-    await expect(editor).toHaveValue(codeText, { timeout: 30_000 });
+    await expect
+      .poll(async () => (await editor.inputValue()).trim(), { timeout: 30_000 })
+      .toBe(source.trim());
+    expect(await editor.inputValue()).toContain('\n');
   });
 
   test('playground auto-initializes PHP runtime and prefills code from ?code=', async ({ page }) => {

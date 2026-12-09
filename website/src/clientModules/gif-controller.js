@@ -1,58 +1,139 @@
 /**
  * Click-to-pause for animated GIF demo images.
  *
- * State lives outside the DOM:
- *   pausedSet   — GIF src URLs currently paused (survives React re-renders)
- *   postersBySrc — captured poster frames keyed by GIF URL
+ * Problem: canvas.drawImage() of an animated GIF always yields frame 0 in
+ * Chromium, so a canvas "poster" resets to the first frame — useless for
+ * reading the run result. Instead we decode the GIF with ImageDecoder and pick
+ * the frame corresponding to the elapsed playback time at the moment of pause.
  *
- * When paused, the current frame is captured once via canvas and reused on
- * every React re-render, so the user sees the exact frame they paused on
- * (not frame 0 of a freshly re-created ).
+ * State lives outside the DOM:
+ *   pausedSet    — GIF src URLs currently paused (survives React re-renders)
+ *   postersBySrc — frozen frame (data URL) captured for the current pause
+ *   startBySrc   — playback sync point (ms) after a resume; first play uses
+ *                  the resource-timing responseEnd as the sync point
+ *   decoderCache — decoded frame durations per GIF URL (decoded once, lazily)
  *
  * Document-level event delegation handles clicks on existing and future imgs.
- * Runs after window.load so React hydration completes first. A
- * MutationObserver re-marks and re-applies pause state on SPA route changes.
+ * Runs after window.load so React hydration completes first. A MutationObserver
+ * re-marks and re-applies pause state on SPA route changes.
  */
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   const pausedSet = new Set();
   const postersBySrc = new Map();
+  const startBySrc = new Map();
+  const decoderCache = new Map();
 
-  function capturePoster(img, onPoster) {
-    if (!img.complete || img.naturalWidth === 0) {
-      img.addEventListener(
-        'load',
-        () => capturePoster(img, onPoster),
-        { once: true },
+  function resourceStart(src) {
+    try {
+      const entries = performance.getEntriesByName(src, 'resource');
+      const last = entries[entries.length - 1];
+      if (last && last.responseEnd > 0) return last.responseEnd;
+    } catch {
+      /* no resource timing */
+    }
+    return performance.now();
+  }
+
+  function elapsedUs(src) {
+    const start = startBySrc.has(src) ? startBySrc.get(src) : resourceStart(src);
+    return Math.max(0, (performance.now() - start) * 1000);
+  }
+
+  function getMeta(src) {
+    if (!decoderCache.has(src)) {
+      decoderCache.set(
+        src,
+        (async () => {
+          const res = await fetch(src);
+          const data = await res.arrayBuffer();
+          const decoder = new ImageDecoder({ data, type: 'image/gif' });
+          await decoder.tracks.ready;
+          await decoder.completed;
+          const count = decoder.tracks.selectedTrack.frameCount;
+          const durations = [];
+          for (let i = 0; i < count; i++) {
+            const { image } = await decoder.decode({ frameIndex: i });
+            durations.push(image.duration || 100000); // default 100ms
+            image.close();
+          }
+          const total = durations.reduce((a, b) => a + b, 0);
+          return { decoder, durations, total };
+        })(),
       );
+    }
+    return decoderCache.get(src);
+  }
+
+  function frameIndexAt(meta, us) {
+    const { durations, total } = meta;
+    if (!total) return 0;
+    let t = ((us % total) + total) % total;
+    let acc = 0;
+    for (let i = 0; i < durations.length; i++) {
+      acc += durations[i];
+      if (t < acc) return i;
+    }
+    return durations.length - 1;
+  }
+
+  async function renderFrame(src, us) {
+    const meta = await getMeta(src);
+    const { image } = await meta.decoder.decode({
+      frameIndex: frameIndexAt(meta, us),
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = image.displayWidth;
+    canvas.height = image.displayHeight;
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    image.close();
+    return canvas.toDataURL('image/png');
+  }
+
+  // Fallback when ImageDecoder is unavailable: frame 0 via canvas.
+  function captureFrame0(img, onPoster) {
+    if (!img.complete || img.naturalWidth === 0) {
+      img.addEventListener('load', () => captureFrame0(img, onPoster), {
+        once: true,
+      });
       return;
     }
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
+    canvas.getContext('2d').drawImage(img, 0, 0);
     onPoster(canvas.toDataURL('image/png'));
   }
 
-  function applyPause(img) {
-    const src = img.dataset.gifSrc || img.src;
-    if (!pausedSet.has(src)) return; // not paused — nothing to apply
-
-    const poster = postersBySrc.get(src);
-    if (poster) {
-      img.src = poster;
-    } else {
-      capturePoster(img, (dataUrl) => {
-        postersBySrc.set(src, dataUrl);
-        img.src = dataUrl;
-      });
-    }
+  function markPausedAttrs(img) {
     img.dataset.gifPaused = 'true';
     img.setAttribute('aria-pressed', 'true');
     img.title = 'Click to resume animation';
     img.setAttribute('aria-label', 'Resume animation');
+  }
+
+  function applyPause(img) {
+    const src = img.dataset.gifSrc || img.src;
+    if (!pausedSet.has(src)) return;
+
+    const cached = postersBySrc.get(src);
+    if (cached) {
+      img.src = cached;
+    } else if ('ImageDecoder' in window) {
+      renderFrame(src, elapsedUs(src))
+        .then((dataUrl) => {
+          postersBySrc.set(src, dataUrl);
+          if (pausedSet.has(src)) img.src = dataUrl;
+        })
+        .catch(() => {});
+    } else {
+      captureFrame0(img, (dataUrl) => {
+        postersBySrc.set(src, dataUrl);
+        img.src = dataUrl;
+      });
+    }
+    markPausedAttrs(img);
   }
 
   function toggleGif(img) {
@@ -60,19 +141,21 @@
       img.dataset.gifSrc = img.src;
     }
     const src = img.dataset.gifSrc; // stable key (original GIF URL)
-    const currentlyPaused = pausedSet.has(src);
 
-    if (currentlyPaused) {
-      // Resume: restore the animated GIF (keep poster for next pause).
+    if (pausedSet.has(src)) {
+      // Resume: restore the animated GIF from the start and reset the sync point.
       pausedSet.delete(src);
+      postersBySrc.delete(src);
+      startBySrc.set(src, performance.now());
       img.src = src;
       img.dataset.gifPaused = 'false';
       img.setAttribute('aria-pressed', 'false');
       img.title = 'Click to pause animation';
       img.setAttribute('aria-label', 'Pause animation');
     } else {
-      // Pause: capture current frame + record paused state.
+      // Pause: freeze the frame at the current playback position.
       pausedSet.add(src);
+      postersBySrc.delete(src); // recompute for this pause moment
       applyPause(img);
     }
   }
@@ -127,7 +210,7 @@
   }
 
   // Re-mark GIFs added by Docusaurus SPA route changes / client re-renders,
-  // re-applying the stored poster if that GIF URL is paused.
+  // re-applying the stored frozen frame if that GIF URL is paused.
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
       for (const node of m.addedNodes) {
