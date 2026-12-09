@@ -1,23 +1,23 @@
 /**
  * Click-to-pause for animated GIF demo images.
  *
- * State lives outside the DOM in a Set keyed by GIF src URL, so the pause
- * state survives React re-rendering (which recreates  elements and
- * wipes any attributes we set on them).
+ * State lives outside the DOM:
+ *   pausedSet   — GIF src URLs currently paused (survives React re-renders)
+ *   postersBySrc — captured poster frames keyed by GIF URL
+ *
+ * When paused, the current frame is captured once via canvas and reused on
+ * every React re-render, so the user sees the exact frame they paused on
+ * (not frame 0 of a freshly re-created ).
  *
  * Document-level event delegation handles clicks on existing and future imgs.
- * The paused frame is captured client-side via canvas — no extra assets or
- * dependencies.
- *
  * Runs after window.load so React hydration completes first. A
- * MutationObserver re-marks and re-applies pause state to imgs added by
- * Docusaurus SPA route changes / client re-renders.
+ * MutationObserver re-marks and re-applies pause state on SPA route changes.
  */
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-  // GIF src URLs that are currently paused. Survives React re-renders.
   const pausedSet = new Set();
+  const postersBySrc = new Map();
 
   function capturePoster(img, onPoster) {
     if (!img.complete || img.naturalWidth === 0) {
@@ -37,16 +37,15 @@
   }
 
   function applyPause(img) {
-    if (!img.dataset.gifSrc) {
-      img.dataset.gifSrc = img.src;
-    }
-    if (!pausedSet.has(img.dataset.gifSrc)) return; // not paused — nothing to apply
+    const src = img.dataset.gifSrc || img.src;
+    if (!pausedSet.has(src)) return; // not paused — nothing to apply
 
-    if (img.dataset.gifPoster) {
-      img.src = img.dataset.gifPoster;
+    const poster = postersBySrc.get(src);
+    if (poster) {
+      img.src = poster;
     } else {
       capturePoster(img, (dataUrl) => {
-        img.dataset.gifPoster = dataUrl;
+        postersBySrc.set(src, dataUrl);
         img.src = dataUrl;
       });
     }
@@ -64,7 +63,7 @@
     const currentlyPaused = pausedSet.has(src);
 
     if (currentlyPaused) {
-      // Resume: restore the animated GIF.
+      // Resume: restore the animated GIF (keep poster for next pause).
       pausedSet.delete(src);
       img.src = src;
       img.dataset.gifPaused = 'false';
@@ -72,7 +71,7 @@
       img.title = 'Click to pause animation';
       img.setAttribute('aria-label', 'Pause animation');
     } else {
-      // Pause: capture first frame + record paused state.
+      // Pause: capture current frame + record paused state.
       pausedSet.add(src);
       applyPause(img);
     }
@@ -102,7 +101,11 @@
     img.style.cursor = 'pointer';
     img.setAttribute('role', 'button');
     img.tabIndex = 0;
-    if (pausedSet.has(img.dataset.gifSrc || img.src)) {
+    if (img.dataset.gifSrc) {
+      img.src = img.dataset.gifSrc; // ensure original animated src on first mark
+    }
+    const src = img.dataset.gifSrc || img.src;
+    if (pausedSet.has(src)) {
       applyPause(img);
     } else {
       img.dataset.gifPaused = 'false';
@@ -124,7 +127,7 @@
   }
 
   // Re-mark GIFs added by Docusaurus SPA route changes / client re-renders,
-  // re-applying pause state if that GIF URL is paused.
+  // re-applying the stored poster if that GIF URL is paused.
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
       for (const node of m.addedNodes) {
