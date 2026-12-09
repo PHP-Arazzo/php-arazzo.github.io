@@ -77,6 +77,25 @@ echo greet(42) . "\\n";
     await expect(output).not.toContainText('Fatal error');
   });
 
+  test('shows a clear notice for Composer package examples', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
+
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
+
+    await page.locator('#playground-code').fill(`<?php
+declare(strict_types=1);
+require __DIR__ . '/vendor/autoload.php';
+use Alama\\Arazzo\\Document\\Document;
+$facade = Document::make();
+`);
+    await page.getByRole('button', { name: 'Run PHP code' }).click();
+
+    const output = page.locator('.playground__output');
+    await expect(output).toContainText('Composer package', { timeout: 10_000 });
+    await expect(output).not.toContainText('Fatal error');
+    await expect(output).not.toContainText('vendor/autoload.php');
+  });
+
   test('reports syntax errors cleanly in output panel', async ({ page }) => {
     await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 

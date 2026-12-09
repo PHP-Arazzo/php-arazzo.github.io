@@ -38,6 +38,13 @@ async function initPhp() {
   return initPromise;
 }
 
+const PACKAGE_NOTICE = `This example uses the php-arazzo Composer package.
+
+The in-browser playground runs standalone PHP 8.4 only — there is no Composer
+autoloader or vendor/ directory. Install the package and run this example in
+your local PHP 8.4 environment (see the Installation guide).
+`;
+
 /**
  * Run PHP code client-side via php.wasm (PHP 8.4).
  * Uses set_exception_handler() instead of wrapping user code inside a
@@ -45,6 +52,29 @@ async function initPhp() {
  * remain valid PHP syntax.
  */
 export async function runPhp(code) {
+  let trimmed = code.replace(/^\s*<\?php\s*/i, '');
+
+  // php.wasm prepends its own bootstrap before user code, so
+  // `declare(strict_types=1)` can never be the first statement and always
+  // triggers a fatal error. Drop a leading one so snippets still run.
+  // (Comments/blank lines before it are allowed and also removed.)
+  trimmed = trimmed.replace(
+    /^\s*(?:(?:\/\/[^\n]*\n)|(?:\/\*[\s\S]*?\*\/)|\s)*declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;/i,
+    '',
+  );
+
+  // Composer autoload requires cannot resolve in the wasm filesystem.
+  trimmed = trimmed.replace(
+    /^[ \t]*(?:require|require_once|include|include_once)\b[^;]*autoload\.php[^;]*;[ \t]*$/gim,
+    '',
+  );
+
+  // Package examples can't run without the library. Say so instead of showing
+  // a raw "class not found" fatal from the wasm runtime.
+  if (/Alama\\Arazzo\\/.test(trimmed)) {
+    return { stdout: PACKAGE_NOTICE, stderr: '', error: null, exitCode: 0 };
+  }
+
   const instance = await initPhp();
 
   const stdout = [];
@@ -61,17 +91,6 @@ export async function runPhp(code) {
   instance.addEventListener('error', onError);
 
   try {
-    let trimmed = code.replace(/^\s*<\?php\s*/i, '');
-
-    // php.wasm prepends its own bootstrap before user code, so
-    // `declare(strict_types=1)` can never be the first statement and always
-    // triggers a fatal error. Drop a leading one so snippets still run.
-    // (Comments/blank lines before it are allowed and also removed.)
-    trimmed = trimmed.replace(
-      /^\s*(?:(?:\/\/[^\n]*\n)|(?:\/\*[\s\S]*?\*\/)|\s)*declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;/i,
-      '',
-    );
-
     const wrapped = `<?php
 set_exception_handler(static function (\\Throwable $e): void {
     fwrite(STDERR, "Error: " . $e->getMessage() . "\\n");
