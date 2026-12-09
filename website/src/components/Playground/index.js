@@ -41,27 +41,17 @@ export default function Playground() {
   const [running, setRunning] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(null);
+  const [initializing, setInitializing] = useState(false);
   const textareaRef = useRef(null);
 
-  // Prefill editor from ?code= URL param when docs link to an example.
-  // URLSearchParams.get() already decodes percent-encoding once.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const codeParam = params.get('code');
-    if (codeParam) {
-      setCode(codeParam);
-    }
-  }, []);
-
-  const handleRun = useCallback(async () => {
+  const handleRun = useCallback(async (codeToRun = code) => {
     setRunning(true);
     setLoadError(null);
     setError(null);
     setOutput('');
 
     try {
-      const result = await runPhp(code);
+      const result = await runPhp(codeToRun);
       setOutput(result.stdout || result.stderr || '(no output)');
       if (result.error) {
         setError(result.error);
@@ -76,6 +66,24 @@ export default function Playground() {
       setRunning(false);
     }
   }, [code]);
+
+  // Prefill editor from ?code= URL param when docs link to an example.
+  // URLSearchParams.get() already decodes percent-encoding once.
+  // Initialize the runtime lazily: auto-run only when ?code= is present, so
+  // users who visit the playground without a snippet don't wait for wasm.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = params.get('code');
+    if (codeParam) {
+      setCode(codeParam);
+      setInitializing(true);
+      handleRun(codeParam);
+    } else {
+      setLoaded(true);
+      setInitializing(false);
+    }
+  }, []);
 
   return (
     <section className="playground" aria-labelledby="playground-title">
@@ -95,14 +103,10 @@ export default function Playground() {
         <code>php-arazzo/arazzo-document</code> run locally in your PHP 8.4 environment.)
       </p>
 
-      {!loaded && !loadError && (
-        <button
-          className="button button--primary button--lg playground__load-btn"
-          onClick={handleRun}
-          disabled={running}
-        >
-          {running ? 'Initializing PHP 8.4…' : 'Initialize PHP runtime'}
-        </button>
+      {!loaded && !loadError && initializing && (
+        <div className="playground__loading">
+          Initializing PHP 8.4 runtime…
+        </div>
       )}
 
       {loadError && (
@@ -119,7 +123,7 @@ export default function Playground() {
             </label>
             <button
               className="button button--secondary playground__run-btn"
-              onClick={handleRun}
+              onClick={() => handleRun()}
               disabled={running}
               aria-label="Run PHP code"
             >

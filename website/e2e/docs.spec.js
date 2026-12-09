@@ -70,6 +70,8 @@ const ALL_DOC_PAGES = [
   '/packages/laravel/architecture',
 ];
 
+const PLAYGROUND_PATH = '/packages/document/playground';
+
 const MERMAID_PAGES = [
   { path: '/overview', name: 'Overview C4 architecture flowchart' },
   { path: '/architecture-and-execution', name: 'C4 component pipeline' },
@@ -244,7 +246,12 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await tryLink.click();
 
     await page.waitForURL(/\/packages\/document\/playground\?code=/);
-    await page.getByRole('button', { name: 'Initialize PHP runtime' }).click();
+
+    // Runtime auto-initializes on mount — no manual init button
+    await expect(page.locator('.playground__load-btn')).toHaveCount(0);
+
+    // Wait for editor (auto-init complete)
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
 
     const output = page.locator('.playground__output');
     await expect(output).toContainText('Title: User Lookup', { timeout: 30_000 });
@@ -713,5 +720,84 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     const resumedSrc = await firstGif.getAttribute('src');
     expect(resumedSrc).not.toMatch(/^data:image/);
     expect(resumedSrc).toMatch(/\.gif$/);
+  });
+
+  test('code blocks show copy + try-in-playground buttons on hover', async ({ page }) => {
+    await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
+
+    const codeBlock = page.locator('.theme-code-block').first();
+    await expect(codeBlock).toBeVisible();
+
+    // Buttons hidden by default, visible on hover
+    await expect(codeBlock.locator('.code-actions')).toHaveCSS('opacity', '0');
+    await codeBlock.hover();
+    await expect(codeBlock.locator('.code-actions')).toHaveCSS('opacity', '1');
+
+    const copyBtn = codeBlock.locator('.code-actions button').first();
+    await expect(copyBtn).toHaveAttribute('aria-label', 'Copy code to clipboard');
+
+    const playBtn = codeBlock.locator('.code-actions button').nth(1);
+    await expect(playBtn).toHaveAttribute('aria-label', 'Try in playground');
+  });
+
+  test('copy button copies code to clipboard', async ({ page }) => {
+    await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
+
+    // Grant clipboard permissions (required in headless Chrome)
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    const codeBlock = page.locator('.theme-code-block').first();
+    await codeBlock.hover();
+    const copyBtn = codeBlock.locator('.code-actions button').first();
+
+    const codeText = await codeBlock.locator('code').textContent();
+    await copyBtn.click();
+
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clipboard).toBe(codeText);
+  });
+
+  test('try-in-playground button navigates to playground with code', async ({ page }) => {
+    await page.goto('/packages/expression/quickstart', { waitUntil: 'networkidle' });
+
+    const codeBlock = page.locator('.theme-code-block').first();
+    await codeBlock.hover();
+    const playBtn = codeBlock.locator('.code-actions button').nth(1);
+
+    const codeText = await codeBlock.locator('code').textContent();
+    const expectedUrl = new URL(
+      PLAYGROUND_PATH + '?code=' + encodeURIComponent(codeText),
+      page.url(),
+    ).href;
+
+    await playBtn.click();
+    await expect(page).toHaveURL(expectedUrl);
+
+    // Client-side navigation renders the playground and prefills the editor,
+    // keeping the already-loaded php.wasm runtime warm (no full reload).
+    const editor = page.locator('#playground-code');
+    await expect(editor).toBeVisible({ timeout: 30_000 });
+    await expect(editor).toHaveValue(codeText, { timeout: 30_000 });
+  });
+
+  test('playground auto-initializes PHP runtime and prefills code from ?code=', async ({ page }) => {
+    const sampleCode = '<?php echo "hello world";';
+    await page.goto(
+      '/packages/document/playground?code=' + encodeURIComponent(sampleCode),
+      { waitUntil: 'networkidle' },
+    );
+
+    // No manual init button — runtime auto-initializes on mount
+    await expect(page.locator('.playground__load-btn')).toHaveCount(0);
+
+    // Editor is prefilled with the ?code= value
+    const editor = page.locator('#playground-code');
+    await expect(editor).toHaveValue(sampleCode);
+
+    // Wait for runtime to finish loading
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.playground__loading');
+      return !el || el.offsetParent === null;
+    }, { timeout: 30000 });
   });
 });
