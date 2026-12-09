@@ -61,7 +61,17 @@ export async function runPhp(code) {
   instance.addEventListener('error', onError);
 
   try {
-    const trimmed = code.replace(/^\s*<\?php\s*/i, '');
+    let trimmed = code.replace(/^\s*<\?php\s*/i, '');
+
+    // php.wasm prepends its own bootstrap before user code, so
+    // `declare(strict_types=1)` can never be the first statement and always
+    // triggers a fatal error. Drop a leading one so snippets still run.
+    // (Comments/blank lines before it are allowed and also removed.)
+    trimmed = trimmed.replace(
+      /^\s*(?:(?:\/\/[^\n]*\n)|(?:\/\*[\s\S]*?\*\/)|\s)*declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;/i,
+      '',
+    );
+
     const wrapped = `<?php
 set_exception_handler(static function (\\Throwable $e): void {
     fwrite(STDERR, "Error: " . $e->getMessage() . "\\n");

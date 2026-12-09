@@ -56,6 +56,27 @@ echo 'Year: ' . $dt->format('Y') . "\\n";
     await expect(output).not.toContainText('Parse error');
   });
 
+  test('supports a leading declare(strict_types=1) without fatal error', async ({ page }) => {
+    await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
+
+    await expect(page.locator('#playground-code')).toBeVisible({ timeout: 30_000 });
+
+    await page.locator('#playground-code').fill(`<?php
+declare(strict_types=1);
+
+function greet(int $n): string {
+    return "hi " . $n;
+}
+echo greet(42) . "\\n";
+`);
+    await page.getByRole('button', { name: 'Run PHP code' }).click();
+
+    const output = page.locator('.playground__output');
+    await expect(output).toContainText('hi 42', { timeout: 10_000 });
+    await expect(output).not.toContainText('strict_types');
+    await expect(output).not.toContainText('Fatal error');
+  });
+
   test('reports syntax errors cleanly in output panel', async ({ page }) => {
     await page.goto(PLAYGROUND_URL, { waitUntil: 'networkidle' });
 
