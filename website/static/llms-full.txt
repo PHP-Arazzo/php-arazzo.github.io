@@ -5,7 +5,7 @@ Index: https://php-arazzo.github.io/llms.txt
 Website: https://php-arazzo.github.io/
 Monorepo: https://github.com/PHP-Arazzo/php-arazzo
 Laravel Bridge: https://github.com/PHP-Arazzo/laravel-arazzo
-Pages: 55
+Pages: 69
 
 ---
 
@@ -19,7 +19,7 @@ Summary: C4 architecture and package map of the php-arazzo ecosystem for PHP 8.4
 
 `php-arazzo` is an independent PHP 8.4+ implementation of the [Arazzo Specification](https://spec.openapis.org/arazzo/latest.html) for versions **1.0.x**, **1.1.x**, and **1.2.x**. It parses, validates, resolves, and executes multi-step API workflows across OpenAPI, AsyncAPI, SOAP/WSDL, and Protobuf RPC services.
 
-All 11 core packages live in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo under the `Alama\Arazzo\` PSR-4 namespace. The Laravel bridge lives in [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) under `Alama\Arazzo\Laravel\`.
+All 11 core packages live in [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) under the `Alama\Arazzo\` namespace. Official framework bridges live in standalone repositories under `PHPArazzo\{Framework}\`.
 
 ## C4 Container Architecture
 
@@ -51,10 +51,16 @@ flowchart LR
         rpc["arazzo-protocol-rpc<br/>gRPC, gRPC-Web, Twirp, Connect"]
     end
 
-    subgraph Entry ["Entry Points & Integrations"]
+    subgraph Entry ["Entry Points"]
         core["arazzo-core<br/>Arazzo::make() & arazzo()"]
         cli["arazzo-cli<br/>vendor/bin/arazzo"]
-        laravel["laravel-arazzo<br/>Queues, Redis Locks, Eloquent, Webhooks"]
+    end
+
+    subgraph Integrations ["Framework Bridges"]
+        laravel["laravel-arazzo<br/>Laravel 11–13 (Alpha)"]
+        drupal["drupal-arazzo<br/>Drupal 11 + Drush 13 (Alpha)"]
+        symfony["symfony-arazzo<br/>Symfony 6.4–8 (Planned)"]
+        magento2["magento2-arazzo<br/>Magento 2.4.8+ (Planned)"]
     end
 
     doc --> contracts
@@ -72,6 +78,9 @@ flowchart LR
     core --> http
     cli --> core
     laravel --> core
+    drupal --> core
+    symfony --> core
+    magento2 --> core
 ```
 
 ## Ecosystem Package Map
@@ -87,11 +96,21 @@ Every monorepo package requires **PHP `^8.4`** and uses Composer vendor `php-ara
 | [php-arazzo/arazzo-engine](https://php-arazzo.github.io/packages/engine/architecture) | `Alama\Arazzo\Engine\` / `Runtime\` | Step state machine, request compiler, backoff policies, state stores, locks, and OpenTelemetry |
 | [php-arazzo/arazzo-runner](https://php-arazzo.github.io/packages/runner/installation) | `Alama\Arazzo\Runner\` | Execute workflows synchronously (`Runner`) or durably (`AsyncRunner`) with preflight and PSR-14 events |
 | [php-arazzo/arazzo-protocol-http](https://php-arazzo.github.io/packages/protocols/http-how-to) | `Alama\Arazzo\Protocol\Http\` | HTTP/OpenAPI and AsyncAPI executors, schema validation, rate limiting, outbound safety, and idempotency |
-| [php-arazzo/arazzo-protocol-soap](https://php-arazzo.github.io/packages/protocols/soap-how-to) | `Alama\Arazzo\Protocol\Soap\` | WSDL normalizer, SOAP envelope executor, XSD response validator, and `step.wsdl_step` rule |
+| [php-arazzo/arazzo-protocol-soap](https://php-arazzo.github.io/packages/protocols/soap-how-to) | `Alama\Arazzo\Protocol\Soap\` | WSDL normalizer, SOAP envelope executor, XSD response validation, and `step.wsdl_step` rule |
 | [php-arazzo/arazzo-protocol-rpc](https://php-arazzo.github.io/packages/protocols/rpc-how-to) | `Alama\Arazzo\Protocol\Rpc\` | Protobuf normalizer, gRPC/gRPC-Web/Twirp/Connect executor, and `step.rpc_step` rule |
 | [php-arazzo/arazzo-contracts](https://php-arazzo.github.io/packages/contracts/dto-and-ports-reference) | `Alama\Arazzo\Contracts\` | Shared DTOs (`ArazzoDocument`, `Workflow`, `Step`), port interfaces, policies, and plugin attributes |
 | [php-arazzo/arazzo-cli](https://php-arazzo.github.io/packages/cli/installation) | `Alama\Arazzo\Cli\` | Console binary (`vendor/bin/arazzo`) with `validate`, `run`, `list-workflows`, `explain`, and `render` |
-| [php-arazzo/laravel-arazzo](https://php-arazzo.github.io/packages/laravel/quickstart) | `Alama\Arazzo\Laravel\` | Laravel service providers, Eloquent stores, Redis hot state and locks, queue driver, and webhook resume |
+
+## Official Framework Bridges
+
+Compare milestones, ports, and configuration in the [Framework Bridges Overview](https://php-arazzo.github.io/integrations/overview):
+
+| Bridge | Namespace | Status |
+|---|---|---|
+| [php-arazzo/laravel-arazzo](https://php-arazzo.github.io/integrations/laravel/quickstart) | `PHPArazzo\Laravel\` | `1.0.0-alpha.1` (Active) |
+| [php-arazzo/drupal-arazzo](https://php-arazzo.github.io/integrations/drupal/quickstart) | `PHPArazzo\Drupal\` + `Drupal\arazzo\` | `1.0.0-alpha.1` (Active) |
+| [php-arazzo/symfony-arazzo](https://php-arazzo.github.io/integrations/symfony/installation-and-config) | `PHPArazzo\Symfony\` | `1.0.0-alpha` (Planned skeleton) |
+| [php-arazzo/magento2-arazzo](https://php-arazzo.github.io/integrations/magento2/installation-and-config) | `PHPArazzo\Magento2\` | `1.0.0-alpha` (Planned skeleton) |
 
 ## Why Decouple Parsing from Execution?
 
@@ -103,12 +122,13 @@ Separating `document`, `expression`, `sources`, `engine`, and `runner` lets team
 
 ## Live Execution Output
 
-_Verified live terminal demo: Live execution of `Arazzo::make()` auto-discovering protocol plugins, loading petstore-workflow.arazzo.yaml, and running preflight validation._
+_Verified live terminal demo: Live execution of Arazzo::make() auto-discovering protocol plugins, loading petstore-workflow.arazzo.yaml, and running preflight validation._
 ## Where to Go Next
 
 - Follow the 5-minute [Getting Started tutorial](./getting-started) to execute a multi-step workflow with `arazzo-core`.
 - Read [Architecture & Execution Models](./architecture-and-execution) to compare synchronous `Runner` and durable `AsyncRunner`.
-- Inspect [Versioning](./versioning) for PHP 8.4+ constraints and monorepo installation.
+- Inspect [Framework Bridges Overview](https://php-arazzo.github.io/integrations/overview) for Laravel, Drupal, Symfony, and Magento 2 parity.
+- Inspect [Versioning](./versioning) for PHP 8.4+ constraints and lockstep milestones.
 
 ---
 
@@ -279,7 +299,7 @@ _Verified live terminal demo: Live execution of the 5-minute Getting Started wor
 
 - Replace the `MockHandler` with `new Client()` to call live HTTP endpoints.
 - Read [Architecture & Execution Models](./architecture-and-execution) to pick between `Runner` and `AsyncRunner`.
-- Explore [Durable Workflows](https://php-arazzo.github.io/packages/runner/durable-workflows) or [Laravel Quickstart](https://php-arazzo.github.io/packages/laravel/quickstart) for queued production workloads.
+- Explore [Durable Workflows](https://php-arazzo.github.io/packages/runner/durable-workflows) or [Framework Bridges](https://php-arazzo.github.io/integrations/overview) for queued production workloads.
 
 ---
 
@@ -345,7 +365,9 @@ _Verified live terminal demo: Live execution comparing synchronous Runner prefli
 - [Engine Architecture](https://php-arazzo.github.io/packages/engine/architecture)
 - [Step Lifecycle](https://php-arazzo.github.io/packages/runner/step-lifecycle)
 - [Plugin Discovery](https://php-arazzo.github.io/packages/contracts/plugin-discovery)
-- [Laravel Bridge Architecture](https://php-arazzo.github.io/packages/laravel/architecture)
+- [Framework Bridges Overview](https://php-arazzo.github.io/integrations/overview)
+- [Laravel Bridge Architecture](https://php-arazzo.github.io/integrations/laravel/architecture-and-cli)
+- [Drupal Bridge Architecture](https://php-arazzo.github.io/integrations/drupal/architecture-and-cli)
 
 ---
 
@@ -353,22 +375,22 @@ _Verified live terminal demo: Live execution comparing synchronous Runner prefli
 URL: https://php-arazzo.github.io/versioning
 Markdown: https://php-arazzo.github.io/md/versioning.md
 Diátaxis: reference
-Summary: Release versions, PHP requirements, and monorepo installation reference for php-arazzo
+Summary: Lockstep release versions, PHP requirements, and installation reference for php-arazzo core and framework bridges
 
 # Versioning
 
-All 11 packages in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) monorepo share a lockstep version and require **PHP `^8.4`**.
+All 11 core packages in [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/php-arazzo) and the four official framework bridges follow lockstep `1.0.0` milestones on **PHP `^8.4`**.
 
 ## Release Matrix
 
-| Property | Monorepo (`php-arazzo`) | Laravel Bridge (`laravel-arazzo`) |
-|---|---|---|
-| Current version | `1.0.0-alpha.1` | `2.0.0-alpha.1` |
-| Composer package prefix | `php-arazzo/arazzo-*` | `alama/laravel-arazzo` |
-| PHP requirement | `^8.4` | `^8.4` |
-| Supported Arazzo specs | `1.0.x`, `1.1.x`, `1.2.x` | `1.0.x`, `1.1.x`, `1.2.x` |
-| Stability | Pre-release (`alpha`) | Pre-release (`alpha`) |
-| License | MIT | MIT |
+| Property | Core Monorepo | Laravel Bridge | Drupal Bridge | Symfony Bridge | Magento 2 Bridge |
+|---|---|---|---|---|---|
+| Composer package | `php-arazzo/arazzo-*` | `php-arazzo/laravel-arazzo` | `php-arazzo/drupal-arazzo` | `php-arazzo/symfony-arazzo` | `php-arazzo/magento2-arazzo` |
+| Current version | `1.0.0-alpha.1` | `1.0.0-alpha.1` | `1.0.0-alpha.1` | `1.0.0-alpha.0` (skeleton) | `1.0.0-alpha.0` (skeleton) |
+| PHP requirement | `^8.4` | `^8.4` | `^8.4` | `^8.4` | `^8.4` |
+| Framework target | Framework-agnostic | Laravel `11–13` | Drupal `^11.1` / Drush `^13` | Symfony `6.4 / 7 / 8` | Magento `2.4.8+` |
+| Supported Arazzo specs | `1.0.x`, `1.1.x`, `1.2.x` | `1.0.x`, `1.1.x`, `1.2.x` | `1.0.x`, `1.1.x`, `1.2.x` | `1.0.x`, `1.1.x`, `1.2.x` | `1.0.x`, `1.1.x`, `1.2.x` |
+| License | MIT | MIT | MIT | MIT | MIT |
 
 ## Composer Package Names
 
@@ -385,7 +407,10 @@ All 11 packages in the [`PHP-Arazzo/php-arazzo`](https://github.com/PHP-Arazzo/p
 | `php-arazzo/arazzo-protocol-rpc` | Protobuf RPC protocol plugin |
 | `php-arazzo/arazzo-contracts` | Shared DTOs, interfaces, policies, and plugin attributes |
 | `php-arazzo/arazzo-cli` | Console binary (`vendor/bin/arazzo`) |
-| `alama/laravel-arazzo` | Laravel service providers, Eloquent, Redis, and queue bridge |
+| `php-arazzo/laravel-arazzo` | Laravel service providers, Eloquent, Redis, and queue bridge |
+| `php-arazzo/drupal-arazzo` | Drupal 11 module, config entities, custom tables, cron worker, and Drush CLI |
+| `php-arazzo/symfony-arazzo` | Symfony bundle, Doctrine DBAL, Cache, Lock, Messenger, and Console CLI (planned) |
+| `php-arazzo/magento2-arazzo` | Magento 2 module, declarative schema, MessageQueue, Cron, and CLI (planned) |
 
 ## Installation Constraints
 
@@ -417,14 +442,14 @@ Or link a local monorepo clone via Composer path repositories:
 
 | Bump | Scope |
 |---|---|
-| `1.0.0-alpha.x` / `beta.x` / `rc.x` | Pre-release milestones while stabilizing the 1.0 public API |
+| `1.0.0-alpha.x` / `beta.x` / `rc.x` | Pre-release milestones while stabilizing the 1.0 public API and bridge parity |
 | Patch (`1.0.x`) | Bug fixes and non-breaking validation rules |
 | Minor (`1.x.0`) | New features, protocol extensions, or Arazzo spec additions |
 | Major (`x.0.0`) | Breaking changes to public interfaces in `Alama\Arazzo\Contracts\` or facades |
 
 ## Documentation Versions
 
-Use the version dropdown in the top navigation bar to switch between the released snapshot (`1.0.0-alpha.1`) and unreleased docs (`Next`).
+Use the version dropdown in the top navigation bar to switch between released snapshots (`1.0.0-alpha.2`, `1.0.0-alpha.1`) and unreleased docs (`Next`).
 
 ---
 
@@ -452,7 +477,10 @@ Open issues in the repository that owns the affected component:
 |---|---|
 | PHP packages and `vendor/bin/arazzo` CLI | [`PHP-Arazzo/php-arazzo/issues`](https://github.com/PHP-Arazzo/php-arazzo/issues) |
 | Documentation pages, links, or demos | [`PHP-Arazzo/php-arazzo.github.io/issues`](https://github.com/PHP-Arazzo/php-arazzo.github.io/issues) |
-| Laravel bridge (`alama/laravel-arazzo`) | [`PHP-Arazzo/laravel-arazzo/issues`](https://github.com/PHP-Arazzo/laravel-arazzo/issues) |
+| Laravel bridge (`php-arazzo/laravel-arazzo`) | [`PHP-Arazzo/laravel-arazzo/issues`](https://github.com/PHP-Arazzo/laravel-arazzo/issues) |
+| Drupal bridge (`php-arazzo/drupal-arazzo`) | [`PHP-Arazzo/drupal-arazzo/issues`](https://github.com/PHP-Arazzo/drupal-arazzo/issues) |
+| Symfony bridge (`php-arazzo/symfony-arazzo`) | [`PHP-Arazzo/symfony-arazzo/issues`](https://github.com/PHP-Arazzo/symfony-arazzo/issues) |
+| Magento 2 bridge (`php-arazzo/magento2-arazzo`) | [`PHP-Arazzo/magento2-arazzo/issues`](https://github.com/PHP-Arazzo/magento2-arazzo/issues) |
 
 ## Edit Documentation
 
@@ -467,7 +495,13 @@ npm start
 
 3. Edit pages under `website/docs/` and set `diataxis: tutorial | how-to | reference | explanation` in YAML frontmatter.
 4. Keep every page in one Diátaxis mode, use active voice, keep sentences at 25 words or fewer, and avoid semicolons in prose.
-5. Sync current-release changes to `website/versioned_docs/version-1.0.0-alpha.1/`.
+5. Sync current-release changes to the latest `website/versioned_docs/version-*/` snapshot.
+
+The `playground:bundle` script generates the package bundle. Do not commit the output file. Run the script before the package playground tests:
+
+```bash
+npm run playground:bundle
+```
 
 ## Regenerate Live Execution Demo GIFs
 
@@ -1472,10 +1506,152 @@ try {
 }
 ```
 
+## Recipe 4: Parse an Arazzo Document from a YAML String
+
+1. Build the document with `Document::make()->loadFromYaml()`.
+2. Read `info.title`, `arazzo` version, and the first workflow's step count:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: User Lookup
+  version: 1.0.0
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $workflow = $document->workflows->findWorkflow('get-user');
+
+    echo "Parsed: {$document->info->title} (Arazzo {$document->arazzo})" . PHP_EOL;
+    echo "Workflow: {$workflow->workflowId} · " . count($workflow->steps) . " step(s)" . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 5: Validate a Document and List Rule Errors
+
+1. Load the document and run `validate()`.
+2. Print each error's rule code, path, and message:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+workflows:
+  - workflowId: wf
+    steps:
+      - stepId: s1
+        operationId: api.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $result = $document->validate($document);
+
+    echo $result->isValid() ? 'Valid' : 'Invalid';
+    echo ' · ' . count($result->errors) . ' error(s)' . PHP_EOL;
+    foreach ($result->errors as $error) {
+        echo "  [{$error->code}] {$error->path}: {$error->message}" . PHP_EOL;
+    }
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 6: List Every Validation Rule the Engine Ships
+
+1. Iterate `RuleSet::default()->rules()`.
+2. Print each rule's stable code:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Validator\RuleSet;
+
+foreach (RuleSet::default()->rules() as $rule) {
+    echo $rule->code() . PHP_EOL;
+}
+```
+
+## Recipe 7: Resolve a Step's Operation Target
+
+1. Load the document and find the step.
+2. Resolve it through `OpenApiOperationResolver::make()->resolve()`.
+3. Print the normalised HTTP method and path:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+sourceDescriptions:
+  - name: usersApi
+    url: https://api.example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $step = $document->workflows->findWorkflow('get-user')->steps->first();
+    $handle = OpenApiOperationResolver::make()->resolve($step, $document);
+
+    echo strtoupper($handle->operation->normalized->method) . ' ' . $handle->operation->normalized->path . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
 ## Verification
 
 1. Run Recipe 2 against `workflow.arazzo.yaml` and assert both `login` and `fetchProfile` print without errors.
 2. Remove `successCriteria` from `login`, run Recipe 3, and assert `step.http_missing_success_criteria` fails validation.
+3. Run Recipe 4 and assert it prints `Parsed: User Lookup (Arazzo 1.0.0)`.
+4. Run Recipe 6 and assert it prints at least one rule code.
+5. Run Recipe 7 and assert it prints a method and path (e.g. `GET /users/{id}`).
 
 ---
 
@@ -1487,7 +1663,11 @@ Summary: Run PHP 8.4 snippets directly in your browser via php-wasm
 
 # Live PHP Playground
 
-Experiment with PHP 8.4 directly in your browser using [php-wasm](https://github.com/seanmorris/php-wasm). Everything runs locally in WebAssembly, and the browser sends no data to a server.
+Run PHP 8.4 snippets in your browser with [php-wasm](https://github.com/seanmorris/php-wasm). Everything runs in WebAssembly, and the browser sends no data to a server.
+
+Choose **PHP** to run a PHP snippet. Choose **arazzo CLI** to edit an Arazzo document and run `validate`, `list-workflows`, `explain`, `render`, or `run` against it.
+
+Package examples load their Composer dependencies on first use. Examples that make HTTP requests cannot run in the browser sandbox. Run those examples in a local PHP 8.4 environment.
 
 _Interactive PHP 8.4 WebAssembly playground available on the web page._
 
@@ -2062,6 +2242,230 @@ try {
 }
 ```
 
+## Recipe 3: Evaluate a Runtime Expression Against a Context
+
+1. Build an `EvaluationContext` from a `WorkflowContext` with inputs.
+2. Evaluate a `$inputs.*` expression:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $context = new EvaluationContext(
+        new WorkflowContext('test', ['customer' => ['name' => 'Ada']], [], [], 'wf', 'exec'),
+    );
+    $value = Expression::make()->evaluate(
+        new SpecExpression('$inputs.customer.name'),
+        $context,
+    );
+    echo "Eval: {$value}" . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 4: Interpolate `{$...}` Inside a String
+
+1. Build a context and call `interpolate()` to replace embedded expressions:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $context = new EvaluationContext(
+        new WorkflowContext('test', ['id' => 42], [], [], 'wf', 'exec'),
+    );
+    echo Expression::make()->interpolate(
+        'https://api.example.test/users/{$inputs.id}',
+        $context,
+    ) . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 5: Run a Selector (JSONPath / JSON Pointer / XPath)
+
+1. Build a `Selector` with a type from `ExpressionType`.
+2. Evaluate it against the current step's response body:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Spec\Enum\ExpressionType;
+use Alama\Arazzo\Contracts\Spec\Selector;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $context = new EvaluationContext(
+        new WorkflowContext(
+            'test',
+            [],
+            ['fetch' => ['response' => ['body' => ['items' => [['id' => 1], ['id' => 2]]]]]],
+            [],
+            'wf',
+            'exec',
+        ),
+        'fetch',
+    );
+    $selector = new Selector(
+        context: 'fetch',
+        selector: '$steps.fetch.response.body.items[?(@.id == 1)]',
+        type: ExpressionType::JsonPath,
+    );
+    echo json_encode(Expression::make()->evaluateSelector($selector, $context)) . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Selector error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 6: Parse an Expression and Project Its References
+
+1. Call `parseExpression()` to validate syntax (returns `null` when valid).
+2. Call `expressionReferences()` to list the `$inputs.` / `$steps.` refs it touches:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $syntax = Expression::make()->parseExpression('$steps.fetch.outputs.name');
+    echo $syntax === null ? 'Valid expression' : 'Invalid: ' . $syntax->getMessage() . PHP_EOL;
+
+    $references = Expression::make()->expressionReferences('$inputs.customer.name');
+    echo json_encode($references) . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 7: Evaluate Success Criteria
+
+1. Load a document, take its first step, and build a context around it.
+2. Call `evaluateSuccessCriteria()`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Spec\ArazzoDocument;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+workflows:
+  - workflowId: wf
+    steps:
+      - stepId: s1
+        operationId: api.getUser
+        successCriteria:
+          - condition: $statusCode == 200
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $step = $document->workflows->findWorkflow('wf')->steps->first();
+    $context = new EvaluationContext(new WorkflowContext('test', [], [], [], 'wf', 'exec'), $step, $document);
+
+    $passed = Expression::make()->evaluateSuccessCriteria($step, $context, $document);
+    echo 'Criteria passed: ' . ($passed ? 'yes' : 'no') . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 8: Apply Request-Body Replacements
+
+1. Load a document, take its first step, and build a context.
+2. Call `replacePayload()` with a resolver that evaluates each `{$...}` replacement:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Contracts\Data\EvaluationContext;
+use Alama\Arazzo\Contracts\Spec\Expression as SpecExpression;
+use Alama\Arazzo\Contracts\Spec\PayloadReplacement;
+use Alama\Arazzo\Contracts\State\WorkflowContext;
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Expression\Expression;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+workflows:
+  - workflowId: wf
+    steps:
+      - stepId: s1
+        operationId: api.createUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $step = $document->workflows->findWorkflow('wf')->steps->first();
+
+    $context = new EvaluationContext(
+        new WorkflowContext('test', ['price' => 99], [], [], 'wf', 'exec'),
+        $step,
+    );
+
+    $body = ['item' => ['price' => null]];
+    $replaced = Expression::make()->replacePayload(
+        $step,
+        $body,
+        static fn (PayloadReplacement $replacement): mixed =>
+            Expression::make()->evaluate(new SpecExpression($replacement->value), $context),
+        $context,
+    );
+    echo json_encode($replaced) . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
 ## Live Execution Output
 
 _Verified live terminal demo: Live execution demo running RFC 9535 JSONPath filters, JSON Pointer, and namespaced XPath._
@@ -2069,6 +2473,12 @@ _Verified live terminal demo: Live execution demo running RFC 9535 JSONPath filt
 
 1. Run Recipe 1 and assert `$activeIds` equals `['ord_1', 'ord_3']`.
 2. Run Recipe 2 and assert `$available` equals `'42'`.
+3. Run Recipe 3 and assert it prints `Eval: Ada`.
+4. Run Recipe 4 and assert it prints `https://api.example.test/users/42`.
+5. Run Recipe 5 and assert it prints an array containing `1`.
+6. Run Recipe 6 and assert it prints `Valid expression` plus a references array.
+7. Run Recipe 7 and assert it prints `Criteria passed: yes`.
+8. Run Recipe 8 and assert it prints `{"item":{"price":99}}`.
 
 ---
 
@@ -2519,6 +2929,28 @@ try {
     echo 'Covers petstore: ' . ($known->covers('petstore') ? 'yes' : 'no') . PHP_EOL;
 } catch (\Throwable $e) {
     echo 'Resolution error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Detect an OpenAPI / Swagger Version
+
+Before normalizing, detect the source's version so the engine picks the right normalizer (3.0 vs 3.1 vs Swagger 2.0):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
+
+try {
+    $document = ['openapi' => '3.1.0', 'info' => ['title' => 'Demo', 'version' => '1.0.0']];
+    $version = (new OpenApiVersionDetector())->detect($document);
+    echo "Detected: {$version}" . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Detection error: ' . $e->getMessage() . PHP_EOL;
 }
 ```
 
@@ -3246,7 +3678,7 @@ function handleWebhook(AsyncRunner $asyncRunner, string $correlationId, array $p
 }
 ```
 
-For production Laravel queues, Redis locks, Eloquent persistence, and built-in webhook routes, follow [Laravel Durable Queues & Webhooks](https://php-arazzo.github.io/packages/laravel/durable-queues-and-webhooks).
+For production queues, locks, persistence, and webhook routes, follow [Laravel Durable Queues & Webhooks](https://php-arazzo.github.io/integrations/laravel/durable-queues-and-webhooks) or [Drupal Durable Queues & Webhooks](https://php-arazzo.github.io/integrations/drupal/durable-queues-and-webhooks).
 
 ## Live Execution Output
 
@@ -3665,10 +4097,46 @@ try {
 }
 ```
 
+## Recipe 4: Execute a Workflow with the `arazzo` CLI
+
+1. Paste the Arazzo document into the editor.
+2. Choose a command: `validate`, `list-workflows`, `explain`, or `render --format=mermaid`.
+3. Run it in the [docs playground](https://php-arazzo.github.io/packages/document/playground) (arazzo CLI mode) — no server or local PHP install needed:
+
+Document:
+
+```yaml
+arazzo: 1.0.0
+info:
+  title: User Lookup
+  version: 1.0.0
+sourceDescriptions:
+  - name: usersApi
+    url: https://api.example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+        successCriteria:
+          - condition: $statusCode == 200
+```
+
+| Command | What it does |
+|---------|--------------|
+| `validate` | Statically validates the document |
+| `list-workflows` | Lists declared workflows |
+| `explain` | Prints a human-readable summary |
+| `render --format=mermaid` | Renders the workflow graph as Mermaid |
+
+HTTP-based steps cannot run in the browser sandbox — the playground reports `Network unavailable` for those. Run those in a local PHP 8.4 environment instead.
+
 ## Verification
 
 1. Run Recipe 1 with a mock PSR-18 client returning `{"access_token":"tok_1"}` then `{"meta":{"total":5}}` and assert `$result->outputs['invoiceCount'] === 5`.
 2. Return HTTP `503` twice followed by `200` in Recipe 2 and assert `StepRetriedEvent` fires twice before `RunCompletedEvent`.
+3. Run Recipe 4 with `validate` and assert the output reports the document as valid.
 
 ---
 
@@ -3833,10 +4301,73 @@ Class: `Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`.
 | `RedirectPolicy` | `$allowDowngrade` | `bool` | `false` | `withAllowDowngrade(bool $allow = true)` |
 | `TransferPolicy` | `$maxResponseBytes` | `int` | `10485760` (10 MiB) | `withMaxResponseBytes(int $bytes)` |
 | `TransferPolicy` | `$connectTimeout` | `float` | `10.0` seconds | `withConnectTimeout(float $seconds)` |
+| `TransferPolicy` | `$totalTimeout` | `float` | `30.0` seconds | `withTotalTimeout(float $seconds)` |
 
 ## Live Execution Output
 
 _Verified live terminal demo: Live execution inspecting default constants across all 7 HTTP policy classes._
+
+---
+
+## protocols — transport plugins / protocol-http (HTTP & AsyncAPI) — Safe HTTP Dispatcher — Non-Guzzle PSR-18 Client Limitations
+URL: https://php-arazzo.github.io/packages/protocols/safe-http-dispatcher
+Markdown: https://php-arazzo.github.io/md/packages/protocols/safe-http-dispatcher.md
+Diátaxis: reference
+Summary: Default request timeout and safety limits enforced by SafeHttpDispatcher, and how they differ for non-Guzzle PSR-18 clients.
+
+# Safe HTTP Dispatcher — Non-Guzzle PSR-18 Client Limitations
+
+`SafeHttpDispatcher` enforces outbound safety bounds (SSRF, redirect loops, TLS downgrade refusal, credential stripping, response-size caps) and socket timeouts on every hop.
+
+## Default total request timeout
+
+When a step or `SourcePolicy` omits `timeoutSeconds`, `SafeHttpDispatcher` applies a **finite default total timeout** of `TransferPolicy::DEFAULT_TOTAL_TIMEOUT` (30 seconds) as Guzzle's `timeout` option. It also sets `connect_timeout` (default 10 seconds).
+
+An explicit step or source `timeoutSeconds` always wins over the default, and `totalTimeout` must be `>= connectTimeout` (a `TransferPolicy` construction invariant, enforced by `InvalidHttpPolicyException::totalBelowConnectTimeout()`).
+
+## Non-Guzzle PSR-18 clients
+
+PSR-18 (`Psr\Http\Client\ClientInterface`) has no standard way to set per-request timeouts, redirects, or stream caps on the request itself. `SafeHttpDispatcher` can only enforce these through Guzzle-specific request options, so behavior depends on the client type:
+
+| Client | Default total timeout enforced | Redirect policy enforced | Response-size cap enforced |
+|---|---|---|---|
+| Guzzle (`GuzzleClientInterface`) | ✅ Yes (default 30s, overridable) | ✅ Yes (manual `Location` hop loop) | ✅ Yes (chunked stream read) |
+| Non-Guzzle PSR-18 | ❌ No | ❌ No (bypassed) | ✅ Yes (terminal response only) |
+
+### Timeout — rejected unless explicitly supplied
+
+A non-Guzzle client cannot enforce request timeouts. `SafeHttpDispatcher` rejects dispatch when both the step and `SourcePolicy` omit `timeoutSeconds`:
+
+```php
+throw HttpPolicyViolationException::nonGuzzleCannotEnforceTimeout($url);
+```
+
+Code: `transport.non_guzzle_timeout_unsupported`.
+
+To dispatch through a non-Guzzle client, supply an explicit `timeoutSeconds` on the step flow or source policy:
+
+```php
+$step->flow = new StepFlow(timeout: 5000); // 5 seconds, milliseconds
+// or
+SourcePolicy::default()->withTimeoutSeconds(5.0);
+```
+
+When you supply an explicit timeout, `SafeHttpDispatcher` allows the non-Guzzle client. Your client implementation must enforce that timeout.
+
+### Redirects — dispatcher isolation bypassed
+
+`SafeHttpDispatcher` manually follows `Location` hops (up to `RedirectPolicy::maxRedirects`), refusing HTTPS→HTTP downgrades and stripping `Authorization`/`Cookie`/`Proxy-Authorization` on cross-origin hops. A non-Guzzle client that **auto-follows redirects internally** returns only the final response. The dispatcher never sees intermediate status codes and cannot enforce redirect limits, downgrade refusal, or credential stripping.
+
+Use a Guzzle client (the default from `HttpProtocol::make()`) when your workflow requires dispatcher-level redirect isolation.
+
+### Response-size cap — still enforced
+
+The terminal response still passes through `OutboundSafetyGuard::enforceResponseCap()`. It reads the body in bounded chunks and throws `HttpPolicyViolationException::responseTooLarge` past `TransferPolicy::maxResponseBytes` (default 10 MiB).
+
+## See also
+
+- [HTTP & AsyncAPI Reference](../protocols/http-reference) — all policy classes and defaults.
+- `SafeHttpDispatcher` source — `@internal`, not part of the advertised contract.
 
 ---
 
@@ -4668,24 +5199,92 @@ _Verified live terminal demo: Live CLI demo rendering Markdown workflow document
 
 ---
 
-## laravel-arazzo — Laravel bridge — Installation & Configuration Reference
-URL: https://php-arazzo.github.io/packages/laravel/installation-and-config
-Markdown: https://php-arazzo.github.io/md/packages/laravel/installation-and-config.md
+## Integrations — framework bridges — Framework Bridges Overview
+URL: https://php-arazzo.github.io/integrations/overview
+Markdown: https://php-arazzo.github.io/md/integrations/overview.md
 Diátaxis: reference
-Summary: Authoritative reference for alama/laravel-arazzo installation, service providers, config/arazzo.php keys, tables, and routes
+Summary: Bridge parity contract, lockstep milestone matrix, standard config keys, and port mappings for Laravel, Drupal, Symfony, and Magento 2
+
+# Framework Bridges Overview
+
+Official framework bridges adapt `PHP-Arazzo/php-arazzo` core ports to native PHP application stacks. The core monorepo stays framework-agnostic while each bridge implements container wiring, persistence, queues, locks, and CLI commands.
+
+## Bridge Status and Milestone Matrix
+
+All four bridges follow lockstep `1.0.0` milestones with `PHP-Arazzo/php-arazzo`.
+
+| Framework | Composer Package | Root Namespace | Platform Target | Current Status |
+|---|---|---|---|---|
+| [Laravel](./laravel/quickstart) | `php-arazzo/laravel-arazzo` | `PHPArazzo\Laravel\` | PHP `^8.4`, Laravel `11–13` | `1.0.0-alpha.1` (Active) |
+| [Drupal](./drupal/quickstart) | `php-arazzo/drupal-arazzo` | `PHPArazzo\Drupal\` + `Drupal\arazzo\` | PHP `^8.4`, Drupal `^11.1`, Drush `^13` | `1.0.0-alpha.1` (Active) |
+| [Symfony](./symfony/installation-and-config) | `php-arazzo/symfony-arazzo` | `PHPArazzo\Symfony\` | PHP `^8.4`, Symfony `6.4 / 7 / 8` | `1.0.0-alpha` (Planned skeleton) |
+| [Magento 2](./magento2/installation-and-config) | `php-arazzo/magento2-arazzo` | `PHPArazzo\Magento2\` (`PHPArazzo_Arazzo`) | PHP `^8.4`, Magento `2.4.8+` | `1.0.0-alpha` (Planned skeleton) |
+
+## Lockstep Release Milestones
+
+Each bridge implements the same parity contract at every core release milestone:
+
+| Milestone | Core Driver | Shared Bridge Parity Target |
+|---|---|---|
+| `1.0.0-alpha` | Core M#2–M#5 | Container wiring (`ArazzoFactory`), V1 durable `AsyncRunner` ports, native CLI parity for all 5 core commands, unit and SQLite tests, PHPStan level 8. |
+| `1.0.0-beta` | Core M#6 (`#642`–`#700`) | Authenticated webhook resume, ACID transactions with `stateVersion` CAS, compact `ExecuteStepJob`, `AsyncRunner::cancel()`, tenant metadata, immutable versioned `DefinitionStoreInterface`, `ExecutionHistory`, `ExecutionSnapshot`, `MetricsRecorderInterface`, `RateLimiterInterface`, `Sources::withCache()`, `SecretRedactor`, `x-handler` step handlers. |
+| `1.0.0` | Core `1.0.0` GA | Stable `^1.0` core dependency pins, framework CI matrices, security hardening audit, and GA documentation snapshot. |
+
+## Framework-Native Port Mapping
+
+| Core Port / Capability | Laravel | Drupal | Symfony | Magento 2 |
+|---|---|---|---|---|
+| DI container wiring | `LaravelArazzoServiceProvider` | `arazzo.services.yml` + `ArazzoWiring` | `PHPArazzoBundle` (`AbstractBundle`) | `etc/di.xml` |
+| Persistence stores | Eloquent + migrations | Config entity + `hook_schema()` tables | Doctrine DBAL + migrations | `etc/db_schema.xml` + `ResourceConnection` seam |
+| Hot state (`StateStoreInterface`) | Redis (`laravel:arazzo:state:`) | `arazzo_execution_state` + cron GC | `symfony/cache` (`symfony:arazzo:state:`) | `CacheInterface` / DB (`magento:arazzo:state:`) |
+| Locks (`LockManagerInterface`) | `LaravelRedisLockManager` | `arazzo_locks` lease table | `symfony/lock` `LockFactory` | Magento Lock / lease seam |
+| Queue (`QueueDriverInterface`) | Laravel Queue | `arazzo_delayed_jobs` + Drupal queue | `symfony/messenger` + `DelayStamp` | Message Queue + `crontab.xml` promoter |
+| Native CLI (5 commands) | `php artisan arazzo:*` | `drush arazzo:*` | `bin/console arazzo:*` | `bin/magento arazzo:*` |
+| Webhook auth (`1.0.0-beta`) | Route middleware | `arazzo.routing.yml` `_permission` | `security.yaml` firewall | `etc/webapi.xml` + `etc/acl.xml` |
+
+## Standard Configuration Keys
+
+Each bridge stores these logical settings in its native configuration file:
+
+| Key | Env Var | Default | Purpose |
+|---|---|---|---|
+| `strict_schema_validation` | `ARAZZO_STRICT_SCHEMA_VALIDATION` | `true` | Enforce OpenAPI request and response schema checks. |
+| `idempotency.enabled` | `ARAZZO_IDEMPOTENCY_ENABLED` | `false` | Inject SHA-256 idempotency headers globally. |
+| `idempotency.header` | `ARAZZO_IDEMPOTENCY_HEADER` | `Idempotency-Key` | Header name for automatic idempotency keys. |
+| `retry_ceiling` | `ARAZZO_RETRY_CEILING` | `10` | Hard upper bound on step `retryLimit`. |
+| `state_ttl` | `ARAZZO_STATE_TTL` | `86400` | Hot execution state lifetime in seconds. |
+| `webhook_prefix` | `ARAZZO_WEBHOOK_PREFIX` | `api/arazzo` | Route prefix for inbound webhook resume endpoints. |
+| `definitions_table` | — | `arazzo_definitions` | Definitions storage table or Drupal config entity. |
+| `executions_table` | — | `arazzo_executions` | Execution lifecycle registry table. |
+| `events_table` | — | `arazzo_events` | Append-only event ledger table. |
+| `pending_correlations_table` | — | `arazzo_pending_correlations` | Suspended AsyncAPI and webhook correlation table. |
+
+## Explicit Non-Parity Scope
+
+The visual workflow builder UI (`/arazzo-builder`) and AI generator endpoints (`/generate`) stay Laravel-only. Other bridges focus exclusively on durable runtime execution, CLI commands, and authenticated webhook resume.
+
+---
+
+## Integrations — framework bridges / laravel-arazzo (Laravel) — Installation & Configuration Reference
+URL: https://php-arazzo.github.io/integrations/laravel/installation-and-config
+Markdown: https://php-arazzo.github.io/md/integrations/laravel/installation-and-config.md
+Diátaxis: reference
+Summary: Authoritative reference for php-arazzo/laravel-arazzo installation, service providers, config/arazzo.php keys, tables, and routes
 
 # Installation & Configuration Reference
 
-`alama/laravel-arazzo` ([`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo)) bridges `php-arazzo` into Laravel 11, 12, and 13 with Eloquent persistence, Redis hot state and distributed locks, queue jobs, and webhook resume routes.
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/laravel-arazzo/milestones)
+`php-arazzo/laravel-arazzo` bridges `php-arazzo` into Laravel 11, 12, and 13 with Eloquent persistence, Redis hot state and locks, queue jobs, and webhook resume routes.
 
 ## Package Metadata
 
 | Property | Value |
 |---|---|
-| Composer package (`composer.json`) | `alama/laravel-arazzo` |
+| Composer package (`composer.json`) | `php-arazzo/laravel-arazzo` |
 | GitHub repository | [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) |
-| Current pre-release version | `2.0.0-alpha.1` |
-| PSR-4 namespace | `Alama\Arazzo\Laravel\` |
+| Current pre-release version | `1.0.0-alpha.1` |
+| PSR-4 namespace | `PHPArazzo\Laravel\` |
 | PHP requirement | `^8.4` |
 | Supported Laravel versions | `^11.0 \|\| ^12.0 \|\| ^13.0` |
 
@@ -4693,10 +5292,10 @@ Summary: Authoritative reference for alama/laravel-arazzo installation, service 
 
 | Service Provider | Responsibility |
 |---|---|
-| `Alama\Arazzo\Laravel\LaravelArazzoServiceProvider` | Publishes `config/arazzo.php`, runs 5 migrations, registers container bindings, and mounts API and builder routes. |
-| `Alama\Arazzo\Laravel\ProtocolHttpServiceProvider` | Registers HTTP/OpenAPI and AsyncAPI protocol executors into Laravel's container. |
-| `Alama\Arazzo\Laravel\SoapServiceProvider` | Registers SOAP/WSDL protocol executor bindings. |
-| `Alama\Arazzo\Laravel\RpcServiceProvider` | Registers Protobuf RPC protocol executor bindings. |
+| `PHPArazzo\Laravel\LaravelArazzoServiceProvider` | Publishes `config/arazzo.php`, runs 5 migrations, registers container bindings, and mounts API and builder routes. |
+| `PHPArazzo\Laravel\ProtocolHttpServiceProvider` | Registers HTTP/OpenAPI and AsyncAPI protocol executors into the Laravel container. |
+| `PHPArazzo\Laravel\SoapServiceProvider` | Registers SOAP/WSDL protocol executor bindings. |
+| `PHPArazzo\Laravel\RpcServiceProvider` | Registers Protobuf RPC protocol executor bindings. |
 
 ## Configuration Reference (`config/arazzo.php`)
 
@@ -4708,15 +5307,15 @@ Publish the configuration file with `php artisan vendor:publish --tag=laravel-ar
 | `plugins.operation_executor` | — | `'arazzo.plugins.operation-executor'` | Container tag for HTTP/OpenAPI executors. |
 | `plugins.soap_operation_executor` | — | `'arazzo.plugins.soap-operation-executor'` | Container tag for SOAP executors. |
 | `plugins.rpc_operation_executor` | — | `'arazzo.plugins.rpc-operation-executor'` | Container tag for RPC executors. |
-| `strict_schema_validation` | `ARAZZO_STRICT_SCHEMA_VALIDATION` | `true` | Enables strict request and response schema validation. |
+| `strict_schema_validation` | `ARAZZO_STRICT_SCHEMA_VALIDATION` | `true` | Enables strict request and response schema checks. |
 | `idempotency.enabled` | `ARAZZO_IDEMPOTENCY_ENABLED` | `false` | Turns on automatic SHA-256 idempotency headers globally. |
-| `idempotency.header` | `ARAZZO_IDEMPOTENCY_HEADER` | `'Idempotency-Key'` | Header name used for idempotency keys. |
+| `idempotency.header` | `ARAZZO_IDEMPOTENCY_HEADER` | `'Idempotency-Key'` | Header name for idempotency keys. |
 | `openai.api_key` | `OPENAI_API_KEY` | `''` | API key for optional workflow generator endpoints. |
 | `openai.model` | `OPENAI_MODEL` | `'gpt-4o'` | Model name for optional workflow generation. |
 | `definitions_table` | — | `'arazzo_definitions'` | Table storing versioned Arazzo definitions (`ArazzoDefinition`). |
 | `executions_table` | — | `'arazzo_executions'` | Table storing durable execution records (`ArazzoExecution`). |
 | `events_table` | — | `'arazzo_events'` | Append-only event ledger table (`ArazzoEvent`). |
-| `pending_correlations_table` | — | `'arazzo_pending_correlations'` | Table storing suspended webhook/AsyncAPI correlations (`ArazzoPendingCorrelation`). |
+| `pending_correlations_table` | — | `'arazzo_pending_correlations'` | Table storing suspended webhook and AsyncAPI correlations (`ArazzoPendingCorrelation`). |
 | `retry_ceiling` | `ARAZZO_RETRY_CEILING` | `10` | Global upper bound on step retry attempts. |
 | `state_ttl` | `ARAZZO_STATE_TTL` | `86400` | Redis hot-state TTL in seconds (24 hours). |
 | `webhook_prefix` | `ARAZZO_WEBHOOK_PREFIX` | `'api/arazzo'` | Route prefix for API and webhook resume endpoints. |
@@ -4742,23 +5341,25 @@ Publish the configuration file with `php artisan vendor:publish --tag=laravel-ar
 
 ## Live Execution Output
 
-_Verified live terminal demo: Live execution inspecting alama/laravel-arazzo config keys, providers, and migrations._
+_Verified live terminal demo: Live execution inspecting php-arazzo/laravel-arazzo config keys, providers, and migrations._
 
 ---
 
-## laravel-arazzo — Laravel bridge — Quickstart
-URL: https://php-arazzo.github.io/packages/laravel/quickstart
-Markdown: https://php-arazzo.github.io/md/packages/laravel/quickstart.md
+## Integrations — framework bridges / laravel-arazzo (Laravel) — Quickstart
+URL: https://php-arazzo.github.io/integrations/laravel/quickstart
+Markdown: https://php-arazzo.github.io/md/integrations/laravel/quickstart.md
 Diátaxis: tutorial
-Summary: Install alama/laravel-arazzo, publish config, run migrations, and execute your first workflow in Laravel
+Summary: Install php-arazzo/laravel-arazzo, publish config, run migrations, and execute your first workflow in Laravel
 
 # Laravel Quickstart
 
-In this tutorial, you install `alama/laravel-arazzo`, run the five package migrations, and inject `AsyncRunner` inside a Laravel controller in under 5 minutes.
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/laravel-arazzo/milestones)
+In this tutorial, you install `php-arazzo/laravel-arazzo`, run the five package migrations, and inject `AsyncRunner` inside a Laravel controller.
 
 ## Step 1: Install the Package
 
-While `alama/laravel-arazzo` is in `2.0.0-alpha.1`, link your local clone via a Composer path repository (or require the published pre-release):
+While `php-arazzo/laravel-arazzo` stays in `1.0.0-alpha.1`, link your local clone via a Composer path repository:
 
 ```json
 {
@@ -4768,7 +5369,7 @@ While `alama/laravel-arazzo` is in `2.0.0-alpha.1`, link your local clone via a 
   ],
   "require": {
     "php": "^8.4",
-    "alama/laravel-arazzo": "@dev"
+    "php-arazzo/laravel-arazzo": "@dev"
   },
   "minimum-stability": "dev",
   "prefer-stable": true
@@ -4776,10 +5377,10 @@ While `alama/laravel-arazzo` is in `2.0.0-alpha.1`, link your local clone via a 
 ```
 
 ```bash
-composer update alama/laravel-arazzo
+composer update php-arazzo/laravel-arazzo
 ```
 
-Laravel auto-discovers `LaravelArazzoServiceProvider` and the three protocol service providers automatically.
+Laravel discovers `LaravelArazzoServiceProvider` and the three protocol service providers automatically.
 
 ## Step 2: Publish Config and Run Migrations
 
@@ -4792,7 +5393,7 @@ This creates `arazzo_definitions`, `arazzo_executions`, `arazzo_events`, and `ar
 
 ## Step 3: Inject and Run a Workflow
 
-Inject `Alama\Arazzo\Document\DocumentInterface` and `Alama\Arazzo\Runner\AsyncRunner` (or `Alama\Arazzo\Runner\Runner`) directly through Laravel's container:
+Inject `Alama\Arazzo\Document\DocumentInterface` and `Alama\Arazzo\Runner\AsyncRunner` directly through the Laravel container:
 
 ```php
 <?php
@@ -4824,7 +5425,7 @@ final class CheckoutWorkflowController
 }
 ```
 
-## Step 4: Start a Queue Worker
+## Step 4: Run a Queue Worker
 
 ```bash
 php artisan queue:work
@@ -4834,28 +5435,30 @@ php artisan queue:work
 
 ## Live Execution Output
 
-_Verified live terminal demo: Live execution verifying LaravelArazzoServiceProvider migrations, container bindings, and config loading._
+_Verified live terminal demo: Live execution inspecting LaravelArazzoServiceProvider migrations, container bindings, and config loading._
 ## Next Steps
 
 - [Durable Queues & Webhooks (How-To)](./durable-queues-and-webhooks) — configure Redis locks, hot state, and webhook correlation resume.
-- [Laravel Bridge Architecture (Explanation)](./architecture) — understand how `PersistenceBindings`, `ExecutionBindings`, and hot/cold state work together.
+- [Architecture & CLI (Explanation)](./architecture-and-cli) — explore `PersistenceBindings`, `ExecutionBindings`, hot/cold state, and Artisan CLI parity.
 - [Installation & Config Reference](./installation-and-config) — inspect every `config/arazzo.php` key and route.
 
 ---
 
-## laravel-arazzo — Laravel bridge — Durable Queues & Webhooks
-URL: https://php-arazzo.github.io/packages/laravel/durable-queues-and-webhooks
-Markdown: https://php-arazzo.github.io/md/packages/laravel/durable-queues-and-webhooks.md
+## Integrations — framework bridges / laravel-arazzo (Laravel) — Durable Queues & Webhooks
+URL: https://php-arazzo.github.io/integrations/laravel/durable-queues-and-webhooks
+Markdown: https://php-arazzo.github.io/md/integrations/laravel/durable-queues-and-webhooks.md
 Diátaxis: how-to
 Summary: How to configure Redis hot state, distributed Redis locks, Laravel queue workers, and webhook correlation resume
 
 # Durable Queues & Webhooks
 
-Run durable, crash-safe Arazzo workflows in Laravel backed by Eloquent tables, Redis hot state, distributed Redis locks, queued jobs, and automatic webhook resume endpoints.
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/laravel-arazzo/milestones)
+Run durable, crash-safe Arazzo workflows in Laravel backed by Eloquent tables, Redis hot state, distributed Redis locks, queued jobs, and webhook resume routes.
 
 ## Prerequisites
 
-- Laravel 11, 12, or 13 on PHP `^8.4` with `alama/laravel-arazzo` installed and migrated.
+- Laravel 11, 12, or 13 on PHP `^8.4` with `php-arazzo/laravel-arazzo` installed and migrated.
 - A configured Laravel queue connection (Redis or database) and Redis cache store.
 
 ## 1. Configure Environment Variables
@@ -4881,7 +5484,7 @@ ARAZZO_WEBHOOK_PREFIX=api/arazzo
 | `DefinitionStoreInterface` | `DatabaseDefinitionStore` (persists definitions in `arazzo_definitions`) |
 | `LockManagerInterface` / `LockStrategyInterface` | `LaravelRedisLockManager` |
 | `QueueDriverInterface` | `LaravelQueueDriver` (dispatches `RunExecuteStepJob` and `RunResumeCorrelationJob`) |
-| `EventDispatcherInterface` | `IlluminatePsrEventDispatcher` (forwards all 10 PSR-14 events to Laravel's event dispatcher) |
+| `EventDispatcherInterface` | `IlluminatePsrEventDispatcher` (forwards all 10 PSR-14 events to the Laravel event dispatcher) |
 
 ## 3. Listen to Arazzo Lifecycle Events in Laravel
 
@@ -4913,7 +5516,7 @@ final class LogPendingWebhook
 
 ## 4. Resume a Suspended Workflow via Webhook
 
-When an external provider posts JSON back to `POST /api/arazzo/webhooks/{correlationId}`, `WebhookResumeController::resume()` performs three steps:
+When an external provider posts JSON to `POST /api/arazzo/webhooks/{correlationId}`, `WebhookResumeController::resume()` executes three steps:
 
 1. Looks up `$correlationId` in `PendingCorrelationRegistryInterface` (returns HTTP `404` when absent).
 2. Extracts the JSON body via `Payload::record($request->json()->all())`.
@@ -4927,28 +5530,30 @@ curl -X POST https://app.example.com/api/arazzo/webhooks/corr_98765 \
 
 ## Live Execution Output
 
-_Verified live terminal demo: Live execution verifying WebhookResumeController 404/202 flow, LaravelQueueDriver job wrapping, and DatabaseExecutionStore bindings._
+_Verified live terminal demo: Live execution inspecting WebhookResumeController 404/202 flow, LaravelQueueDriver job wrapping, and DatabaseExecutionStore bindings._
 ## Verification
 
-1. Run `php artisan route:list --path=api/arazzo` and assert `POST api/arazzo/webhooks/{correlationId}` appears.
-2. Send a `POST` request with an unknown `correlationId` and assert HTTP `404` (`{"error":"correlation not found"}`).
-3. Send a `POST` request with an active `correlationId` and assert HTTP `202` and a queued `RunResumeCorrelationJob`.
+1. Run `php artisan route:list --path=api/arazzo` and confirm `POST api/arazzo/webhooks/{correlationId}` appears.
+2. Send a `POST` request with an unknown `correlationId` and confirm HTTP `404` (`{"error":"correlation not found"}`).
+3. Send a `POST` request with an active `correlationId` and confirm HTTP `202` and a queued `RunResumeCorrelationJob`.
 
 ---
 
-## laravel-arazzo — Laravel bridge — Laravel Bridge Architecture
-URL: https://php-arazzo.github.io/packages/laravel/architecture
-Markdown: https://php-arazzo.github.io/md/packages/laravel/architecture.md
+## Integrations — framework bridges / laravel-arazzo (Laravel) — Architecture & CLI
+URL: https://php-arazzo.github.io/integrations/laravel/architecture-and-cli
+Markdown: https://php-arazzo.github.io/md/integrations/laravel/architecture-and-cli.md
 Diátaxis: explanation
-Summary: How alama/laravel-arazzo maps php-arazzo contracts onto Laravel queues, Redis locks, hot/cold state, and Eloquent
+Summary: How php-arazzo/laravel-arazzo maps php-arazzo contracts onto Laravel queues, Redis locks, hot/cold state, Eloquent, and Artisan CLI
 
-# Laravel Bridge Architecture
+# Laravel Bridge Architecture & CLI
 
-`alama/laravel-arazzo` keeps every framework-specific concern outside the core `php-arazzo` packages by implementing the contract ports in `Alama\Arazzo\Contracts\Interfaces\*` and `Alama\Arazzo\Runner\*`.
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/laravel-arazzo`](https://github.com/PHP-Arazzo/laravel-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/laravel-arazzo/milestones)
+`php-arazzo/laravel-arazzo` keeps every framework concern outside the core `php-arazzo` packages by implementing the contract ports in `Alama\Arazzo\Contracts\Interfaces\*` and `Alama\Arazzo\Runner\*`.
 
 ## Container Binding Topology
 
-`LaravelArazzoServiceProvider::packageRegistered()` splits container wiring across six dedicated domain registrars so core package updates never bloat one monolithic service provider:
+`LaravelArazzoServiceProvider::packageRegistered()` splits container wiring across six dedicated domain registrars so core updates never bloat one monolithic provider:
 
 ```mermaid
 flowchart LR
@@ -4962,24 +5567,669 @@ flowchart LR
 
 ## Hot vs. Cold State Topology
 
-Durable workflows read and update execution state on every step hop while also needing an auditable relational ledger. The bridge splits these two concerns cleanly:
+Durable workflows read and update execution state on every step hop while also keeping an auditable relational ledger. The bridge splits these two concerns cleanly:
 
 - **Hot state (`RedisHotStateStore`)**: Stores active `ExecutionContext` payloads in Redis with TTL `config('arazzo.state_ttl')` (`86400` seconds by default) for low-latency worker reads.
 - **Cold relational ledger (`DatabaseExecutionStore`, `DatabaseEventLedger`)**: Persists definitions, execution statuses, append-only event rows, and pending correlations via Eloquent (`ArazzoDefinition`, `ArazzoExecution`, `ArazzoEvent`, `ArazzoPendingCorrelation`).
-- **Concurrency safety (`LaravelRedisLockManager`)**: Implements both `LockManagerInterface` and `LockStrategyInterface` so two concurrent queue workers or duplicate webhook deliveries never corrupt the same `executionId`.
+- **Concurrency safety (`LaravelRedisLockManager`)**: Implements both `LockManagerInterface` and `LockStrategyInterface` so concurrent queue workers or duplicate webhooks never corrupt one `executionId`.
 
 ## Asynchronous Webhook Resume Path
 
-`WebhookResumeController` deliberately avoids executing workflow steps inside the inbound HTTP request lifecycle. Instead, it validates correlation existence, pushes `RunResumeCorrelationJob` onto `LaravelQueueDriver`, and returns `202 Accepted` immediately so webhook callers never time out during slow downstream API chains.
+`WebhookResumeController` avoids executing workflow steps inside the inbound HTTP request lifecycle. Instead, it checks correlation existence, pushes `RunResumeCorrelationJob` onto `LaravelQueueDriver`, and returns `202 Accepted` immediately.
+
+## Artisan CLI Parity (`1.0.0-alpha` Milestone)
+
+Use `vendor/bin/arazzo` today for terminal execution. Native Artisan commands (`php artisan arazzo:run`, `arazzo:validate`, `arazzo:list-workflows`, `arazzo:explain`, `arazzo:render`) delegate to `php-arazzo/arazzo-cli` in the [`1.0.0-alpha` milestone](https://github.com/PHP-Arazzo/laravel-arazzo/milestones).
 
 ## Live Execution Output
 
 _Verified live terminal demo: Live execution inspecting the six LaravelArazzoServiceProvider binding registrars and Eloquent models._
 ## Related Pages
 
+- [Framework Bridges Overview](../overview)
 - [Installation & Configuration Reference](./installation-and-config)
 - [Laravel Quickstart (Tutorial)](./quickstart)
 - [Durable Queues & Webhooks (How-To)](./durable-queues-and-webhooks)
 - [Architecture & Execution Models](https://php-arazzo.github.io/architecture-and-execution)
+
+---
+
+## Integrations — framework bridges / drupal-arazzo (Drupal) — Installation & Configuration Reference
+URL: https://php-arazzo.github.io/integrations/drupal/installation-and-config
+Markdown: https://php-arazzo.github.io/md/integrations/drupal/installation-and-config.md
+Diátaxis: reference
+Summary: Authoritative reference for php-arazzo/drupal-arazzo installation, module schema, arazzo.settings.yml keys, and Drush CLI
+
+# Installation & Configuration Reference
+
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/drupal-arazzo`](https://github.com/PHP-Arazzo/drupal-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/drupal-arazzo/milestones)
+`php-arazzo/drupal-arazzo` bridges `php-arazzo` into Drupal 11 sites with zero contrib module dependencies. The repository ships a framework-light library (`PHPArazzo\Drupal\`) and a thin Drupal module (`Drupal\arazzo\`).
+
+## Package Metadata
+
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/drupal-arazzo` |
+| GitHub repository | [`PHP-Arazzo/drupal-arazzo`](https://github.com/PHP-Arazzo/drupal-arazzo) |
+| Current pre-release version | `1.0.0-alpha.1` |
+| PSR-4 namespaces | `PHPArazzo\Drupal\` (`src/`) and `Drupal\arazzo\` (`module/src/`) |
+| PHP requirement | `^8.4` |
+| Supported Drupal and Drush versions | Drupal `^11.1`, Drush `^13` |
+| Contrib module dependencies | None |
+
+## Configuration Reference (`arazzo.settings.yml`)
+
+Edit configuration with Drush (`drush cset arazzo.settings state_ttl 86400`) or export through Drupal config sync.
+
+| Key | Default | Purpose |
+|---|---|---|
+| `strict_schema_validation` | `true` | Enforce OpenAPI request and response schema checks. |
+| `idempotency.enabled` | `false` | Inject SHA-256 idempotency headers globally. |
+| `idempotency.header` | `'Idempotency-Key'` | Header name for automatic idempotency keys. |
+| `retry_ceiling` | `10` | Hard upper bound on step retry attempts. |
+| `state_ttl` | `86400` | Hot execution state lifetime in seconds. |
+
+## Database Schema and Config Entities
+
+Enabling the `arazzo` module installs six custom `arazzo_*` tables via `hook_schema()` plus one config entity type:
+
+| Storage | Role |
+|---|---|
+| `arazzo_definition` (config entity) | Stores versioned, exportable Arazzo workflow definitions (`DrupalDefinitionStore`). |
+| `arazzo_execution_state` | Stores hot `ExecutionState` JSON snapshots with `expires_at` TTL (`DrupalStateStore`). |
+| `arazzo_executions` | Tracks execution lifecycle statuses and timestamps (`DrupalExecutionStore`). |
+| `arazzo_events` | Appends execution audit events (`DrupalEventLedger`). |
+| `arazzo_pending_correlations` | Stores suspended AsyncAPI and webhook correlations (`DrupalPendingCorrelationRegistry`). |
+| `arazzo_delayed_jobs` | Buffers delayed retry jobs until `hook_cron` promotes due rows (`DrupalQueueDriver`). |
+| `arazzo_locks` | Holds lease locks with `owner_token` and `expires_at` (`DrupalLockManager`). |
+
+## Drush 13 CLI Commands
+
+The module registers five Drush 13 commands that delegate to `php-arazzo/arazzo-cli`:
+
+| Command | Purpose |
+|---|---|
+| `drush arazzo:run <file> --workflow=<id>` | Execute a workflow synchronously using `RunExecutor`. |
+| `drush arazzo:validate <file>` | Lint an Arazzo 1.0–1.2 document. |
+| `drush arazzo:list-workflows <file>` | List workflows inside an Arazzo document. |
+| `drush arazzo:explain <file> --workflow=<id>` | Explain workflow steps and dependencies. |
+| `drush arazzo:render <file> --workflow=<id> --format=mermaid` | Render a workflow as Markdown or Mermaid. |
+
+---
+
+## Integrations — framework bridges / drupal-arazzo (Drupal) — Quickstart
+URL: https://php-arazzo.github.io/integrations/drupal/quickstart
+Markdown: https://php-arazzo.github.io/md/integrations/drupal/quickstart.md
+Diátaxis: tutorial
+Summary: Install php-arazzo/drupal-arazzo in Drupal 11, enable the arazzo module, and execute your first workflow via Drush or DI
+
+# Drupal Quickstart
+
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/drupal-arazzo`](https://github.com/PHP-Arazzo/drupal-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/drupal-arazzo/milestones)
+In this tutorial, you install `php-arazzo/drupal-arazzo` in Drupal 11.1+, enable the `arazzo` module, and run a workflow from Drush and PHP.
+
+## Step 1: Install the Package
+
+While `php-arazzo/drupal-arazzo` stays in `1.0.0-alpha.1`, link local path repositories in `composer.json`:
+
+```json
+{
+  "repositories": [
+    { "type": "path", "url": "../drupal-arazzo" },
+    { "type": "path", "url": "../php-arazzo/packages/*" }
+  ],
+  "require": {
+    "php": "^8.4",
+    "php-arazzo/drupal-arazzo": "@dev"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}
+```
+
+```bash
+composer update php-arazzo/drupal-arazzo
+```
+
+## Step 2: Enable the `arazzo` Module
+
+Symlink or place `vendor/php-arazzo/drupal-arazzo/module` at `web/modules/custom/arazzo` and enable it with Drush:
+
+```bash
+drush en arazzo -y
+drush cr
+```
+
+Drupal creates the six `arazzo_*` tables via `hook_schema()` and registers the `arazzo_definition` config entity type.
+
+## Step 3: Validate and Run via Drush 13
+
+```bash
+drush arazzo:validate path/to/checkout.arazzo.yaml
+drush arazzo:list-workflows path/to/checkout.arazzo.yaml
+drush arazzo:run path/to/checkout.arazzo.yaml --workflow=checkoutFlow --input='{"orderId":"ord_42"}'
+```
+
+## Step 4: Inject `AsyncRunner` in a Drupal Service
+
+Inject `arazzo.runner` (`Alama\Arazzo\Runner\AsyncRunnerInterface`) or `arazzo.factory` (`Alama\Arazzo\ArazzoFactory`) into any Drupal controller or service:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\my_checkout\Service;
+
+use Alama\Arazzo\ArazzoFactory;
+use Alama\Arazzo\Runner\AsyncRunnerInterface;
+
+final class CheckoutOrchestrator
+{
+    public function __construct(
+        private readonly ArazzoFactory $factory,
+        private readonly AsyncRunnerInterface $runner,
+    ) {
+    }
+
+    public function dispatch(string $documentPath, string $orderId): string
+    {
+        $document = $this->factory->document()->load($documentPath);
+
+        return $this->runner->start($document, 'checkoutFlow', [
+            'orderId' => $orderId,
+        ]);
+    }
+}
+```
+
+## Step 5: Process Queued Steps via Cron
+
+```bash
+drush cron
+```
+
+`hook_cron` promotes due delayed jobs, runs the `arazzo_async` queue worker, and cleans expired state rows and stale locks.
+
+## Next Steps
+
+- [Durable Queues & Webhooks (How-To)](./durable-queues-and-webhooks) — configure cron promotion, lease locks, and upcoming webhook routes.
+- [Architecture & CLI (Explanation)](./architecture-and-cli) — inspect `ArazzoWiring`, injectable database seams, and Drush delegation.
+- [Installation & Config Reference](./installation-and-config) — review every table and config key.
+
+---
+
+## Integrations — framework bridges / drupal-arazzo (Drupal) — Durable Queues & Webhooks
+URL: https://php-arazzo.github.io/integrations/drupal/durable-queues-and-webhooks
+Markdown: https://php-arazzo.github.io/md/integrations/drupal/durable-queues-and-webhooks.md
+Diátaxis: how-to
+Summary: How to run durable Arazzo workflows on Drupal core queues, cron delayed-job promotion, lease locks, and state garbage collection
+
+# Durable Queues & Webhooks
+
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/drupal-arazzo`](https://github.com/PHP-Arazzo/drupal-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/drupal-arazzo/milestones)
+Run crash-safe Arazzo workflows in Drupal 11 using only Drupal core APIs and custom tables, with zero contrib queue modules.
+
+## Prerequisites
+
+- Drupal `^11.1` on PHP `^8.4` with `php-arazzo/drupal-arazzo` installed and the `arazzo` module enabled.
+- Periodic Drupal cron execution (`drush cron` or system crontab).
+
+## 1. Inspect Auto-Wired Durable Services
+
+`module/arazzo.services.yml` binds every `AsyncRunner` port to a Drupal adapter:
+
+| Core Contract | Drupal Adapter | Storage Backend |
+|---|---|---|
+| `DefinitionStoreInterface` | `DrupalDefinitionStore` | Config entity `arazzo_definition` |
+| `ExecutionStoreInterface` | `DrupalExecutionStore` | `arazzo_executions`, `arazzo_pending_correlations`, `DrupalStateStore` |
+| `StateStoreInterface` | `DrupalStateStore` | `arazzo_execution_state` with `expires_at` TTL |
+| `QueueDriverInterface` | `DrupalQueueDriver` | Drupal `arazzo_async` queue + `arazzo_delayed_jobs` |
+| `LockManagerInterface` / `LockStrategyInterface` | `DrupalLockManager` | `arazzo_locks` lease table |
+| `EventDispatcherInterface` | Drupal `event_dispatcher` | Symfony PSR-14 dispatcher |
+
+## 2. Configure Delayed Retries and Cron Processing
+
+`DrupalQueueDriver` routes immediate jobs (`delaySeconds === 0`) straight to Drupal's `arazzo_async` queue. Jobs with `delaySeconds > 0` write to `arazzo_delayed_jobs`.
+
+On every cron run, `arazzo_cron()` runs three stages in order:
+
+1. `DelayedJobPromoter` pushes due `arazzo_delayed_jobs` rows onto `arazzo_async` and deletes promoted rows (at-least-once delivery).
+2. `ArazzoQueueWorker` claims `arazzo_async` items and invokes `AsyncRunner::handleStep()` or `AsyncRunner::resumeCorrelation()`.
+3. `GarbageCollector` deletes expired rows from `arazzo_execution_state`, stale leases from `arazzo_locks`, and expired correlations.
+
+Run queue processing on demand with Drush:
+
+```bash
+drush queue:run arazzo_async
+drush cron
+```
+
+## 3. Subscribe to Arazzo Events
+
+Because `arazzo.services.yml` aliases PSR-14 `EventDispatcherInterface` directly to Drupal's `event_dispatcher`, register a standard Drupal event subscriber for any `Alama\Arazzo\Runner\Events\*` class.
+
+## 4. Webhook Resume Endpoints (`1.0.0-beta`)
+
+`DrupalPendingCorrelationRegistry` already persists pending correlations in `arazzo_pending_correlations`. Inbound HTTP webhook routes (`arazzo.routing.yml` protected by `_permission` in `arazzo.permissions.yml`) ship in the [`1.0.0-beta` milestone](https://github.com/PHP-Arazzo/drupal-arazzo/milestones) alongside `PHP-Arazzo/php-arazzo#654`.
+
+## Verification
+
+1. Run `vendor/bin/phpunit` in `drupal-arazzo` to run all unit and SQLite integration tests.
+2. Run `drush queue:list` on your Drupal site and confirm `arazzo_async` appears.
+3. Run `drush cron` and confirm due rows in `arazzo_delayed_jobs` promote and execute cleanly.
+
+---
+
+## Integrations — framework bridges / drupal-arazzo (Drupal) — Architecture & CLI
+URL: https://php-arazzo.github.io/integrations/drupal/architecture-and-cli
+Markdown: https://php-arazzo.github.io/md/integrations/drupal/architecture-and-cli.md
+Diátaxis: explanation
+Summary: How php-arazzo/drupal-arazzo splits library adapters from thin module wiring and delegates Drush 13 commands to core CLI
+
+# Drupal Bridge Architecture & CLI
+
+> **INFO — Status — Active Alpha (`1.0.0-alpha.1`)**
+> Repository: [`PHP-Arazzo/drupal-arazzo`](https://github.com/PHP-Arazzo/drupal-arazzo) · Milestones: [`1.0.0-alpha` / `1.0.0-beta`](https://github.com/PHP-Arazzo/drupal-arazzo/milestones)
+`php-arazzo/drupal-arazzo` keeps adapter logic testable without a full Drupal bootstrap by splitting the repository into a library half and a thin module half.
+
+## Two-Half Package Architecture
+
+- **Library (`src/`, namespace `PHPArazzo\Drupal\`)**: Contains every core port adapter, lock manager, delayed-job promoter, garbage collector, and thin seam interface (`ArazzoDatabase`, `ArazzoQueue`, `DefinitionStorage`, `DrupalClock`).
+- **Module (`module/`, namespace `Drupal\arazzo\`)**: Contains `arazzo.info.yml`, `arazzo.services.yml`, `arazzo.module` (`hook_schema()`, `hook_cron()`), the `ArazzoDefinition` config entity, `ArazzoWiring`, `ArazzoQueueWorker`, and Drush 13 commands.
+
+```mermaid
+flowchart LR
+    MOD["Drupal Module<br/>arazzo.services.yml + ArazzoWiring"] --> FAC["Alama\\Arazzo\\ArazzoFactory<br/>Guzzle PSR-18 + Plugins"]
+    MOD --> RUN["AsyncRunner"]
+    RUN --> DEF["DrupalDefinitionStore<br/>arazzo_definition config entity"]
+    RUN --> EXE["DrupalExecutionStore<br/>arazzo_executions + state + correlations"]
+    RUN --> QUE["DrupalQueueDriver<br/>arazzo_async + arazzo_delayed_jobs"]
+    RUN --> LCK["DrupalLockManager<br/>arazzo_locks lease table"]
+    MOD --> CLI["Drush 13 Commands<br/>drush arazzo:*"]
+    CLI --> FAC
+```
+
+## Explicit `ArazzoFactory` Wiring
+
+`ArazzoWiring` constructs an explicit `Alama\Arazzo\ArazzoFactory` service (`arazzo.factory`) using Drupal's Guzzle PSR-18 client and `GuzzleHttp\Psr7\HttpFactory`. Sites can decorate or override any individual contract alias (`StateStoreInterface`, `QueueDriverInterface`, `LockManagerInterface`) in a custom module without replacing the whole graph.
+
+## Drush 13 CLI Delegation Pattern
+
+All five Drush commands in `module/src/Commands/` use Drush 13 `#[AsCommand]` and `AutowireTrait`. Each command declares matching Symfony Console arguments and options, builds an `ArrayInput`, and delegates straight to `Alama\Arazzo\Cli\Console\Command\*` with the container's `ArazzoFactory`.
+
+This pattern guarantees identical flags, exit codes, rate-limit options, and rendering formats across `vendor/bin/arazzo` and `drush arazzo:*`.
+
+## Related Pages
+
+- [Framework Bridges Overview](../overview)
+- [Installation & Configuration Reference](./installation-and-config)
+- [Drupal Quickstart (Tutorial)](./quickstart)
+- [Durable Queues & Webhooks (How-To)](./durable-queues-and-webhooks)
+- [Architecture & Execution Models](https://php-arazzo.github.io/architecture-and-execution)
+
+---
+
+## Integrations — framework bridges / symfony-arazzo (Symfony — Planned) — Installation & Configuration Reference
+URL: https://php-arazzo.github.io/integrations/symfony/installation-and-config
+Markdown: https://php-arazzo.github.io/md/integrations/symfony/installation-and-config.md
+Diátaxis: reference
+Summary: Planned installation, Symfony Bundle metadata, config/packages/php_arazzo.yaml keys, and backend mapping for php-arazzo/symfony-arazzo
+
+# Installation & Configuration Reference
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> `php-arazzo/symfony-arazzo` currently ships a verified Symfony Bundle skeleton (`1.0.0-alpha.0`). Follow adapter progress in the [`1.0.0-alpha` milestone](https://github.com/PHP-Arazzo/symfony-arazzo/milestones) on [`PHP-Arazzo/symfony-arazzo`](https://github.com/PHP-Arazzo/symfony-arazzo).
+`php-arazzo/symfony-arazzo` wires `php-arazzo` into Symfony applications via a standalone `AbstractBundle`, Doctrine DBAL, Symfony Cache, Symfony Lock, Symfony Messenger, and Symfony Console.
+
+## Package Metadata
+
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/symfony-arazzo` (`type: symfony-bundle`) |
+| GitHub repository | [`PHP-Arazzo/symfony-arazzo`](https://github.com/PHP-Arazzo/symfony-arazzo) |
+| Current version | `1.0.0-alpha.0` (skeleton targeting `1.0.0-alpha.1`) |
+| PSR-4 namespace | `PHPArazzo\Symfony\` |
+| Bundle class | `PHPArazzo\Symfony\PHPArazzoBundle` (extension alias `php_arazzo`) |
+| PHP requirement | `^8.4` |
+| Supported Symfony versions | `^6.4 \|\| ^7.0 \|\| ^8.0` |
+
+## Planned Configuration Reference (`config/packages/php_arazzo.yaml`)
+
+| Key | Environment Variable | Default | Purpose |
+|---|---|---|---|
+| `strict_schema_validation` | `ARAZZO_STRICT_SCHEMA_VALIDATION` | `true` | Enforce OpenAPI request and response schema checks. |
+| `idempotency.enabled` | `ARAZZO_IDEMPOTENCY_ENABLED` | `false` | Inject SHA-256 idempotency headers globally. |
+| `idempotency.header` | `ARAZZO_IDEMPOTENCY_HEADER` | `Idempotency-Key` | Header name for automatic idempotency keys. |
+| `retry_ceiling` | `ARAZZO_RETRY_CEILING` | `10` | Global upper bound on step retries. |
+| `state_ttl` | `ARAZZO_STATE_TTL` | `86400` | Hot execution state TTL in seconds (`symfony:arazzo:state:`). |
+| `webhook_prefix` | `ARAZZO_WEBHOOK_PREFIX` | `api/arazzo` | Route prefix for inbound webhook resume endpoints (`1.0.0-beta`). |
+| `definitions_table` | — | `arazzo_definitions` | Doctrine DBAL table for versioned definitions. |
+| `executions_table` | — | `arazzo_executions` | Doctrine DBAL table for execution lifecycle records. |
+| `events_table` | — | `arazzo_events` | Doctrine DBAL table for append-only event rows. |
+| `pending_correlations_table` | — | `arazzo_pending_correlations` | Doctrine DBAL table for suspended correlations. |
+
+## Planned Symfony Component Backends
+
+| Component | Role |
+|---|---|
+| `doctrine/dbal` (`^3.8 \|\| ^4.0`) | Persistence stores and migrations (`arazzo_*` tables). |
+| `symfony/cache` | Hot state snapshots with prefix `symfony:arazzo:state:`. |
+| `symfony/lock` | Distributed execution locks via `LockFactory`. |
+| `symfony/messenger` | Durable step execution and delayed retries via `DelayStamp`. |
+| `symfony/console` | Five `bin/console arazzo:*` CLI commands. |
+| `symfony/security-bundle` | Firewall and `access_control` protection for webhook endpoints (`1.0.0-beta`). |
+
+---
+
+## Integrations — framework bridges / symfony-arazzo (Symfony — Planned) — Quickstart
+URL: https://php-arazzo.github.io/integrations/symfony/quickstart
+Markdown: https://php-arazzo.github.io/md/integrations/symfony/quickstart.md
+Diátaxis: tutorial
+Summary: Planned setup steps to register PHPArazzoBundle and run workflows in Symfony 6.4, 7, and 8
+
+# Symfony Quickstart
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> Adapter implementations for `php-arazzo/symfony-arazzo` live in the [`1.0.0-alpha` milestone](https://github.com/PHP-Arazzo/symfony-arazzo/milestones). This page shows the target developer workflow once `1.0.0-alpha.1` ships.
+## Step 1: Install the Bundle
+
+```bash
+composer require php-arazzo/symfony-arazzo:^1.0@dev
+```
+
+## Step 2: Register `PHPArazzoBundle`
+
+Enable the bundle in `config/bundles.php`:
+
+```php
+<?php
+
+return [
+    PHPArazzo\Symfony\PHPArazzoBundle::class => ['all' => true],
+];
+```
+
+## Step 3: Configure `config/packages/php_arazzo.yaml`
+
+```yaml
+php_arazzo:
+    strict_schema_validation: true
+    retry_ceiling: 10
+    state_ttl: 86400
+    webhook_prefix: api/arazzo
+```
+
+## Step 4: Run Workflows via Console or Dependency Injection
+
+Once `1.0.0-alpha.1` completes, run workflows from `bin/console` or autowire `Alama\Arazzo\Runner\AsyncRunnerInterface`:
+
+```bash
+php bin/console arazzo:validate config/arazzo/checkout.arazzo.yaml
+php bin/console arazzo:run config/arazzo/checkout.arazzo.yaml --workflow=checkoutFlow
+php bin/console messenger:consume arazzo_async
+```
+
+## Next Steps
+
+- Track progress in [`PHP-Arazzo/symfony-arazzo/milestones`](https://github.com/PHP-Arazzo/symfony-arazzo/milestones).
+- Review the [Framework Bridges Overview](../overview) to compare all four bridges.
+- Read [Durable Queues & Webhooks](./durable-queues-and-webhooks) and [Architecture & CLI](./architecture-and-cli).
+
+---
+
+## Integrations — framework bridges / symfony-arazzo (Symfony — Planned) — Durable Queues & Webhooks
+URL: https://php-arazzo.github.io/integrations/symfony/durable-queues-and-webhooks
+Markdown: https://php-arazzo.github.io/md/integrations/symfony/durable-queues-and-webhooks.md
+Diátaxis: how-to
+Summary: Planned Symfony Messenger, Symfony Lock, Symfony Cache, and security.yaml webhook setup for php-arazzo/symfony-arazzo
+
+# Durable Queues & Webhooks
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha` / `1.0.0-beta`)**
+> Follow Messenger, Lock, Cache, and webhook adapter progress in [`PHP-Arazzo/symfony-arazzo/milestones`](https://github.com/PHP-Arazzo/symfony-arazzo/milestones).
+This guide outlines the target runtime wiring for durable Arazzo workflows in Symfony.
+
+## 1. Planned Runtime Port Bindings (`1.0.0-alpha`)
+
+| Core Contract | Planned Symfony Adapter | Backing Component |
+|---|---|---|
+| `DefinitionStoreInterface` | `DbalDefinitionStore` | Doctrine DBAL (`arazzo_definitions`) |
+| `ExecutionStoreInterface` | `DbalExecutionStore` | Doctrine DBAL (`arazzo_executions`, `arazzo_pending_correlations`) |
+| `StateStoreInterface` | `CacheHotStateStore` | `symfony/cache` (prefix `symfony:arazzo:state:`) |
+| `LockManagerInterface` / `LockStrategyInterface` | `SymfonyLockManager` | `symfony/lock` `LockFactory` |
+| `QueueDriverInterface` | `MessengerQueueDriver` | `symfony/messenger` (`MessageBusInterface` + `DelayStamp`) |
+| `EventDispatcherInterface` | `event_dispatcher` | `symfony/event-dispatcher` (PSR-14) |
+
+## 2. Planned Messenger Routing (`1.0.0-alpha`)
+
+Route Arazzo step and correlation messages to a dedicated async transport in `config/packages/messenger.yaml`:
+
+```yaml
+framework:
+    messenger:
+        transports:
+            arazzo_async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            'PHPArazzo\Symfony\Message\ExecuteStepMessage': arazzo_async
+            'PHPArazzo\Symfony\Message\ResumeCorrelationMessage': arazzo_async
+```
+
+Delayed step retries attach a `Symfony\Component\Messenger\Stamp\DelayStamp` to preserve `retryAfter` timing without blocking workers.
+
+## 3. Planned Webhook Auth Guard (`1.0.0-beta`)
+
+In `1.0.0-beta` (tracking `PHP-Arazzo/php-arazzo#654`), the webhook resume controller mounts under `php_arazzo.webhook_prefix` and relies on Symfony firewalls and `access_control` in `config/packages/security.yaml`.
+
+```yaml
+security:
+    access_control:
+        - { path: ^/api/arazzo/webhooks/, roles: ROLE_ARAZZO_WEBHOOK }
+```
+
+---
+
+## Integrations — framework bridges / symfony-arazzo (Symfony — Planned) — Architecture & CLI
+URL: https://php-arazzo.github.io/integrations/symfony/architecture-and-cli
+Markdown: https://php-arazzo.github.io/md/integrations/symfony/architecture-and-cli.md
+Diátaxis: explanation
+Summary: Planned Symfony Bundle architecture, service wiring, and bin/console CLI delegation for php-arazzo/symfony-arazzo
+
+# Symfony Bridge Architecture & CLI
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> Review the full architectural specification in [`SPEC.md`](https://github.com/PHP-Arazzo/symfony-arazzo/blob/main/SPEC.md) and active issues in [`PHP-Arazzo/symfony-arazzo/issues`](https://github.com/PHP-Arazzo/symfony-arazzo/issues).
+`php-arazzo/symfony-arazzo` follows the Symfony `AbstractBundle` pattern so applications register one bundle and override individual core port services cleanly.
+
+## Planned Bundle Topology
+
+`PHPArazzoBundle` registers `Alama\Arazzo\ArazzoFactory` alongside explicit aliases for every core port interface. It wires Doctrine DBAL stores, Symfony Cache hot state, Symfony Lock, and Messenger queues.
+
+- **Single composition root:** `ArazzoFactory` discovers protocol plugins (`protocol-http`, `protocol-soap`, `protocol-rpc`) automatically.
+- **No app-namespace coupling:** All bundle code lives under `PHPArazzo\Symfony\`, never under `App\`.
+- **Isolated testing:** Unit and SQLite Doctrine DBAL integration tests run in CI without external Redis or RabbitMQ services.
+
+## Planned `bin/console` CLI Parity
+
+Five thin Symfony Console commands tagged `console.command` delegate via `ArrayInput` to `Alama\Arazzo\Cli\Console\Command\*`:
+
+- `bin/console arazzo:run`
+- `bin/console arazzo:validate`
+- `bin/console arazzo:list-workflows`
+- `bin/console arazzo:explain`
+- `bin/console arazzo:render`
+
+## Related Pages
+
+- [Framework Bridges Overview](../overview)
+- [Installation & Configuration Reference](./installation-and-config)
+- [Symfony Quickstart](./quickstart)
+- [Durable Queues & Webhooks](./durable-queues-and-webhooks)
+
+---
+
+## Integrations — framework bridges / magento2-arazzo (Magento 2 — Planned) — Installation & Configuration Reference
+URL: https://php-arazzo.github.io/integrations/magento2/installation-and-config
+Markdown: https://php-arazzo.github.io/md/integrations/magento2/installation-and-config.md
+Diátaxis: reference
+Summary: Planned installation, Magento 2 module metadata, etc/config.xml keys, and declarative schema reference for php-arazzo/magento2-arazzo
+
+# Installation & Configuration Reference
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> `php-arazzo/magento2-arazzo` currently ships a verified Magento 2 module skeleton (`1.0.0-alpha.0`). Follow adapter progress in the [`1.0.0-alpha` milestone](https://github.com/PHP-Arazzo/magento2-arazzo/milestones) on [`PHP-Arazzo/magento2-arazzo`](https://github.com/PHP-Arazzo/magento2-arazzo).
+`php-arazzo/magento2-arazzo` provides the `PHPArazzo_Arazzo` Magento 2 module for Magento 2.4.8+ on PHP 8.4+.
+
+## Package Metadata
+
+| Property | Value |
+|---|---|
+| Composer package | `php-arazzo/magento2-arazzo` (`type: magento2-module`) |
+| Magento module name | `PHPArazzo_Arazzo` |
+| GitHub repository | [`PHP-Arazzo/magento2-arazzo`](https://github.com/PHP-Arazzo/magento2-arazzo) |
+| Current version | `1.0.0-alpha.0` (skeleton targeting `1.0.0-alpha.1`) |
+| PSR-4 namespace | `PHPArazzo\Magento2\` (`src/`) |
+| PHP requirement | `^8.4` |
+| Supported Magento version | Magento `2.4.8+` |
+
+## Standard Configuration Paths (`etc/config.xml`)
+
+| Config Path | Default | Purpose |
+|---|---|---|
+| `arazzo/general/strict_schema_validation` | `1` | Enforce OpenAPI request and response schema checks. |
+| `arazzo/general/retry_ceiling` | `10` | Hard upper bound on step retries. |
+| `arazzo/general/state_ttl` | `86400` | Hot execution state lifetime in seconds (`magento:arazzo:state:`). |
+| `arazzo/general/webhook_prefix` | `api/arazzo` | Route prefix for inbound webhook resume endpoints (`1.0.0-beta`). |
+| `arazzo/idempotency/enabled` | `0` | Inject SHA-256 idempotency headers globally. |
+| `arazzo/idempotency/header` | `Idempotency-Key` | Header name for automatic idempotency keys. |
+| `arazzo/storage/definitions_table` | `arazzo_definitions` | Declarative schema table for versioned definitions. |
+| `arazzo/storage/executions_table` | `arazzo_executions` | Declarative schema table for execution records. |
+| `arazzo/storage/events_table` | `arazzo_events` | Declarative schema table for append-only event rows. |
+| `arazzo/storage/pending_correlations_table` | `arazzo_pending_correlations` | Declarative schema table for suspended correlations. |
+
+## Planned Declarative Schema (`etc/db_schema.xml`)
+
+The module defines all tables in `etc/db_schema.xml` rather than legacy `InstallSchema` scripts: `arazzo_definitions`, `arazzo_executions`, `arazzo_events`, `arazzo_pending_correlations`, `arazzo_execution_state`, and `arazzo_delayed_jobs`.
+
+---
+
+## Integrations — framework bridges / magento2-arazzo (Magento 2 — Planned) — Quickstart
+URL: https://php-arazzo.github.io/integrations/magento2/quickstart
+Markdown: https://php-arazzo.github.io/md/integrations/magento2/quickstart.md
+Diátaxis: tutorial
+Summary: Planned installation and setup steps for the PHPArazzo_Arazzo module in Magento 2.4.8+
+
+# Magento 2 Quickstart
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> Adapter implementations for `php-arazzo/magento2-arazzo` live in the [`1.0.0-alpha` milestone](https://github.com/PHP-Arazzo/magento2-arazzo/milestones). This page outlines the target setup workflow once `1.0.0-alpha.1` ships.
+## Step 1: Install the Magento 2 Module
+
+```bash
+composer require php-arazzo/magento2-arazzo:^1.0@dev
+```
+
+## Step 2: Enable `PHPArazzo_Arazzo` and Apply Declarative Schema
+
+```bash
+php bin/magento module:enable PHPArazzo_Arazzo
+php bin/magento setup:upgrade
+php bin/magento setup:di:compile
+```
+
+## Step 3: Validate and Run Workflows via `bin/magento`
+
+```bash
+php bin/magento arazzo:validate app/etc/arazzo/checkout.arazzo.yaml
+php bin/magento arazzo:list-workflows app/etc/arazzo/checkout.arazzo.yaml
+php bin/magento arazzo:run app/etc/arazzo/checkout.arazzo.yaml --workflow=checkoutFlow
+```
+
+## Step 4: Start the Message Queue Consumer
+
+```bash
+php bin/magento queue:consumers:start arazzo.async.consumer
+```
+
+## Next Steps
+
+- Track progress in [`PHP-Arazzo/magento2-arazzo/milestones`](https://github.com/PHP-Arazzo/magento2-arazzo/milestones).
+- Review the [Framework Bridges Overview](../overview) to compare all four bridges.
+- Read [Durable Queues & Webhooks](./durable-queues-and-webhooks) and [Architecture & CLI](./architecture-and-cli).
+
+---
+
+## Integrations — framework bridges / magento2-arazzo (Magento 2 — Planned) — Durable Queues & Webhooks
+URL: https://php-arazzo.github.io/integrations/magento2/durable-queues-and-webhooks
+Markdown: https://php-arazzo.github.io/md/integrations/magento2/durable-queues-and-webhooks.md
+Diátaxis: how-to
+Summary: Planned Magento 2 Message Queue, crontab.xml delayed-job promotion, Lock, Cache, and WebAPI ACL setup for php-arazzo/magento2-arazzo
+
+# Durable Queues & Webhooks
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha` / `1.0.0-beta`)**
+> Follow persistence, Message Queue, Cron, and WebAPI adapter progress in [`PHP-Arazzo/magento2-arazzo/milestones`](https://github.com/PHP-Arazzo/magento2-arazzo/milestones).
+This guide outlines the planned durable runtime topology for Magento 2.4.8+.
+
+## 1. Planned Runtime Port Bindings (`1.0.0-alpha`)
+
+| Core Contract | Planned Magento 2 Adapter | Backing API |
+|---|---|---|
+| `DefinitionStoreInterface` | `MagentoDefinitionStore` | `ResourceConnection` (`arazzo_definitions`) |
+| `ExecutionStoreInterface` | `MagentoExecutionStore` | `ResourceConnection` (`arazzo_executions`, `arazzo_pending_correlations`) |
+| `StateStoreInterface` | `MagentoStateStore` | `CacheInterface` / `arazzo_execution_state` (`magento:arazzo:state:`) |
+| `LockManagerInterface` / `LockStrategyInterface` | `MagentoLockManager` | Magento `LockManagerInterface` / lease seam |
+| `QueueDriverInterface` | `MagentoQueueDriver` | `PublisherInterface` (`etc/queue_*.xml`) + `etc/crontab.xml` |
+| `EventDispatcherInterface` | `MagentoEventDispatcher` | PSR-14 bridge over `Event\ManagerInterface` |
+
+## 2. Delayed Retries with `etc/crontab.xml`
+
+Immediate steps publish directly to Magento Message Queue topics declared in `etc/queue_topology.xml`, `etc/queue_publisher.xml`, and `etc/queue_consumer.xml`. Delayed retry steps (`delaySeconds > 0`) write into `arazzo_delayed_jobs`, and a scheduled `etc/crontab.xml` job promotes due rows onto the message queue.
+
+## 3. Planned Webhook Auth Guard (`1.0.0-beta`)
+
+In `1.0.0-beta` (tracking `PHP-Arazzo/php-arazzo#654`), inbound webhook resume endpoints register in `etc/webapi.xml` and enforce Magento ACL resources declared in `etc/acl.xml`.
+
+---
+
+## Integrations — framework bridges / magento2-arazzo (Magento 2 — Planned) — Architecture & CLI
+URL: https://php-arazzo.github.io/integrations/magento2/architecture-and-cli
+Markdown: https://php-arazzo.github.io/md/integrations/magento2/architecture-and-cli.md
+Diátaxis: explanation
+Summary: Planned Magento 2 module architecture, unit-testable seams without repo.magento.com credentials, and bin/magento CLI delegation
+
+# Magento 2 Bridge Architecture & CLI
+
+> **NOTE — Status — Skeleton / Planned (`1.0.0-alpha`)**
+> Review the full architectural specification in [`SPEC.md`](https://github.com/PHP-Arazzo/magento2-arazzo/blob/main/SPEC.md) and active issues in [`PHP-Arazzo/magento2-arazzo/issues`](https://github.com/PHP-Arazzo/magento2-arazzo/issues).
+`php-arazzo/magento2-arazzo` follows the same unit-testable seam strategy proven in `php-arazzo/drupal-arazzo`.
+
+## Testable Seam Architecture
+
+Official Magento Composer packages require private `repo.magento.com` credentials. The package keeps `magento/framework` in `suggest` and isolates Magento calls behind thin seam interfaces under `PHPArazzo\Magento2\Support\*`. Open-source CI runs PHPStan level 8 and PHPUnit with zero Adobe credentials.
+
+- **Guarded `registration.php`**: Calls `ComponentRegistrar::register()` only when `ComponentRegistrar` exists at runtime.
+- **Declarative DI and schema**: Uses `etc/di.xml`, `etc/db_schema.xml`, and `etc/config.xml` rather than legacy setup scripts.
+- **Versioned definitions**: Persists immutable versioned documents per `PHP-Arazzo/php-arazzo#656`.
+
+## Planned `bin/magento` CLI Parity
+
+Five thin Symfony Console commands register under `Magento\Framework\Console\CommandListInterface` in `etc/di.xml` and delegate via `ArrayInput` to `Alama\Arazzo\Cli\Console\Command\*`:
+
+- `bin/magento arazzo:run`
+- `bin/magento arazzo:validate`
+- `bin/magento arazzo:list-workflows`
+- `bin/magento arazzo:explain`
+- `bin/magento arazzo:render`
+
+## Related Pages
+
+- [Framework Bridges Overview](../overview)
+- [Installation & Configuration Reference](./installation-and-config)
+- [Magento 2 Quickstart](./quickstart)
+- [Durable Queues & Webhooks](./durable-queues-and-webhooks)
 
 ---

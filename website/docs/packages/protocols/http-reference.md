@@ -55,6 +55,7 @@ Class: `Alama\Arazzo\Protocol\Http\Policy\HttpPolicy`.
 | `RedirectPolicy` | `$allowDowngrade` | `bool` | `false` | `withAllowDowngrade(bool $allow = true)` |
 | `TransferPolicy` | `$maxResponseBytes` | `int` | `10485760` (10 MiB) | `withMaxResponseBytes(int $bytes)` |
 | `TransferPolicy` | `$connectTimeout` | `float` | `10.0` seconds | `withConnectTimeout(float $seconds)` |
+| `TransferPolicy` | `$totalTimeout` | `float` | `30.0` seconds | `withTotalTimeout(float $seconds)` |
 
 ## Live Execution Output
 

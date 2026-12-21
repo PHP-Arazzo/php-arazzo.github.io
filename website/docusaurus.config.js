@@ -28,6 +28,9 @@ const SITE_JSON_LD = {
         'AsyncAPI',
         'API Workflow Orchestration',
         'Laravel',
+        'Drupal',
+        'Symfony',
+        'Magento 2',
       ],
     },
     {
@@ -46,6 +49,9 @@ const SITE_JSON_LD = {
         'https://github.com/PHP-Arazzo',
         'https://github.com/PHP-Arazzo/php-arazzo',
         'https://github.com/PHP-Arazzo/laravel-arazzo',
+        'https://github.com/PHP-Arazzo/drupal-arazzo',
+        'https://github.com/PHP-Arazzo/symfony-arazzo',
+        'https://github.com/PHP-Arazzo/magento2-arazzo',
         ORG_LINKEDIN,
         ORG_GUILD,
       ],
@@ -56,7 +62,7 @@ const SITE_JSON_LD = {
       url: `${SITE_URL}/`,
       name: 'php-arazzo Documentation',
       description:
-        'Official documentation for php-arazzo — an independent PHP 8.4+ implementation of the OpenAPI Initiative Arazzo 1.0–1.2 Specification with 72 validation rules, sync/durable runners, CLI, and Laravel bridge.',
+        'Official documentation for php-arazzo — an independent PHP 8.4+ implementation of the OpenAPI Initiative Arazzo 1.0–1.2 Specification with 72 validation rules, sync/durable runners, CLI, and framework bridges for Laravel, Drupal, Symfony, and Magento 2.',
       inLanguage: 'en',
       author: {'@id': AUTHOR_ID},
       publisher: {'@id': `${SITE_URL}/#organization`},
@@ -89,6 +95,9 @@ const SITE_JSON_LD = {
         'SOAP WSDL',
         'Protobuf gRPC',
         'Laravel workflows',
+        'Drupal workflows',
+        'Symfony workflows',
+        'Magento 2 workflows',
       ],
     },
   ],
@@ -199,6 +208,9 @@ const config = {
             current: {
               noIndex: true,
             },
+            '1.0.0-alpha.1': {
+              noIndex: true,
+            },
           },
         },
         blog: false,
@@ -206,12 +218,19 @@ const config = {
           lastmod: 'date',
           changefreq: 'weekly',
           priority: 0.7,
-          ignorePatterns: ['/next/**', '/next'],
+          ignorePatterns: ['/next/**', '/next', '/1.0.0-alpha.1/**', '/1.0.0-alpha.1', '/packages/laravel/**'],
           createSitemapItems: async (params) => {
             const {defaultCreateSitemapItems, ...rest} = params;
             const items = await defaultCreateSitemapItems(rest);
             return items
-              .filter((item) => !item.url.includes('/next/') && !item.url.endsWith('/next'))
+              .filter(
+                (item) =>
+                  !item.url.includes('/next/') &&
+                  !item.url.endsWith('/next') &&
+                  !item.url.includes('/1.0.0-alpha.1/') &&
+                  !item.url.endsWith('/1.0.0-alpha.1') &&
+                  !item.url.includes('/packages/laravel/'),
+              )
               .map((item) => {
                 const pathname = new URL(item.url).pathname;
                 if (pathname === '/') {
@@ -239,6 +258,32 @@ const config = {
   ],
 
   themes: ['@docusaurus/theme-mermaid'],
+
+  plugins: [
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        redirects: [
+          {
+            from: '/packages/laravel/installation-and-config',
+            to: '/integrations/laravel/installation-and-config',
+          },
+          {
+            from: '/packages/laravel/quickstart',
+            to: '/integrations/laravel/quickstart',
+          },
+          {
+            from: '/packages/laravel/durable-queues-and-webhooks',
+            to: '/integrations/laravel/durable-queues-and-webhooks',
+          },
+          {
+            from: '/packages/laravel/architecture',
+            to: '/integrations/laravel/architecture-and-cli',
+          },
+        ],
+      },
+    ],
+  ],
 
   clientModules: [
     './src/clientModules/d3-transition.js',
@@ -300,7 +345,18 @@ const config = {
             {label: 'protocols (HTTP, SOAP, RPC)', to: '/packages/protocols/http-how-to'},
             {label: 'contracts (DTOs & plugins)', to: '/packages/contracts/dto-and-ports-reference'},
             {label: 'cli (vendor/bin/arazzo)', to: '/packages/cli/installation'},
-            {label: 'laravel-arazzo (Laravel bridge)', to: '/packages/laravel/quickstart'},
+          ],
+        },
+        {
+          type: 'dropdown',
+          label: 'Integrations',
+          position: 'left',
+          items: [
+            {label: 'Bridge Parity & Milestones', to: '/integrations/overview'},
+            {label: 'Laravel (laravel-arazzo)', to: '/integrations/laravel/quickstart'},
+            {label: 'Drupal (drupal-arazzo)', to: '/integrations/drupal/quickstart'},
+            {label: 'Symfony (symfony-arazzo — Planned)', to: '/integrations/symfony/installation-and-config'},
+            {label: 'Magento 2 (magento2-arazzo — Planned)', to: '/integrations/magento2/installation-and-config'},
           ],
         },
         {
@@ -379,8 +435,20 @@ const config = {
               to: '/packages/cli/installation',
             },
             {
-              label: 'alama/laravel-arazzo',
-              to: '/packages/laravel/quickstart',
+              label: 'php-arazzo/laravel-arazzo',
+              to: '/integrations/laravel/quickstart',
+            },
+            {
+              label: 'php-arazzo/drupal-arazzo',
+              to: '/integrations/drupal/quickstart',
+            },
+            {
+              label: 'php-arazzo/symfony-arazzo',
+              to: '/integrations/symfony/installation-and-config',
+            },
+            {
+              label: 'php-arazzo/magento2-arazzo',
+              to: '/integrations/magento2/installation-and-config',
             },
           ],
         },

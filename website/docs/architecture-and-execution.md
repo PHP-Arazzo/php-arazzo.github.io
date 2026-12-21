@@ -61,4 +61,6 @@ Untrusted inputs cross three explicit security boundaries before reaching downst
 - [Engine Architecture](/packages/engine/architecture)
 - [Step Lifecycle](/packages/runner/step-lifecycle)
 - [Plugin Discovery](/packages/contracts/plugin-discovery)
-- [Laravel Bridge Architecture](/packages/laravel/architecture)
+- [Framework Bridges Overview](/integrations/overview)
+- [Laravel Bridge Architecture](/integrations/laravel/architecture-and-cli)
+- [Drupal Bridge Architecture](/integrations/drupal/architecture-and-cli)

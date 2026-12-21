@@ -80,7 +80,7 @@ Every monorepo package requires **PHP `^8.4`** and uses Composer vendor `php-ara
 | [php-arazzo/arazzo-protocol-rpc](/packages/protocols/rpc-how-to) | `Alama\Arazzo\Protocol\Rpc\` | Protobuf normalizer, gRPC/gRPC-Web/Twirp/Connect executor, and `step.rpc_step` rule |
 | [php-arazzo/arazzo-contracts](/packages/contracts/dto-and-ports-reference) | `Alama\Arazzo\Contracts\` | Shared DTOs (`ArazzoDocument`, `Workflow`, `Step`), port interfaces, policies, and plugin attributes |
 | [php-arazzo/arazzo-cli](/packages/cli/installation) | `Alama\Arazzo\Cli\` | Console binary (`vendor/bin/arazzo`) with `validate`, `run`, `list-workflows`, `explain`, and `render` |
-| [php-arazzo/laravel-arazzo](/packages/laravel/quickstart) | `Alama\Arazzo\Laravel\` | Laravel service providers, Eloquent stores, Redis hot state and locks, queue driver, and webhook resume |
+| [php-arazzo/laravel-arazzo](./packages/laravel/quickstart) | `Alama\Arazzo\Laravel\` | Laravel service providers, Eloquent stores, Redis hot state and locks, queue driver, and webhook resume |
 
 ## Why Decouple Parsing from Execution?
 

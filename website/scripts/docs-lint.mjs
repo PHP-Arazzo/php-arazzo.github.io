@@ -18,7 +18,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEBSITE_DIR = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(WEBSITE_DIR, 'docs');
-const VERSIONED_DIR = path.join(WEBSITE_DIR, 'versioned_docs', 'version-1.0.0-alpha.1');
+const versions = JSON.parse(fs.readFileSync(path.join(WEBSITE_DIR, 'versions.json'), 'utf8'));
+const LATEST_VERSION = versions[0];
+const VERSIONED_DIR = path.join(WEBSITE_DIR, 'versioned_docs', `version-${LATEST_VERSION}`);
 const STATIC_DIR = path.join(WEBSITE_DIR, 'static');
 
 const ALLOWED_MODES = new Set(['tutorial', 'how-to', 'reference', 'explanation', 'tool']);

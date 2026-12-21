@@ -57,7 +57,9 @@ _Verified live terminal demo: Live execution comparing synchronous Runner prefli
 - [Engine Architecture](https://php-arazzo.github.io/packages/engine/architecture)
 - [Step Lifecycle](https://php-arazzo.github.io/packages/runner/step-lifecycle)
 - [Plugin Discovery](https://php-arazzo.github.io/packages/contracts/plugin-discovery)
-- [Laravel Bridge Architecture](https://php-arazzo.github.io/packages/laravel/architecture)
+- [Framework Bridges Overview](https://php-arazzo.github.io/integrations/overview)
+- [Laravel Bridge Architecture](https://php-arazzo.github.io/integrations/laravel/architecture-and-cli)
+- [Drupal Bridge Architecture](https://php-arazzo.github.io/integrations/drupal/architecture-and-cli)
 
 ---
 Canonical page: https://php-arazzo.github.io/architecture-and-execution

@@ -22,7 +22,10 @@ Open issues in the repository that owns the affected component:
 |---|---|
 | PHP packages and `vendor/bin/arazzo` CLI | [`PHP-Arazzo/php-arazzo/issues`](https://github.com/PHP-Arazzo/php-arazzo/issues) |
 | Documentation pages, links, or demos | [`PHP-Arazzo/php-arazzo.github.io/issues`](https://github.com/PHP-Arazzo/php-arazzo.github.io/issues) |
-| Laravel bridge (`alama/laravel-arazzo`) | [`PHP-Arazzo/laravel-arazzo/issues`](https://github.com/PHP-Arazzo/laravel-arazzo/issues) |
+| Laravel bridge (`php-arazzo/laravel-arazzo`) | [`PHP-Arazzo/laravel-arazzo/issues`](https://github.com/PHP-Arazzo/laravel-arazzo/issues) |
+| Drupal bridge (`php-arazzo/drupal-arazzo`) | [`PHP-Arazzo/drupal-arazzo/issues`](https://github.com/PHP-Arazzo/drupal-arazzo/issues) |
+| Symfony bridge (`php-arazzo/symfony-arazzo`) | [`PHP-Arazzo/symfony-arazzo/issues`](https://github.com/PHP-Arazzo/symfony-arazzo/issues) |
+| Magento 2 bridge (`php-arazzo/magento2-arazzo`) | [`PHP-Arazzo/magento2-arazzo/issues`](https://github.com/PHP-Arazzo/magento2-arazzo/issues) |
 
 ## Edit Documentation
 
@@ -37,7 +40,7 @@ npm start
 
 3. Edit pages under `website/docs/` and set `diataxis: tutorial | how-to | reference | explanation` in YAML frontmatter.
 4. Keep every page in one Diátaxis mode, use active voice, keep sentences at 25 words or fewer, and avoid semicolons in prose.
-5. Sync current-release changes to `website/versioned_docs/version-1.0.0-alpha.1/`.
+5. Sync current-release changes to the latest `website/versioned_docs/version-*/` snapshot.
 
 The `playground:bundle` script generates the package bundle. Do not commit the output file. Run the script before the package playground tests:
 

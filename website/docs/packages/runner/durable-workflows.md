@@ -91,7 +91,7 @@ function handleWebhook(AsyncRunner $asyncRunner, string $correlationId, array $p
 }
 ```
 
-For production Laravel queues, Redis locks, Eloquent persistence, and built-in webhook routes, follow [Laravel Durable Queues & Webhooks](/packages/laravel/durable-queues-and-webhooks).
+For production queues, locks, persistence, and webhook routes, follow [Laravel Durable Queues & Webhooks](/integrations/laravel/durable-queues-and-webhooks) or [Drupal Durable Queues & Webhooks](/integrations/drupal/durable-queues-and-webhooks).
 
 ## Live Execution Output
 

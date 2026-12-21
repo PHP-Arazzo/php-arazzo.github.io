@@ -137,7 +137,149 @@ try {
 }
 ```
 
+## Recipe 4: Parse an Arazzo Document from a YAML String
+
+1. Build the document with `Document::make()->loadFromYaml()`.
+2. Read `info.title`, `arazzo` version, and the first workflow's step count:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: User Lookup
+  version: 1.0.0
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $workflow = $document->workflows->findWorkflow('get-user');
+
+    echo "Parsed: {$document->info->title} (Arazzo {$document->arazzo})" . PHP_EOL;
+    echo "Workflow: {$workflow->workflowId} · " . count($workflow->steps) . " step(s)" . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 5: Validate a Document and List Rule Errors
+
+1. Load the document and run `validate()`.
+2. Print each error's rule code, path, and message:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+workflows:
+  - workflowId: wf
+    steps:
+      - stepId: s1
+        operationId: api.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $result = $document->validate($document);
+
+    echo $result->isValid() ? 'Valid' : 'Invalid';
+    echo ' · ' . count($result->errors) . ' error(s)' . PHP_EOL;
+    foreach ($result->errors as $error) {
+        echo "  [{$error->code}] {$error->path}: {$error->message}" . PHP_EOL;
+    }
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
+## Recipe 6: List Every Validation Rule the Engine Ships
+
+1. Iterate `RuleSet::default()->rules()`.
+2. Print each rule's stable code:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Validator\RuleSet;
+
+foreach (RuleSet::default()->rules() as $rule) {
+    echo $rule->code() . PHP_EOL;
+}
+```
+
+## Recipe 7: Resolve a Step's Operation Target
+
+1. Load the document and find the step.
+2. Resolve it through `OpenApiOperationResolver::make()->resolve()`.
+3. Print the normalised HTTP method and path:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Document\Document;
+use Alama\Arazzo\Protocol\Http\Resolver\OpenApiOperationResolver;
+
+try {
+    $yaml = <<<'YAML'
+arazzo: 1.0.0
+info:
+  title: Demo
+  version: 1.0.0
+sourceDescriptions:
+  - name: usersApi
+    url: https://api.example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+YAML;
+
+    $document = Document::make()->loadFromYaml($yaml);
+    $step = $document->workflows->findWorkflow('get-user')->steps->first();
+    $handle = OpenApiOperationResolver::make()->resolve($step, $document);
+
+    echo strtoupper($handle->operation->normalized->method) . ' ' . $handle->operation->normalized->path . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
 ## Verification
 
 1. Run Recipe 2 against `workflow.arazzo.yaml` and assert both `login` and `fetchProfile` print without errors.
 2. Remove `successCriteria` from `login`, run Recipe 3, and assert `step.http_missing_success_criteria` fails validation.
+3. Run Recipe 4 and assert it prints `Parsed: User Lookup (Arazzo 1.0.0)`.
+4. Run Recipe 6 and assert it prints at least one rule code.
+5. Run Recipe 7 and assert it prints a method and path (e.g. `GET /users/{id}`).

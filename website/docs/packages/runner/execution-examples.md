@@ -156,7 +156,43 @@ try {
 }
 ```
 
+## Recipe 4: Execute a Workflow with the `arazzo` CLI
+
+1. Paste the Arazzo document into the editor.
+2. Choose a command: `validate`, `list-workflows`, `explain`, or `render --format=mermaid`.
+3. Run it in the [docs playground](/packages/document/playground) (arazzo CLI mode) — no server or local PHP install needed:
+
+Document:
+
+```yaml
+arazzo: 1.0.0
+info:
+  title: User Lookup
+  version: 1.0.0
+sourceDescriptions:
+  - name: usersApi
+    url: https://api.example.com/openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: get-user
+    steps:
+      - stepId: fetchUser
+        operationId: usersApi.getUser
+        successCriteria:
+          - condition: $statusCode == 200
+```
+
+| Command | What it does |
+|---------|--------------|
+| `validate` | Statically validates the document |
+| `list-workflows` | Lists declared workflows |
+| `explain` | Prints a human-readable summary |
+| `render --format=mermaid` | Renders the workflow graph as Mermaid |
+
+HTTP-based steps cannot run in the browser sandbox — the playground reports `Network unavailable` for those. Run those in a local PHP 8.4 environment instead.
+
 ## Verification
 
 1. Run Recipe 1 with a mock PSR-18 client returning `{"access_token":"tok_1"}` then `{"meta":{"total":5}}` and assert `$result->outputs['invoiceCount'] === 5`.
 2. Return HTTP `503` twice followed by `200` in Recipe 2 and assert `StepRetriedEvent` fires twice before `RunCompletedEvent`.
+3. Run Recipe 4 with `validate` and assert the output reports the document as valid.

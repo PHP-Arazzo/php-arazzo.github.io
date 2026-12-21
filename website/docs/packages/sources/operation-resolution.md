@@ -66,6 +66,28 @@ try {
 }
 ```
 
+## Detect an OpenAPI / Swagger Version
+
+Before normalizing, detect the source's version so the engine picks the right normalizer (3.0 vs 3.1 vs Swagger 2.0):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Alama\Arazzo\Sources\Normalizer\OpenApiVersionDetector;
+
+try {
+    $document = ['openapi' => '3.1.0', 'info' => ['title' => 'Demo', 'version' => '1.0.0']];
+    $version = (new OpenApiVersionDetector())->detect($document);
+    echo "Detected: {$version}" . PHP_EOL;
+} catch (\Throwable $e) {
+    echo 'Detection error: ' . $e->getMessage() . PHP_EOL;
+}
+```
+
 ## Why Multi-Source Scoping Exists
 
 When a workflow declares multiple `sourceDescriptions`, two APIs can define identical `operationId` names (such as `getUser`). Scoping operations as `<sourceName>.<operationId>` removes ambiguity, and the `step.operationid_source_scoped` validation rule enforces this boundary before execution starts.

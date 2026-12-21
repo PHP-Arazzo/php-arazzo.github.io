@@ -94,6 +94,7 @@ const sidebars = {
           items: [
             'packages/protocols/http-how-to',
             'packages/protocols/http-reference',
+            'packages/protocols/safe-http-dispatcher',
           ],
         },
         {
@@ -134,12 +135,49 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: 'laravel-arazzo — Laravel bridge',
+      label: 'Integrations — framework bridges',
       items: [
-        'packages/laravel/installation-and-config',
-        'packages/laravel/quickstart',
-        'packages/laravel/durable-queues-and-webhooks',
-        'packages/laravel/architecture',
+        'integrations/overview',
+        {
+          type: 'category',
+          label: 'laravel-arazzo (Laravel)',
+          items: [
+            'integrations/laravel/installation-and-config',
+            'integrations/laravel/quickstart',
+            'integrations/laravel/durable-queues-and-webhooks',
+            'integrations/laravel/architecture-and-cli',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'drupal-arazzo (Drupal)',
+          items: [
+            'integrations/drupal/installation-and-config',
+            'integrations/drupal/quickstart',
+            'integrations/drupal/durable-queues-and-webhooks',
+            'integrations/drupal/architecture-and-cli',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'symfony-arazzo (Symfony — Planned)',
+          items: [
+            'integrations/symfony/installation-and-config',
+            'integrations/symfony/quickstart',
+            'integrations/symfony/durable-queues-and-webhooks',
+            'integrations/symfony/architecture-and-cli',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'magento2-arazzo (Magento 2 — Planned)',
+          items: [
+            'integrations/magento2/installation-and-config',
+            'integrations/magento2/quickstart',
+            'integrations/magento2/durable-queues-and-webhooks',
+            'integrations/magento2/architecture-and-cli',
+          ],
+        },
       ],
     },
   ],

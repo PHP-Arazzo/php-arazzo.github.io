@@ -51,6 +51,7 @@ const ALL_DOC_PAGES = [
   // Protocols
   '/packages/protocols/http-how-to',
   '/packages/protocols/http-reference',
+  '/packages/protocols/safe-http-dispatcher',
   '/packages/protocols/soap-how-to',
   '/packages/protocols/soap-reference',
   '/packages/protocols/rpc-how-to',
@@ -63,11 +64,24 @@ const ALL_DOC_PAGES = [
   '/packages/cli/installation',
   '/packages/cli/quickstart',
   '/packages/cli/commands',
-  // Laravel
-  '/packages/laravel/installation-and-config',
-  '/packages/laravel/quickstart',
-  '/packages/laravel/durable-queues-and-webhooks',
-  '/packages/laravel/architecture',
+  // Integrations
+  '/integrations/overview',
+  '/integrations/laravel/installation-and-config',
+  '/integrations/laravel/quickstart',
+  '/integrations/laravel/durable-queues-and-webhooks',
+  '/integrations/laravel/architecture-and-cli',
+  '/integrations/drupal/installation-and-config',
+  '/integrations/drupal/quickstart',
+  '/integrations/drupal/durable-queues-and-webhooks',
+  '/integrations/drupal/architecture-and-cli',
+  '/integrations/symfony/installation-and-config',
+  '/integrations/symfony/quickstart',
+  '/integrations/symfony/durable-queues-and-webhooks',
+  '/integrations/symfony/architecture-and-cli',
+  '/integrations/magento2/installation-and-config',
+  '/integrations/magento2/quickstart',
+  '/integrations/magento2/durable-queues-and-webhooks',
+  '/integrations/magento2/architecture-and-cli',
 ];
 
 const MERMAID_PAGES = [
@@ -78,7 +92,8 @@ const MERMAID_PAGES = [
   { path: '/packages/engine/architecture', name: 'Engine component topology' },
   { path: '/packages/runner/step-lifecycle', name: 'Runner step state machine' },
   { path: '/packages/contracts/plugin-discovery', name: 'Plugin discovery flow' },
-  { path: '/packages/laravel/architecture', name: 'Laravel bridge container topology' },
+  { path: '/integrations/laravel/architecture-and-cli', name: 'Laravel bridge container topology' },
+  { path: '/integrations/drupal/architecture-and-cli', name: 'Drupal bridge wiring topology' },
 ];
 
 const FORBIDDEN_HREF_PATTERNS = [
@@ -175,8 +190,8 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(page.locator('.hero__cli')).toContainText('composer require php-arazzo/arazzo-cli');
 
     const ecosystemPills = page.locator('.hero__ecosystem .ecosystem-pill');
-    await expect(ecosystemPills).toHaveCount(5);
-    for (const item of ['core', 'engine', 'protocols', 'contracts', 'laravel-arazzo']) {
+    await expect(ecosystemPills).toHaveCount(8);
+    for (const item of ['core', 'engine', 'protocols', 'contracts', 'laravel-arazzo', 'drupal-arazzo', 'symfony-arazzo', 'magento2-arazzo']) {
       await expect(page.locator('.hero__ecosystem')).toContainText(item);
     }
 
@@ -190,6 +205,7 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(footer.locator('a[href="https://www.linkedin.com/in/mohammed-alama/"]').first()).toBeVisible();
     await expect(footer.locator('a[href="https://www.linkedin.com/company/php-arazzo/"]').first()).toBeVisible();
     await expect(footer.locator('a[href="https://dev-null.sh/guilds/phparazzo"]').first()).toBeVisible();
+    await expect(footer.locator('svg[class*="iconExternalLink"]')).toHaveCount(0);
 
     const footerPackagesCol = footer.locator('.footer__col', { hasText: 'Packages' });
     const footerPkgLinks = await footerPackagesCol.locator('.footer__link-item').allInnerTexts();
@@ -199,23 +215,39 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
       'php-arazzo/arazzo-sources',
       'php-arazzo/arazzo-runner',
       'php-arazzo/arazzo-cli',
-      'alama/laravel-arazzo',
+      'php-arazzo/laravel-arazzo',
+      'php-arazzo/drupal-arazzo',
+      'php-arazzo/symfony-arazzo',
+      'php-arazzo/magento2-arazzo',
     ]);
   });
 
-  test('navbar Packages dropdown includes all 10 package categories', async ({ page }) => {
+  test('navbar Packages and Integrations dropdowns include core packages and all 4 bridges', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const dropdown = page.locator('.navbar__item.dropdown', { hasText: 'Packages' });
     await dropdown.hover();
 
-    for (const pkg of ['core', 'document', 'expression', 'sources', 'engine', 'runner', 'protocols', 'contracts', 'cli', 'laravel-arazzo']) {
+    for (const pkg of ['core', 'document', 'expression', 'sources', 'engine', 'runner', 'protocols', 'contracts', 'cli']) {
       await expect(dropdown.locator('.dropdown__menu a', { hasText: pkg }).first()).toBeVisible();
     }
 
+    const integrations = page.locator('.navbar__item.dropdown', { hasText: 'Integrations' });
+    await integrations.hover();
+    for (const item of ['Bridge Parity', 'Laravel', 'Drupal', 'Symfony', 'Magento 2']) {
+      await expect(integrations.locator('.dropdown__menu a', { hasText: item }).first()).toBeVisible();
+    }
+
+    await dropdown.hover();
     await dropdown.locator('.dropdown__menu a', { hasText: 'cli' }).first().click();
     await page.waitForURL(/\/packages\/cli\/installation/);
     await expect(page.locator('h1')).toContainText('Installation');
+  });
+
+  test('legacy /packages/laravel/quickstart redirects to /integrations/laravel/quickstart', async ({ page }) => {
+    await page.goto('/packages/laravel/quickstart', { waitUntil: 'networkidle' });
+    await page.waitForURL(/\/integrations\/laravel\/quickstart/);
+    await expect(page.locator('h1')).toContainText('Laravel Quickstart');
   });
 
   test('navbar Issues and GitHub links point to valid repos', async ({ page }) => {
@@ -228,12 +260,12 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
     await expect(githubLink).toHaveAttribute('href', 'https://github.com/PHP-Arazzo');
   });
 
-  test('version dropdown is visible and shows 1.0.0-alpha.1', async ({ page }) => {
+  test('version dropdown is visible and shows 1.0.0-alpha.2', async ({ page }) => {
     await page.goto('/overview', { waitUntil: 'networkidle' });
 
     const badge = page.locator('.theme-doc-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('1.0.0-alpha.1');
+    await expect(badge).toContainText('1.0.0-alpha.2');
   });
 
   test('Try in playground link exists on default version quickstart and prefills editor', async ({ page }) => {
@@ -318,10 +350,10 @@ test.describe('Docs Site — Navigation, Landing Page & Live GIFs', () => {
       { path: '/packages/cli/commands', id: 'cli-validate-errors-and-protocols' },
       { path: '/packages/cli/commands', id: 'cli-render-markdown' },
       // Laravel
-      { path: '/packages/laravel/installation-and-config', id: 'laravel-installation-and-config' },
-      { path: '/packages/laravel/quickstart', id: 'laravel-quickstart' },
-      { path: '/packages/laravel/durable-queues-and-webhooks', id: 'laravel-durable-queues-and-webhooks' },
-      { path: '/packages/laravel/architecture', id: 'laravel-architecture' },
+      { path: '/integrations/laravel/installation-and-config', id: 'laravel-installation-and-config' },
+      { path: '/integrations/laravel/quickstart', id: 'laravel-quickstart' },
+      { path: '/integrations/laravel/durable-queues-and-webhooks', id: 'laravel-durable-queues-and-webhooks' },
+      { path: '/integrations/laravel/architecture-and-cli', id: 'laravel-architecture' },
     ];
 
     for (const { path, id } of gifPages) {
@@ -345,7 +377,9 @@ test.describe('Docs Site — WCAG 2.1 AA Contrast (Light & Dark)', () => {
     '/packages/document/playground',
     '/packages/sources/supported-formats',
     '/packages/cli/commands',
-    '/packages/laravel/quickstart',
+    '/integrations/overview',
+    '/integrations/laravel/quickstart',
+    '/integrations/drupal/quickstart',
   ];
 
   for (const theme of ['light', 'dark']) {
@@ -480,7 +514,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     }
   });
 
-  test('sitemap.xml lists all 55 canonical URLs and excludes /next', async ({ request }) => {
+  test('sitemap.xml lists all canonical URLs and excludes /next and older alpha snapshots', async ({ request }) => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const xml = await res.text();
@@ -489,7 +523,9 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(locs.filter((u) => u.includes('/next'))).toEqual([]);
     expect(locs).toContain('https://php-arazzo.github.io/');
     expect(locs).toContain('https://php-arazzo.github.io/overview');
-    expect(locs).toContain('https://php-arazzo.github.io/packages/laravel/quickstart');
+    expect(locs).toContain('https://php-arazzo.github.io/integrations/overview');
+    expect(locs).toContain('https://php-arazzo.github.io/integrations/laravel/quickstart');
+    expect(locs).toContain('https://php-arazzo.github.io/integrations/drupal/quickstart');
   });
 
   test('Google Tag Manager container + dataLayer present on every page', async ({ page }) => {
@@ -531,7 +567,7 @@ test.describe('Docs Site — SEO & GEO (Structured Data, Sitemap, Robots & LLMs.
     expect(fullRes.status()).toBe(200);
     const fullTxt = await fullRes.text();
     expect(fullTxt).toContain('Author: Mohammed Alama (https://alama.dev/');
-    expect(fullTxt).toContain('Pages: 55');
+    expect(fullTxt).toContain(`Pages: ${ALL_DOC_PAGES.length - 1}`);
     expect(fullTxt.length).toBeGreaterThan(100_000);
 
     for (const sampleMd of ['/md/overview.md', '/md/getting-started.md', '/md/packages/document/playground.md']) {

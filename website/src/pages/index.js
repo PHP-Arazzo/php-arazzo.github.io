@@ -9,7 +9,7 @@ const HOME_FAQS = [
   {
     question: 'What is php-arazzo?',
     answer:
-      'php-arazzo is an independent, modular PHP 8.4+ implementation of the OpenAPI Initiative Arazzo Specification (versions 1.0.x, 1.1.x, and 1.2.x), created and maintained by Mohammed Alama (alama.dev). It includes 11 Composer packages under the Alama\\Arazzo\\ namespace plus a Laravel bridge (alama/laravel-arazzo) for parsing, validating, rendering, and executing multi-step API workflows.',
+      'php-arazzo is an independent, modular PHP 8.4+ implementation of the OpenAPI Initiative Arazzo Specification (versions 1.0.x, 1.1.x, and 1.2.x), created and maintained by Mohammed Alama (alama.dev). It includes 11 Composer packages under the Alama\\Arazzo\\ namespace plus official framework bridges for Laravel, Drupal, Symfony, and Magento 2.',
   },
   {
     question: 'Which API specifications and protocols does php-arazzo support?',
@@ -22,14 +22,14 @@ const HOME_FAQS = [
       'ValidationRuleRegistry auto-discovers 72 validation rules across two phases: 55 core rules in php-arazzo/arazzo-document (schema plus semantic checks), 15 runtime-expression and selector rules in php-arazzo/arazzo-expression, plus step.wsdl_step and step.rpc_step from the SOAP and RPC protocol plugins.',
   },
   {
-    question: 'Does php-arazzo support durable workflows and Laravel queues?',
+    question: 'Does php-arazzo support durable workflows and framework queues?',
     answer:
-      'Yes. php-arazzo/arazzo-runner provides both synchronous in-process execution (Runner) and durable queue-driven execution (AsyncRunner) with correlation pause and webhook resume. alama/laravel-arazzo wires Laravel queues, Redis hot state and locks, Eloquent persistence tables, and POST /api/arazzo/webhooks/{correlationId}.',
+      'Yes. php-arazzo/arazzo-runner provides both synchronous in-process execution (Runner) and durable queue-driven execution (AsyncRunner) with correlation pause and webhook resume. Official framework bridges (php-arazzo/laravel-arazzo, php-arazzo/drupal-arazzo, plus planned symfony-arazzo and magento2-arazzo) wire queues, locks, persistence, and CLI commands.',
   },
   {
     question: 'Can I install individual php-arazzo packages without the full suite?',
     answer:
-      'Yes. Six packages are published to Composer and installable independently on PHP 8.4+: php-arazzo/arazzo-document (linting in CI), php-arazzo/arazzo-expression (standalone JSONPath/XPath evaluation), php-arazzo/arazzo-sources, php-arazzo/arazzo-runner, php-arazzo/arazzo-cli, and alama/laravel-arazzo.',
+      'Yes. Core packages are installable independently on PHP 8.4+: php-arazzo/arazzo-document (linting in CI), php-arazzo/arazzo-expression (standalone JSONPath/XPath evaluation), php-arazzo/arazzo-sources, php-arazzo/arazzo-runner, php-arazzo/arazzo-cli, plus standalone framework bridges under php-arazzo/{laravel,drupal,symfony,magento2}-arazzo.',
   },
   {
     question: 'How can AI coding assistants and LLMs index php-arazzo documentation?',
@@ -121,8 +121,17 @@ export default function Home() {
             <Link to="/packages/contracts/dto-and-ports-reference" className="ecosystem-pill">
               <code>contracts</code>
             </Link>
-            <Link to="/packages/laravel/quickstart" className="ecosystem-pill">
+            <Link to="/integrations/laravel/quickstart" className="ecosystem-pill">
               <code>laravel-arazzo</code>
+            </Link>
+            <Link to="/integrations/drupal/quickstart" className="ecosystem-pill">
+              <code>drupal-arazzo</code>
+            </Link>
+            <Link to="/integrations/symfony/installation-and-config" className="ecosystem-pill">
+              <code>symfony-arazzo</code>
+            </Link>
+            <Link to="/integrations/magento2/installation-and-config" className="ecosystem-pill">
+              <code>magento2-arazzo</code>
             </Link>
           </div>
           <div className="hero__links">
@@ -151,8 +160,8 @@ export default function Home() {
             <Link to="/packages/cli/quickstart" className="button button--secondary button--lg">
               Try the CLI → validate &amp; run
             </Link>
-            <Link to="/packages/laravel/quickstart" className="button button--secondary button--lg">
-              Laravel bridge → durable queues
+            <Link to="/integrations/overview" className="button button--secondary button--lg">
+              Framework bridges → parity &amp; guides
             </Link>
           </div>
         </section>

@@ -166,4 +166,4 @@ Order status: shipped
 
 - Replace the `MockHandler` with `new Client()` to call live HTTP endpoints.
 - Read [Architecture & Execution Models](./architecture-and-execution) to pick between `Runner` and `AsyncRunner`.
-- Explore [Durable Workflows](/packages/runner/durable-workflows) or [Laravel Quickstart](/packages/laravel/quickstart) for queued production workloads.
+- Explore [Durable Workflows](./packages/runner/durable-workflows) or [Laravel Quickstart](./packages/laravel/quickstart) for queued production workloads.

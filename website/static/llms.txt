@@ -16,7 +16,7 @@
 - [Overview](https://php-arazzo.github.io/md/overview.md) ([web](https://php-arazzo.github.io/overview)): [explanation] C4 architecture and package map of the php-arazzo ecosystem for PHP 8.4+
 - [Getting Started](https://php-arazzo.github.io/md/getting-started.md) ([web](https://php-arazzo.github.io/getting-started)): [tutorial] Go from composer require to executing a real multi-step Arazzo 1.0 workflow in PHP 8.4 in under 5 minutes
 - [Architecture & Execution Models](https://php-arazzo.github.io/md/architecture-and-execution.md) ([web](https://php-arazzo.github.io/architecture-and-execution)): [explanation] C4 component architecture, synchronous vs durable execution models, trust boundaries, and failure modes
-- [Versioning](https://php-arazzo.github.io/md/versioning.md) ([web](https://php-arazzo.github.io/versioning)): [reference] Release versions, PHP requirements, and monorepo installation reference for php-arazzo
+- [Versioning](https://php-arazzo.github.io/md/versioning.md) ([web](https://php-arazzo.github.io/versioning)): [reference] Lockstep release versions, PHP requirements, and installation reference for php-arazzo core and framework bridges
 - [Contributing](https://php-arazzo.github.io/md/contributing.md) ([web](https://php-arazzo.github.io/contributing)): [how-to] How to report issues, update documentation, regenerate live GIFs, and submit pull requests
 
 ## core — composition root
@@ -75,6 +75,7 @@
 
 - [HTTP & AsyncAPI How-To](https://php-arazzo.github.io/md/packages/protocols/http-how-to.md) ([web](https://php-arazzo.github.io/packages/protocols/http-how-to)): [how-to] How to configure outbound safety, SSRF blocking, rate limits, idempotency, and per-source HTTP overrides
 - [HTTP & AsyncAPI Reference](https://php-arazzo.github.io/md/packages/protocols/http-reference.md) ([web](https://php-arazzo.github.io/packages/protocols/http-reference)): [reference] Exhaustive reference for all 7 immutable policy classes and executors in php-arazzo/arazzo-protocol-http
+- [Safe HTTP Dispatcher — Non-Guzzle PSR-18 Client Limitations](https://php-arazzo.github.io/md/packages/protocols/safe-http-dispatcher.md) ([web](https://php-arazzo.github.io/packages/protocols/safe-http-dispatcher)): [reference] Default request timeout and safety limits enforced by SafeHttpDispatcher, and how they differ for non-Guzzle PSR-18 clients.
 
 ## protocols — transport plugins / protocol-soap (SOAP / WSDL)
 
@@ -98,9 +99,34 @@
 - [Quickstart](https://php-arazzo.github.io/md/packages/cli/quickstart.md) ([web](https://php-arazzo.github.io/packages/cli/quickstart)): [tutorial] Validate, inspect, render, and execute an Arazzo workflow with vendor/bin/arazzo in under 5 minutes
 - [Commands Reference](https://php-arazzo.github.io/md/packages/cli/commands.md) ([web](https://php-arazzo.github.io/packages/cli/commands)): [reference] Exhaustive live-introspected reference for all vendor/bin/arazzo commands, flags, defaults, and exit codes
 
-## laravel-arazzo — Laravel bridge
+## Integrations — framework bridges
 
-- [Installation & Configuration Reference](https://php-arazzo.github.io/md/packages/laravel/installation-and-config.md) ([web](https://php-arazzo.github.io/packages/laravel/installation-and-config)): [reference] Authoritative reference for alama/laravel-arazzo installation, service providers, config/arazzo.php keys, tables, and routes
-- [Quickstart](https://php-arazzo.github.io/md/packages/laravel/quickstart.md) ([web](https://php-arazzo.github.io/packages/laravel/quickstart)): [tutorial] Install alama/laravel-arazzo, publish config, run migrations, and execute your first workflow in Laravel
-- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/packages/laravel/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/packages/laravel/durable-queues-and-webhooks)): [how-to] How to configure Redis hot state, distributed Redis locks, Laravel queue workers, and webhook correlation resume
-- [Laravel Bridge Architecture](https://php-arazzo.github.io/md/packages/laravel/architecture.md) ([web](https://php-arazzo.github.io/packages/laravel/architecture)): [explanation] How alama/laravel-arazzo maps php-arazzo contracts onto Laravel queues, Redis locks, hot/cold state, and Eloquent
+- [Framework Bridges Overview](https://php-arazzo.github.io/md/integrations/overview.md) ([web](https://php-arazzo.github.io/integrations/overview)): [reference] Bridge parity contract, lockstep milestone matrix, standard config keys, and port mappings for Laravel, Drupal, Symfony, and Magento 2
+
+## Integrations — framework bridges / laravel-arazzo (Laravel)
+
+- [Installation & Configuration Reference](https://php-arazzo.github.io/md/integrations/laravel/installation-and-config.md) ([web](https://php-arazzo.github.io/integrations/laravel/installation-and-config)): [reference] Authoritative reference for php-arazzo/laravel-arazzo installation, service providers, config/arazzo.php keys, tables, and routes
+- [Quickstart](https://php-arazzo.github.io/md/integrations/laravel/quickstart.md) ([web](https://php-arazzo.github.io/integrations/laravel/quickstart)): [tutorial] Install php-arazzo/laravel-arazzo, publish config, run migrations, and execute your first workflow in Laravel
+- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/integrations/laravel/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/integrations/laravel/durable-queues-and-webhooks)): [how-to] How to configure Redis hot state, distributed Redis locks, Laravel queue workers, and webhook correlation resume
+- [Architecture & CLI](https://php-arazzo.github.io/md/integrations/laravel/architecture-and-cli.md) ([web](https://php-arazzo.github.io/integrations/laravel/architecture-and-cli)): [explanation] How php-arazzo/laravel-arazzo maps php-arazzo contracts onto Laravel queues, Redis locks, hot/cold state, Eloquent, and Artisan CLI
+
+## Integrations — framework bridges / drupal-arazzo (Drupal)
+
+- [Installation & Configuration Reference](https://php-arazzo.github.io/md/integrations/drupal/installation-and-config.md) ([web](https://php-arazzo.github.io/integrations/drupal/installation-and-config)): [reference] Authoritative reference for php-arazzo/drupal-arazzo installation, module schema, arazzo.settings.yml keys, and Drush CLI
+- [Quickstart](https://php-arazzo.github.io/md/integrations/drupal/quickstart.md) ([web](https://php-arazzo.github.io/integrations/drupal/quickstart)): [tutorial] Install php-arazzo/drupal-arazzo in Drupal 11, enable the arazzo module, and execute your first workflow via Drush or DI
+- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/integrations/drupal/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/integrations/drupal/durable-queues-and-webhooks)): [how-to] How to run durable Arazzo workflows on Drupal core queues, cron delayed-job promotion, lease locks, and state garbage collection
+- [Architecture & CLI](https://php-arazzo.github.io/md/integrations/drupal/architecture-and-cli.md) ([web](https://php-arazzo.github.io/integrations/drupal/architecture-and-cli)): [explanation] How php-arazzo/drupal-arazzo splits library adapters from thin module wiring and delegates Drush 13 commands to core CLI
+
+## Integrations — framework bridges / symfony-arazzo (Symfony — Planned)
+
+- [Installation & Configuration Reference](https://php-arazzo.github.io/md/integrations/symfony/installation-and-config.md) ([web](https://php-arazzo.github.io/integrations/symfony/installation-and-config)): [reference] Planned installation, Symfony Bundle metadata, config/packages/php_arazzo.yaml keys, and backend mapping for php-arazzo/symfony-arazzo
+- [Quickstart](https://php-arazzo.github.io/md/integrations/symfony/quickstart.md) ([web](https://php-arazzo.github.io/integrations/symfony/quickstart)): [tutorial] Planned setup steps to register PHPArazzoBundle and run workflows in Symfony 6.4, 7, and 8
+- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/integrations/symfony/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/integrations/symfony/durable-queues-and-webhooks)): [how-to] Planned Symfony Messenger, Symfony Lock, Symfony Cache, and security.yaml webhook setup for php-arazzo/symfony-arazzo
+- [Architecture & CLI](https://php-arazzo.github.io/md/integrations/symfony/architecture-and-cli.md) ([web](https://php-arazzo.github.io/integrations/symfony/architecture-and-cli)): [explanation] Planned Symfony Bundle architecture, service wiring, and bin/console CLI delegation for php-arazzo/symfony-arazzo
+
+## Integrations — framework bridges / magento2-arazzo (Magento 2 — Planned)
+
+- [Installation & Configuration Reference](https://php-arazzo.github.io/md/integrations/magento2/installation-and-config.md) ([web](https://php-arazzo.github.io/integrations/magento2/installation-and-config)): [reference] Planned installation, Magento 2 module metadata, etc/config.xml keys, and declarative schema reference for php-arazzo/magento2-arazzo
+- [Quickstart](https://php-arazzo.github.io/md/integrations/magento2/quickstart.md) ([web](https://php-arazzo.github.io/integrations/magento2/quickstart)): [tutorial] Planned installation and setup steps for the PHPArazzo_Arazzo module in Magento 2.4.8+
+- [Durable Queues & Webhooks](https://php-arazzo.github.io/md/integrations/magento2/durable-queues-and-webhooks.md) ([web](https://php-arazzo.github.io/integrations/magento2/durable-queues-and-webhooks)): [how-to] Planned Magento 2 Message Queue, crontab.xml delayed-job promotion, Lock, Cache, and WebAPI ACL setup for php-arazzo/magento2-arazzo
+- [Architecture & CLI](https://php-arazzo.github.io/md/integrations/magento2/architecture-and-cli.md) ([web](https://php-arazzo.github.io/integrations/magento2/architecture-and-cli)): [explanation] Planned Magento 2 module architecture, unit-testable seams without repo.magento.com credentials, and bin/magento CLI delegation

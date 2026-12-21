@@ -162,7 +162,7 @@ _Verified live terminal demo: Live execution of the 5-minute Getting Started wor
 
 - Replace the `MockHandler` with `new Client()` to call live HTTP endpoints.
 - Read [Architecture & Execution Models](./architecture-and-execution) to pick between `Runner` and `AsyncRunner`.
-- Explore [Durable Workflows](https://php-arazzo.github.io/packages/runner/durable-workflows) or [Laravel Quickstart](https://php-arazzo.github.io/packages/laravel/quickstart) for queued production workloads.
+- Explore [Durable Workflows](https://php-arazzo.github.io/packages/runner/durable-workflows) or [Framework Bridges](https://php-arazzo.github.io/integrations/overview) for queued production workloads.
 
 ---
 Canonical page: https://php-arazzo.github.io/getting-started
